@@ -53,6 +53,7 @@
     // 演出用 (視覚・聴覚のみ。対局ロジックには影響しない)
     justDiscarded: null, // 直近の打牌 { playerIdx, seq, rendered } → 河の登場アニメ用
     kanDoraFlipPending: false, // 槓ドラが増えた直後の renderBoard でめくりアニメを付ける
+    ryukyokuReveal: null, // M12: 流局時の卓上テンパイ公開 { tenpaiIdx, waitsByIdx } (次の局開始で消える)
     riichiSticksShown: 0 // 供託表示のポップアニメ判定用 (前回描画時の本数)
   };
 
@@ -65,6 +66,24 @@
         window.MahjongSfx.play(name, arg);
       }
     } catch (e) { /* 効果音の失敗で対局を止めない */ }
+  }
+
+  // BGMヘルパー: bgm.js 未読込・非対応環境では無言で素通りする (sfx と同じ方式)
+  function bgm(method, arg) {
+    try {
+      var api = window.MahjongBgm;
+      if (api && typeof api[method] === 'function') api[method](arg);
+    } catch (e) { /* BGMの失敗で対局を止めない */ }
+  }
+
+  // ボイスヘルパー: voices.js 未読込・非対応環境・音声ファイル無しでは
+  // 無言で素通りする (sfx / bgm と同じ方式)。label は CPU の短名 (レン/葵/龍馬)。
+  // showSpeech と同じ行番号を渡すため、吹き出しの文言と声が一致する。
+  function voice(label, scene, variantIdx) {
+    try {
+      var api = window.MahjongVoices;
+      if (api && typeof api.playByLabel === 'function') api.playByLabel(label, scene, variantIdx);
+    } catch (e) { /* ボイスの失敗で対局を止めない */ }
   }
 
   // 点数カウントアップの世代トークン (閉じたら旧アニメを打ち切る)
@@ -239,6 +258,146 @@
     return true;
   }
 
+  // ===== v47/M11: CPUアバター画像の枠組み =====
+  // CPUの席カードは従来は絵文字 (PLAYER_AVATARS) だけだったが、画像ファイルが
+  // あれば画像アバターに差し替える。画像は内蔵の画像生成でのみ作り、
+  // assets/avatars/ に置く (外部素材のダウンロードはしない)。
+  // 命名: 基本画像 <id>.png (例: ren.png)。表情差分は <id>_<kind>.png
+  // (例: ren_riichi.png) で、置けばセリフ時に自動で使われる。無ければ基本画像
+  // ＋ CSSの表情アニメ (avatar-face-<kind>) になり、絵文字へのフォールバックも
+  // 残る。ファイルが無くても対局は従来どおり動く。
+  const AVATAR_BASE_PATH = 'assets/avatars/';
+  const AVATAR_IMAGES = {
+    1: { id: 'aoi', file: 'assets/avatars/aoi.png', alt: '葵' },
+    2: { id: 'ren', file: 'assets/avatars/ren.png', alt: '蓮' },
+    3: { id: 'ryoma', file: 'assets/avatars/ryoma.png', alt: '龍馬' },
+  };
+  const AVATAR_FACE_KINDS = ['riichi', 'pon', 'chi', 'kan', 'agari', 'dealIn'];
+  // probe済みの存在情報: file path → true/false (未probeはキー無し)。
+  // renderAvatar は img の onerror でもフォールバックするため、probe前でも描画できる。
+  const avatarAvailability = {};
+  function avatarConfigFor(playerIdx) {
+    if (typeof playerIdx !== 'number') return null;
+    return AVATAR_IMAGES[playerIdx] || null;
+  }
+  // 基本画像のパス。プレイヤー (0番) や未定義の席は null (= 絵文字のまま)。
+  function avatarFileFor(playerIdx) {
+    const cfg = avatarConfigFor(playerIdx);
+    return cfg ? cfg.file : null;
+  }
+  // 表情差分画像のパス (命名規則のみ。存在は avatarAvailability / onerror で判定)。
+  function avatarFaceFileFor(playerIdx, kind) {
+    const cfg = avatarConfigFor(playerIdx);
+    if (!cfg || AVATAR_FACE_KINDS.indexOf(kind) < 0) return null;
+    return AVATAR_BASE_PATH + cfg.id + '_' + kind + '.png';
+  }
+  function avatarEmojiFor(playerIdx) {
+    return PLAYER_AVATARS[playerIdx] || '🧑';
+  }
+  // 画像の存在確認 (初回だけ。Image が無い環境では何もしない)。
+  function probeAvatarImages() {
+    try {
+      if (typeof Image === 'undefined') return;
+      Object.keys(AVATAR_IMAGES).forEach((key) => {
+        const cfg = AVATAR_IMAGES[key];
+        const files = [cfg.file].concat(AVATAR_FACE_KINDS.map((k) => AVATAR_BASE_PATH + cfg.id + '_' + k + '.png'));
+        files.forEach((file) => {
+          if (file in avatarAvailability) return;
+          const img = new Image();
+          img.onload = () => { avatarAvailability[file] = true; };
+          img.onerror = () => { avatarAvailability[file] = false; };
+          img.src = file;
+        });
+      });
+    } catch (e) { /* 演出の失敗で対局を止めない */ }
+  }
+  // 要素をアバター表示にする。画像が使えれば <img>、無ければ絵文字。
+  // 戻り値: 'img' | 'emoji' | false (要素なし・描画失敗)。
+  function renderAvatar(el, playerIdx) {
+    try {
+      if (!el) return false;
+      const file = avatarFileFor(playerIdx);
+      const emoji = avatarEmojiFor(playerIdx);
+      el.dataset.avatarFor = String(playerIdx);
+      if (!file || avatarAvailability[file] === false) {
+        el.textContent = emoji;
+        el.dataset.avatarMode = 'emoji';
+        return 'emoji';
+      }
+      if (typeof document === 'undefined' || !document.createElement) {
+        el.textContent = emoji;
+        el.dataset.avatarMode = 'emoji';
+        return 'emoji';
+      }
+      el.textContent = '';
+      const img = document.createElement('img');
+      img.className = 'avatar-img';
+      img.src = file;
+      img.alt = (avatarConfigFor(playerIdx) || {}).alt || '';
+      img.draggable = false;
+      img.addEventListener('error', () => {
+        try {
+          avatarAvailability[file] = false;
+          el.textContent = emoji;
+          el.dataset.avatarMode = 'emoji';
+        } catch (e) {}
+      });
+      el.appendChild(img);
+      el.dataset.avatarMode = 'img';
+      return 'img';
+    } catch (e) { return false; }
+  }
+  // [data-avatar-for] を持つ全要素 (席カード＋結果モーダルの順位行) を描画し直す。
+  function setSeatAvatars() {
+    try {
+      if (typeof document === 'undefined' || !document.querySelectorAll) return 0;
+      const els = document.querySelectorAll('[data-avatar-for]');
+      let n = 0;
+      els.forEach((el) => {
+        if (renderAvatar(el, parseInt(el.dataset.avatarFor, 10))) n++;
+      });
+      return n;
+    } catch (e) { return 0; }
+  }
+  // セリフ時の表情切替。戻り値: 'variant' | 'anim' | 'emoji' | false。
+  function setAvatarFace(avatarEl, playerIdx, kind) {
+    try {
+      if (!avatarEl || !CPU_FACES[kind]) return false;
+      const img = avatarEl.querySelector ? avatarEl.querySelector('img.avatar-img') : null;
+      if (img) {
+        const variant = avatarFaceFileFor(playerIdx, kind);
+        if (variant && avatarAvailability[variant] === true) {
+          if (!img.dataset.faceOrigSrc) img.dataset.faceOrigSrc = img.src;
+          img.src = variant;
+          avatarEl.dataset.avatarFace = kind;
+          return 'variant';
+        }
+        avatarEl.dataset.avatarFace = kind;
+        img.classList.add('avatar-face-' + kind);
+        return 'anim';
+      }
+      if (!avatarEl.dataset.faceOrig) avatarEl.dataset.faceOrig = avatarEl.textContent;
+      avatarEl.textContent = CPU_FACES[kind];
+      avatarEl.dataset.avatarFace = kind;
+      return 'emoji';
+    } catch (e) { return false; }
+  }
+  function clearAvatarFace(avatarEl) {
+    try {
+      if (!avatarEl) return false;
+      const kind = avatarEl.dataset.avatarFace;
+      const img = avatarEl.querySelector ? avatarEl.querySelector('img.avatar-img') : null;
+      if (img) {
+        if (img.dataset.faceOrigSrc) { img.src = img.dataset.faceOrigSrc; delete img.dataset.faceOrigSrc; }
+        if (kind) img.classList.remove('avatar-face-' + kind);
+      } else if (avatarEl.dataset.faceOrig) {
+        avatarEl.textContent = avatarEl.dataset.faceOrig;
+      }
+      delete avatarEl.dataset.avatarFace;
+      return true;
+    } catch (e) { return false; }
+  }
+
   function showSpeech(playerIdx, kind) {
     try {
       if (playerIdx === 0) return;
@@ -254,19 +413,24 @@
       if (!lines || !lines.length) return;
       const old = card.querySelector('.speech-bubble');
       if (old) old.remove();
+      const lineIdx = Math.floor(Math.random() * lines.length);
+      // M10: 吹き出しと同じ行番号のボイスを鳴らす (ファイルが無ければ無音のまま)
+      voice(persona.label, kind, lineIdx);
       const bubble = document.createElement('div');
       bubble.className = 'speech-bubble';
-      bubble.textContent = lines[Math.floor(Math.random() * lines.length)];
+      bubble.textContent = lines[lineIdx];
       card.appendChild(bubble);
       setTimeout(() => { try { bubble.remove(); } catch (e) {} }, 1950);
       const avatar = card.querySelector('.player-avatar');
       if (avatar && CPU_FACES[kind]) {
-        if (!avatar.dataset.faceOrig) avatar.dataset.faceOrig = avatar.textContent;
-        avatar.textContent = CPU_FACES[kind];
-        clearTimeout(avatar._faceTimer);
-        avatar._faceTimer = setTimeout(() => {
-          try { avatar.textContent = avatar.dataset.faceOrig || avatar.textContent; } catch (e) {}
-        }, 1950);
+        // M11: 画像アバターなら表情差分 or CSSアニメ、絵文字なら従来の顔文字切替。
+        // 切り替えが成立したときだけ復元タイマーを予約する (失敗時は従来どおり何もしない)。
+        if (setAvatarFace(avatar, playerIdx, kind)) {
+          clearTimeout(avatar._faceTimer);
+          avatar._faceTimer = setTimeout(() => {
+            try { clearAvatarFace(avatar); } catch (e) {}
+          }, 1950);
+        }
       }
     } catch (e) { /* 演出の失敗で対局を止めない */ }
   }
@@ -315,6 +479,82 @@
       const vp = document.querySelector('.mahjong-table-viewport');
       if (!vp) return;
       vp.classList.toggle('riichi-vignette', hasOpponentRiichi(game.players));
+    } catch (e) { /* 演出のみ: 失敗しても無視 */ }
+  }
+
+  // M9: 誰か (自分を含む) がリーチしているかどうか。BGMの緊張版への切替に使う
+  // (M3の hasOpponentRiichi は自分を除くが、BGMは自分のリーチでも緊張版にする)
+  function anyRiichi(players) {
+    if (!Array.isArray(players)) return false;
+    return players.some((p) => p && p.isRiichi);
+  }
+
+  // M9: リーチ中はBGMを緊張版に、解けたら対局用に戻す (renderBoard から毎回呼ぶ)
+  function updateBgmMode() {
+    try {
+      bgm('setMode', anyRiichi(game.players) ? 'tense' : 'normal');
+      // 再生中の表示 (BGMボタンに♪の脈動を付ける。表示のみ)
+      if (DOM.btnBgmToggle && window.MahjongBgm &&
+          typeof window.MahjongBgm.isPlaying === 'function') {
+        DOM.btnBgmToggle.classList.toggle('bgm-playing', window.MahjongBgm.isPlaying());
+      }
+    } catch (e) { /* 演出のみ: 失敗しても無視 */ }
+  }
+
+  // M13: 最終局 (オーラス) の判定と順位・点差
+  // 規定局数は advanceRound と同じ式 (東風戦: 場あたり3局/4局、半荘戦: その2倍)。
+  // roundNum は 0始まりのため最終局は roundNum === maxRounds - 1。
+  // 連荘で最終局が繰り返す場合も最終局のまま (true を返し続ける)。
+  function maxRoundsFor(playerCount, matchLength) {
+    const numPerWind = (playerCount === 3) ? 3 : 4;
+    return (matchLength === 'hanchan') ? numPerWind * 2 : numPerWind;
+  }
+  function isFinalRound(g) {
+    if (!g || typeof g.roundNum !== 'number' || !g.playerCount || !g.matchLength) return false;
+    return g.roundNum >= maxRoundsFor(g.playerCount, g.matchLength) - 1;
+  }
+  // 順位とトップとの点差を席番号順に返す。[{ rank, gapToTop, isTop }, ...]
+  // 同点は同順位 (自分より上の人数 + 1 が順位)。不正値でも落ちない。
+  function calcRankings(players) {
+    const scores = (Array.isArray(players) ? players : []).map((p) => (p && typeof p.score === 'number' && isFinite(p.score)) ? p.score : 0);
+    const top = scores.length ? Math.max.apply(null, scores) : 0;
+    return scores.map((s) => {
+      const rank = 1 + scores.filter((o) => o > s).length;
+      return { rank, gapToTop: top - s, isTop: s === top };
+    });
+  }
+  // 自分の順位・点差を1行で表す (オーラス演出のサイコロ札に使う)
+  function myStandingText(players) {
+    const r = calcRankings(players);
+    const me = r[0];
+    if (!me) return '';
+    if (me.isTop) return 'あなたは現在トップです';
+    return `あなたは現在${me.rank}位・トップと${me.gapToTop.toLocaleString()}点差`;
+  }
+  // M13: 各席カードに順位とトップとの点差を表示する (renderBoard から毎回呼ぶ)
+  function updateRankGapDisplay() {
+    try {
+      const rankings = calcRankings(game.players);
+      const els = [DOM.rankGapJibun, DOM.rankGapShimocha, DOM.rankGapToimen, DOM.rankGapKamicha];
+      rankings.forEach((r, i) => {
+        const el = els[i];
+        if (!el) return;
+        el.textContent = r.isTop
+          ? `${r.rank}位・トップ`
+          : `${r.rank}位・トップと-${r.gapToTop.toLocaleString()}点`;
+        el.classList.toggle('rank-gap-top', r.isTop);
+      });
+    } catch (e) { /* 表示のみ: 失敗しても無視 */ }
+  }
+  // M13: オーラスの持続表示 (局名の金色化＋「最終局」バッジ＋卓の金縁)。renderBoard から毎回呼ぶ
+  function updateFinalRoundDisplay() {
+    try {
+      const fin = isFinalRound(game);
+      if (DOM.centerRoundText) DOM.centerRoundText.classList.toggle('final-round', fin);
+      if (DOM.gameRoundName) DOM.gameRoundName.classList.toggle('final-round', fin);
+      if (DOM.finalRoundBadge) DOM.finalRoundBadge.style.display = fin ? '' : 'none';
+      const vp = document.querySelector('.mahjong-table-viewport');
+      if (vp) vp.classList.toggle('final-round', fin);
     } catch (e) { /* 演出のみ: 失敗しても無視 */ }
   }
 
@@ -380,6 +620,9 @@
       btnFullscreen: document.getElementById('btnFullscreen'),
       tabGame: document.getElementById('tab-game'),
       btnSfxToggle: document.getElementById('btnSfxToggle'),
+      btnBgmToggle: document.getElementById('btnBgmToggle'),
+      btnBgmVolume: document.getElementById('btnBgmVolume'),
+      btnVoiceToggle: document.getElementById('btnVoiceToggle'),
 
       gameRoundName: document.getElementById('gameRoundName'),
       gameHonbaBadge: document.getElementById('gameHonbaBadge'),
@@ -408,6 +651,13 @@
       scoreShimocha: document.getElementById('scoreShimocha'),
       scoreToimen: document.getElementById('scoreToimen'),
       scoreKamicha: document.getElementById('scoreKamicha'),
+
+      // M13: 順位・点差表示 (各席カードの点数の横) とオーラス表示
+      rankGapJibun: document.getElementById('rankGapJibun'),
+      rankGapShimocha: document.getElementById('rankGapShimocha'),
+      rankGapToimen: document.getElementById('rankGapToimen'),
+      rankGapKamicha: document.getElementById('rankGapKamicha'),
+      finalRoundBadge: document.getElementById('finalRoundBadge'),
 
       riichiFlagJibun: document.getElementById('riichiFlagJibun'),
       riichiFlagShimocha: document.getElementById('riichiFlagShimocha'),
@@ -441,6 +691,7 @@
       diceFace2: document.getElementById('diceFace2'),
       diceRoundLabel: document.getElementById('diceRoundLabel'),
       diceSumLabel: document.getElementById('diceSumLabel'),
+      diceStandingsLabel: document.getElementById('diceStandingsLabel'), // M13: オーラス時の順位・点差
       btnActionRon: document.getElementById('btnActionRon'),
       btnActionTsumo: document.getElementById('btnActionTsumo'),
       btnActionRiichi: document.getElementById('btnActionRiichi'),
@@ -463,6 +714,7 @@
       resultWinnerName: document.getElementById('resultWinnerName'),
       resultAgariType: document.getElementById('resultAgariType'),
       resultHandTiles: document.getElementById('resultHandTiles'),
+      resultHandLabel: document.getElementById('resultHandLabel'), // M12: 和了/テンパイで見出しを切替
       resultDoraTiles: document.getElementById('resultDoraTiles'),
       resultUraSection: document.getElementById('resultUraSection'),
       resultUraTiles: document.getElementById('resultUraTiles'),
@@ -636,11 +888,64 @@
     writeStats(s);
   }
 
+  // ---------- 段位表示 (M8: 成績から級・段を算出) ----------
+  // 段位ポイント: 1位 +30 / 2位 +10 / 3位 -10 / 4位 -30 (3人打の3位も -10)
+  const DAN_LADDER = [
+    { label: '10級', min: 0 }, { label: '9級', min: 30 }, { label: '8級', min: 60 },
+    { label: '7級', min: 100 }, { label: '6級', min: 140 }, { label: '5級', min: 180 },
+    { label: '4級', min: 230 }, { label: '3級', min: 280 }, { label: '2級', min: 340 },
+    { label: '1級', min: 400 },
+    { label: '初段', min: 480 }, { label: '二段', min: 560 }, { label: '三段', min: 650 },
+    { label: '四段', min: 750 }, { label: '五段', min: 860 }, { label: '六段', min: 980 },
+    { label: '七段', min: 1100 }, { label: '八段', min: 1250 }, { label: '九段', min: 1400 },
+    { label: '十段', min: 1600 }
+  ];
+  const DAN_POINT_TABLE = [30, 10, -10, -30]; // 順位別ポイント [1位, 2位, 3位, 4位]
+
+  // 段位ポイントを算出する (純粋関数。不正な成績でも落ちない)
+  function danPoints(stats) {
+    try {
+      const rc = (stats && Array.isArray(stats.rankCounts)) ? stats.rankCounts : [];
+      return DAN_POINT_TABLE.reduce((sum, p, i) => sum + p * (Number(rc[i]) || 0), 0);
+    } catch (e) { return 0; }
+  }
+
+  // 段位を算出する (純粋関数。label・ポイント・次の段位までの進捗を返す)
+  function calcDanRank(stats) {
+    const points = danPoints(stats);
+    let level = 0;
+    for (let i = 0; i < DAN_LADDER.length; i++) {
+      if (points >= DAN_LADDER[i].min) level = i;
+    }
+    const cur = DAN_LADDER[level];
+    const next = DAN_LADDER[level + 1] || null;
+    const pointsToNext = next ? next.min - points : null;
+    const progress = next
+      ? Math.max(0, Math.min(1, (points - cur.min) / (next.min - cur.min)))
+      : 1;
+    return { label: cur.label, points, level, nextLabel: next ? next.label : null, pointsToNext, progress };
+  }
+
+  // 段位バナーのHTMLを組み立てる (成績モーダル用)
+  function danRankHtml(stats) {
+    const d = calcDanRank(stats);
+    const nextText = d.nextLabel
+      ? `あと ${d.pointsToNext}pt で ${d.nextLabel} に昇段`
+      : '最高段位です';
+    return `
+      <div class="dan-banner">
+        <div class="dan-label-row"><span class="dan-title">🏆 現在の段位</span><span class="dan-value">${d.label}</span></div>
+        <div class="dan-points">段位ポイント ${d.points}pt（1位 +30 / 2位 +10 / 3位 −10 / 4位 −30）</div>
+        <div class="dan-progress"><div class="dan-progress-fill" style="width: ${Math.round(d.progress * 100)}%"></div></div>
+        <div class="dan-next">${nextText}</div>
+      </div>`;
+  }
+
   function renderStatsBody() {
     if (!DOM.statsBody) return;
     const s = readStats();
     if (s.games === 0 && s.rounds === 0) {
-      DOM.statsBody.innerHTML = '<p class="stats-empty">まだ記録がありません。対局を最後まで終えると、ここに成績が貯まっていきます。</p>';
+      DOM.statsBody.innerHTML = danRankHtml(s) + '<p class="stats-empty">まだ記録がありません。対局を最後まで終えると、ここに成績が貯まっていきます。</p>';
       return;
     }
     const pct = (num, den) => den > 0 ? `${(num / den * 100).toFixed(1)}%` : '—';
@@ -665,6 +970,7 @@
     }).join('');
     const achCount = ACHIEVEMENT_DEFS.filter(d => ach.unlocked[d.id]).length;
     DOM.statsBody.innerHTML = `
+      ${danRankHtml(s)}
       <div class="stats-grid">
         ${item('対局数', `${s.games} 回`, `総局数 ${s.rounds} 局`)}
         ${item('平均順位', avgRank, rankText)}
@@ -996,6 +1302,8 @@
 
   function init() {
     cacheDom();
+    setSeatAvatars(); // M11: 席カードのアバター画像を描画 (無ければ絵文字)
+    probeAvatarImages(); // M11: 表情差分ファイルの存在確認
     applyStoredSettings();
     setupEvents();
     syncSettingsUi();
@@ -1159,6 +1467,66 @@
       });
     }
 
+    // 6.6 BGM ON/OFF・音量 (状態は bgm.js が localStorage に保存。M9)
+    if (DOM.btnBgmToggle) {
+      const syncBgmBtn = () => {
+        const api = window.MahjongBgm;
+        const enabled = api && typeof api.isEnabled === 'function' ? api.isEnabled() : true;
+        const playing = api && typeof api.isPlaying === 'function' ? api.isPlaying() : false;
+        DOM.btnBgmToggle.textContent = enabled ? '🎵 BGM: ON' : '🎵 BGM: OFF';
+        DOM.btnBgmToggle.classList.toggle('active', enabled);
+        DOM.btnBgmToggle.classList.toggle('bgm-playing', playing);
+      };
+      const syncBgmVolumeBtn = () => {
+        const api = window.MahjongBgm;
+        const label = api && typeof api.getVolumeLabel === 'function' ? api.getVolumeLabel() : '中';
+        if (DOM.btnBgmVolume) DOM.btnBgmVolume.textContent = `BGM音量: ${label}`;
+      };
+      syncBgmBtn();
+      syncBgmVolumeBtn();
+      DOM.btnBgmToggle.addEventListener('click', () => {
+        const api = window.MahjongBgm;
+        if (api && typeof api.toggleEnabled === 'function') api.toggleEnabled();
+        const enabledNow = api && typeof api.isEnabled === 'function' ? api.isEnabled() : false;
+        if (enabledNow) bgm('start'); else bgm('stop');
+        syncBgmBtn();
+        showGameToast(enabledNow ? 'BGM ON' : 'BGM OFF');
+        if (enabledNow) sfx('click');
+      });
+      if (DOM.btnBgmVolume) {
+        DOM.btnBgmVolume.addEventListener('click', () => {
+          const api = window.MahjongBgm;
+          if (!api || typeof api.getVolumeLevel !== 'function' ||
+              typeof api.setVolumeLevel !== 'function') return;
+          const order = ['low', 'medium', 'high'];
+          const cur = order.indexOf(api.getVolumeLevel());
+          api.setVolumeLevel(order[(cur + 1) % order.length]);
+          syncBgmVolumeBtn();
+          showGameToast(`BGM音量: ${api.getVolumeLabel()}`);
+        });
+      }
+    }
+
+    // 6.7 ボイス ON/OFF (状態は voices.js が localStorage に保存。M10)
+    // 音声ファイルが無くてもトグル自体は動き、ファイルが置かれれば鳴り始める。
+    if (DOM.btnVoiceToggle) {
+      const syncVoiceBtn = () => {
+        const api = window.MahjongVoices;
+        const enabled = api && typeof api.isEnabled === 'function' ? api.isEnabled() : true;
+        DOM.btnVoiceToggle.textContent = enabled ? '🗣️ ボイス: ON' : '🗣️ ボイス: OFF';
+        DOM.btnVoiceToggle.classList.toggle('active', enabled);
+      };
+      syncVoiceBtn();
+      DOM.btnVoiceToggle.addEventListener('click', () => {
+        const api = window.MahjongVoices;
+        if (api && typeof api.toggleEnabled === 'function') api.toggleEnabled();
+        const enabledNow = api && typeof api.isEnabled === 'function' ? api.isEnabled() : false;
+        syncVoiceBtn();
+        showGameToast(enabledNow ? 'ボイス ON' : 'ボイス OFF');
+        if (enabledNow) sfx('click');
+      });
+    }
+
     // 新規対局ボタン (カスタム確認ダイアログで確認してからリセット)
     if (DOM.btnNewGame) {
       DOM.btnNewGame.addEventListener('click', () => {
@@ -1173,6 +1541,8 @@
           saveOfferPending = false;
           updateResumeButton();
           showGameToast('再開できる対局データがありませんでした', 'orange');
+        } else {
+          bgm('start'); // M9: つづきからでもBGMを開始
         }
       });
     }
@@ -1296,10 +1666,11 @@
     update3DView();
 
     const modeText = `${game.playerCount}人麻雀・${game.matchLength === 'tonpuu' ? '東風戦' : '半荘戦'}`;
-    showGameToast(`新規対局開始: ${modeText}`, 'gold');
+    showGameToast(`新規対局開始: ${modeText}（段位：${calcDanRank(readStats()).label}）`, 'gold'); // M8: 対局開始時に段位を表示
 
     if (window.MahjongKifu) window.MahjongKifu.beginGame({ playerCount: game.playerCount, matchLength: game.matchLength, names: game.players.map(p => p.name) });
     startRound();
+    bgm('start'); // M9: 対局開始時にBGMを開始 (ON設定の場合。未解放なら最初の操作時に開始)
   }
 
   function adjustSeatsForPlayerCount() {
@@ -1348,8 +1719,12 @@
     if (!DOM.diceOverlay || !DOM.diceFace1 || !DOM.diceFace2) return;
     const roll1 = 1 + Math.floor(Math.random() * 6);
     const roll2 = 1 + Math.floor(Math.random() * 6);
-    if (DOM.diceRoundLabel) DOM.diceRoundLabel.textContent = getCurrentRoundLabel();
+    // M13: オーラスの局開始はサイコロ札を金色にして「オーラス」と順位・点差を出す
+    const isFinal = isFinalRound(game);
+    if (DOM.diceRoundLabel) DOM.diceRoundLabel.textContent = isFinal ? `🏆 オーラス（${getCurrentRoundLabel()}）` : getCurrentRoundLabel();
     if (DOM.diceSumLabel) DOM.diceSumLabel.textContent = '';
+    if (DOM.diceStandingsLabel) DOM.diceStandingsLabel.textContent = isFinal ? myStandingText(game.players) : '';
+    if (DOM.diceOverlay) DOM.diceOverlay.classList.toggle('dice-final', isFinal);
     DOM.diceOverlay.style.display = 'flex';
     DOM.diceOverlay.classList.remove('dice-done');
     let ticks = 0;
@@ -1401,6 +1776,7 @@
     game.discardSeq = 0;
     game.kanCount = 0;
     game.roundOver = false;
+    game.ryukyokuReveal = null; // M12: 新しい局では前局のテンパイ公開を消す
     game.justDiscarded = null;
     game.dealPending = true;
     showDiceRoll();
@@ -2272,9 +2648,11 @@
     const label = winners.length >= 3 ? 'トリプルロン' : 'ダブロン';
     DOM.resultModalTitle.textContent = `🀄️ ${label}！`;
     DOM.resultWinnerAvatar.textContent = '🎉';
+    if (DOM.resultWinnerAvatar.removeAttribute) DOM.resultWinnerAvatar.removeAttribute('data-avatar-for'); // M11: 記号表示なので画像描画の対象外にする
     DOM.resultWinnerName.textContent = winners.map(w => game.players[w.idx].name).join(' ＆ ');
     DOM.resultAgariType.textContent = `放銃: ${PLAYER_NAMES[loserIdx]}`;
 
+    if (DOM.resultHandLabel) DOM.resultHandLabel.textContent = '和了手牌'; // M12
     DOM.resultHandTiles.innerHTML = '';
     winners.forEach(w => {
       const winner = game.players[w.idx];
@@ -3153,6 +3531,7 @@
     bumpStats(s => { s.rounds += 1; s.ryukyoku += 1; });
     game.pendingActions = null;
     game.lastRoundRenchan = true;
+    game.ryukyokuReveal = null; // M12: 途中流局ではテンパイ公開はしない
     if (window.MahjongKifu) window.MahjongKifu.endRound({ type: 'interrupted', reason, scoresAfter: game.players.map(p => p.score) });
     showGameToast(`流局（${reason}）`, 'orange');
 
@@ -3160,8 +3539,10 @@
     hideAchievementsLines(); // M7: 途中流局モーダルに称号行は出さない
     DOM.resultModalTitle.textContent = `💨 途中流局（${reason}）`;
     DOM.resultWinnerAvatar.textContent = '⚖️';
+    if (DOM.resultWinnerAvatar.removeAttribute) DOM.resultWinnerAvatar.removeAttribute('data-avatar-for'); // M11: 記号表示なので画像描画の対象外にする
     DOM.resultWinnerName.textContent = reason;
     DOM.resultAgariType.textContent = '点数移動なし • 親は連荘します';
+    if (DOM.resultHandLabel) DOM.resultHandLabel.textContent = '和了手牌'; // M12
     DOM.resultHandTiles.innerHTML = '';
     DOM.resultDoraTiles.innerHTML = '';
     if (DOM.resultUraSection) DOM.resultUraSection.style.display = 'none'; // v33: 裏ドラ欄は和了モーダル専用
@@ -3199,6 +3580,10 @@
     const oya = game.players[game.dealerIdx];
     game.lastRoundRenchan = tenpais.includes(oya);
     if (window.MahjongKifu) window.MahjongKifu.endRound({ type: 'ryukyoku', tenpai: tenpais.map(p => p.idx), scoresAfter: game.players.map(p => p.score) });
+
+    // M12: テンパイ手牌を卓上で開いて見せる (モーダルの裏で盤面に表示)
+    game.ryukyokuReveal = buildRyukyokuReveal(tenpais);
+    renderBoard();
 
     showRyukyokuModal(tenpais, notens);
   }
@@ -3251,9 +3636,11 @@
     if (winner.idx !== 0) showSpeech(winner.idx, 'agari');
     if (!isTsumo && loserIdx != null && loserIdx !== 0) showSpeech(loserIdx, 'dealIn');
     DOM.resultWinnerAvatar.textContent = winner.avatar;
+    renderAvatar(DOM.resultWinnerAvatar, winner.idx); // M11: 和了者は画像アバターで表示
     DOM.resultWinnerName.textContent = winner.name;
     DOM.resultAgariType.textContent = isTsumo ? '門前清自摸和' : `放銃: ${PLAYER_NAMES[loserIdx]}`;
 
+    if (DOM.resultHandLabel) DOM.resultHandLabel.textContent = '和了手牌'; // M12
     DOM.resultHandTiles.innerHTML = '';
     const fullHand = [...winner.hand];
     sortHand(fullHand);
@@ -3343,10 +3730,37 @@
 
     DOM.resultModalTitle.textContent = '💨 流局（荒野流局）';
     DOM.resultWinnerAvatar.textContent = '⚖️';
+    if (DOM.resultWinnerAvatar.removeAttribute) DOM.resultWinnerAvatar.removeAttribute('data-avatar-for'); // M11: 記号表示なので画像描画の対象外にする
     DOM.resultWinnerName.textContent = '牌山終了';
     DOM.resultAgariType.textContent = `テンパイ: ${tenpais.map(p => p.name).join(', ') || 'なし'}`;
 
+    // M12: テンパイ者の手牌と待ちをモーダルにも並べる (ノーテン者は名前だけ)
+    if (DOM.resultHandLabel) DOM.resultHandLabel.textContent = 'テンパイ手牌';
     DOM.resultHandTiles.innerHTML = '';
+    game.players.forEach(p => {
+      const row = document.createElement('div');
+      row.className = 'result-tenpai-row';
+      const isTenpai = tenpais.indexOf(p) !== -1;
+      const nameEl = document.createElement('span');
+      nameEl.className = 'result-tenpai-name';
+      nameEl.textContent = `${p.name}：${isTenpai ? 'テンパイ' : 'ノーテン'}`;
+      row.appendChild(nameEl);
+      if (isTenpai) {
+        const tiles = [...p.hand];
+        sortHand(tiles);
+        if (p.tsumoTile) tiles.push(p.tsumoTile);
+        tiles.forEach(t => {
+          const el = createTileDom(t, true);
+          el.classList.add('reveal-tile');
+          row.appendChild(el);
+        });
+        const w = document.createElement('span');
+        w.className = 'result-waits-chip';
+        w.textContent = revealWaitsText(p.idx);
+        row.appendChild(w);
+      }
+      DOM.resultHandTiles.appendChild(row);
+    });
     DOM.resultDoraTiles.innerHTML = '';
     if (DOM.resultUraSection) DOM.resultUraSection.style.display = 'none'; // v33: 裏ドラ欄は和了モーダル専用
     hideFuBreakdown(DOM.resultFuSection, DOM.resultFuList); // M4: 流局に符の内訳はない
@@ -3359,6 +3773,7 @@
   }
 
   function showFinalGameSetModal() {
+    bgm('stop'); // M9: 終局でBGMを止める
     const ranking = [...game.players].sort((a, b) => b.score - a.score);
 
     // 対局成績を記録する (モーダル再表示で二重に数えない)
@@ -3380,17 +3795,20 @@
     if (window.MahjongKifu) window.MahjongKifu.finishGame(game.players.map(p => p.score), ranking.findIndex(p => p.idx === 0) + 1);
     DOM.resultModalTitle.textContent = '🏆 対局終了（終局）';
     DOM.resultWinnerAvatar.textContent = ranking[0].avatar;
+    renderAvatar(DOM.resultWinnerAvatar, ranking[0].idx); // M11: 優勝者は画像アバターで表示
     DOM.resultWinnerName.textContent = `優勝: ${ranking[0].name}`;
     DOM.resultAgariType.textContent = `${game.playerCount}人打・${game.matchLength === 'tonpuu' ? '東風戦' : '半荘戦'} 完了`;
 
+    if (DOM.resultHandLabel) DOM.resultHandLabel.textContent = '和了手牌'; // M12
     DOM.resultHandTiles.innerHTML = '';
     hideFuBreakdown(DOM.resultFuSection, DOM.resultFuList); // M4: 終局モーダルに符の内訳はない
     DOM.resultYakuList.innerHTML = ranking.map((p, rank) => `
       <li class="yaku-badge-item" style="justify-content: space-between;">
-        <span>第${rank + 1}位: ${p.avatar} ${p.name}</span>
+        <span>第${rank + 1}位: <span class="avatar-inline" data-avatar-for="${p.idx}">${p.avatar}</span> ${p.name}</span>
         <strong>${p.score.toLocaleString()} 点</strong>
       </li>
     `).join('');
+    setSeatAvatars(); // M11: 順位行のアバターも画像で表示
 
     DOM.resultScorePoints.textContent = `${ranking[0].score.toLocaleString()} 点`;
     DOM.resultScoreRank.textContent = 'ゲームセット';
@@ -3503,6 +3921,10 @@
       });
     } catch (e) { /* ignore */ }
 
+    // M13: 順位・点差表示とオーラスの持続表示
+    updateRankGapDisplay();
+    updateFinalRoundDisplay();
+
     // リーチフラグ
     if (DOM.riichiFlagJibun && game.players[0]) DOM.riichiFlagJibun.style.display = game.players[0].isRiichi ? 'inline-block' : 'none';
     if (DOM.riichiFlagShimocha && game.players[1]) DOM.riichiFlagShimocha.style.display = game.players[1].isRiichi ? 'inline-block' : 'none';
@@ -3511,6 +3933,9 @@
 
     // M3: 他家リーチ中は卓の縁に薄い赤ビネットを持続表示
     updateRiichiVignette();
+
+    // M9: リーチ中はBGMを緊張版に、解けたら対局用に戻す
+    updateBgmMode();
 
     // 河の描画
     renderKawa(0, DOM.kawaJibun);
@@ -3589,6 +4014,15 @@
       });
       appendKitaTiles(player, DOM.jibunMelds);
     }
+
+    // M12: 流局時は自分のテンパイ/ノーテンも手牌に札を付ける (手牌自体は元から表向き)
+    if (game.ryukyokuReveal) {
+      const badge = document.createElement('div');
+      const isTenpai = isRyukyokuTenpaiRevealed(0);
+      badge.className = 'reveal-badge ' + (isTenpai ? 'reveal-badge-tenpai' : 'reveal-badge-noten');
+      badge.textContent = isTenpai ? `🎯 テンパイ ${revealWaitsText(0)}` : 'ノーテン';
+      DOM.jibunHandTiles.appendChild(badge);
+    }
   }
 
   // 北抜きした牌 (サンマ) を副露の横に並べて見せる
@@ -3606,7 +4040,30 @@
     const player = game.players[playerIdx];
     if (!player) return;
     container.innerHTML = '';
+    if (container.classList) {
+      container.classList.remove('reveal-tenpai');
+      container.classList.remove('reveal-noten');
+    }
     const totalCount = player.hand.length + (player.tsumoTile ? 1 : 0);
+
+    // M12: 流局時はテンパイ者の手牌を表向きに開く (待ち牌つき)
+    if (isRyukyokuTenpaiRevealed(playerIdx)) {
+      if (container.classList) container.classList.add('reveal-tenpai');
+      const tiles = [...player.hand];
+      sortHand(tiles);
+      if (player.tsumoTile) tiles.push(player.tsumoTile);
+      tiles.forEach((t, i) => {
+        const el = createTileDom(t, true);
+        el.classList.add('reveal-tile');
+        el.style.animationDelay = `${i * 0.04}s`;
+        container.appendChild(el);
+      });
+      const waitsEl = document.createElement('div');
+      waitsEl.className = 'reveal-waits';
+      waitsEl.textContent = `🎯 テンパイ ${revealWaitsText(playerIdx)}`;
+      container.appendChild(waitsEl);
+      return;
+    }
 
     for (let i = 0; i < totalCount; i++) {
       const backTile = document.createElement('div');
@@ -3624,6 +4081,15 @@
         player.drawSeqRendered = player.lastDrawSeq;
       }
       container.appendChild(backTile);
+    }
+
+    // M12: 流局時のノーテン者は伏せたまま「ノーテン」札だけ付ける
+    if (game.ryukyokuReveal) {
+      if (container.classList) container.classList.add('reveal-noten');
+      const notenEl = document.createElement('div');
+      notenEl.className = 'reveal-noten-label';
+      notenEl.textContent = 'ノーテン';
+      container.appendChild(notenEl);
     }
   }
 
@@ -3852,6 +4318,44 @@
     const res = window.analyzeWaits(player.hand, player.melds.length);
     if (!res || !res.isTenpai || !Array.isArray(res.waits)) return [];
     return res.waits.map(w => w.tile);
+  }
+
+  /**
+   * M12: 流局時のテンパイ公開情報 (テンパイ者の席番号と待ち牌・残り枚数)
+   * analyzeWaits が無ければ待ちは空のまま席番号だけを返す。不正値でも落ちない。
+   */
+  function buildRyukyokuReveal(tenpaiPlayers) {
+    const reveal = { tenpaiIdx: [], waitsByIdx: {} };
+    if (!Array.isArray(tenpaiPlayers)) return reveal;
+    tenpaiPlayers.forEach(p => {
+      if (!p || typeof p.idx !== 'number') return;
+      reveal.tenpaiIdx.push(p.idx);
+      let waits = [];
+      try {
+        const res = window.analyzeWaits ? window.analyzeWaits(p.hand, (p.melds || []).length) : null;
+        if (res && res.isTenpai && Array.isArray(res.waits)) waits = res.waits;
+      } catch (e) { waits = []; }
+      reveal.waitsByIdx[p.idx] = waits.map(w => ({ tile: w.tile, remaining: w.remaining || 0 }));
+    });
+    return reveal;
+  }
+
+  function isRyukyokuTenpaiRevealed(playerIdx) {
+    return !!(game.ryukyokuReveal && Array.isArray(game.ryukyokuReveal.tenpaiIdx) &&
+      game.ryukyokuReveal.tenpaiIdx.indexOf(playerIdx) !== -1);
+  }
+
+  // M12: 待ち牌の表示文 (例: 待ち: 5萬(2枚) 8筒(1枚)。待ちが無ければ「待ち: —」)
+  function revealWaitsText(playerIdx) {
+    const waits = (game.ryukyokuReveal && game.ryukyokuReveal.waitsByIdx)
+      ? game.ryukyokuReveal.waitsByIdx[playerIdx] : null;
+    if (!waits || waits.length === 0) return '待ち: —';
+    const chips = waits.map(w => {
+      const def = window.TILE_DEFS ? window.TILE_DEFS[w.tile] : null;
+      const label = def ? def.label : w.tile;
+      return `${label}(${w.remaining}枚)`;
+    }).join(' ');
+    return `待ち: ${chips}`;
   }
 
   /**

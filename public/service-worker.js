@@ -1,13 +1,18 @@
-const CACHE_NAME = 'mahjong-ai-v43'; // U13: PWA最終点検でアイコンをPNG化したため更新
+const CACHE_NAME = 'mahjong-ai-v50'; // M14: スマホ盤面全体の見直し（河・相手席の拡大）のため更新
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './style.css',
+  './assets/avatars/aoi.png', // M11: CPUアバター画像
+  './assets/avatars/ren.png', // M11: CPUアバター画像
+  './assets/avatars/ryoma.png', // M11: CPUアバター画像
   './js/tiles.js',
   './js/shanten.js',
   './js/score.js',
   './js/ocr.js',
   './js/sfx.js',
+  './js/bgm.js',
+  './js/voices.js', // M10: ボイス再生基盤 (音声ファイル自体はキャッシュ対象外。置かれてから実行時キャッシュで拾う)
   './js/kifu.js',
   './js/game.js',
   './js/app.js',

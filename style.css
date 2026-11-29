@@ -4293,3 +4293,330 @@ body.fs-mode #tab-game {
 @media (prefers-reduced-motion: reduce) {
   .result-new-ach { animation: none; }
 }
+/* ===== M8 (SW v44): 段位表示 ===== */
+.dan-banner {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(251, 191, 36, 0.10);
+  border: 1px solid rgba(251, 191, 36, 0.40);
+}
+.dan-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.dan-title {
+  font-weight: 700;
+  color: #fde68a;
+}
+.dan-value {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #fbbf24;
+  line-height: 1.1;
+}
+.dan-points {
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  margin-top: 4px;
+}
+.dan-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  margin-top: 8px;
+  overflow: hidden;
+}
+.dan-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+  transition: width 0.4s ease;
+}
+.dan-next {
+  font-size: 0.8rem;
+  color: #fde68a;
+  margin-top: 6px;
+  text-align: right;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dan-progress-fill { transition: none; }
+}
+
+/* ===== M9 (SW v45): BGM (Web Audio 合成) ===== */
+/* 再生中はBGMボタンに♪の脈動を付ける (ON/OFFの判別とは別・表示のみ) */
+#btnBgmToggle.bgm-playing::after {
+  content: '♪';
+  margin-left: 2px;
+  display: inline-block;
+  animation: bgmNotePulse 1.2s ease-in-out infinite;
+}
+@keyframes bgmNotePulse {
+  0%, 100% { opacity: 0.45; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #btnBgmToggle.bgm-playing::after { animation: none; opacity: 1; }
+}
+
+/* ===== v47/M11: CPUアバター画像 =====
+   席カード・結果モーダルのアバターを画像表示にする。画像は円形に切り抜く。
+   画像が無い席は絵文字のまま (game.js の renderAvatar がフォールバック)。
+   表情差分が無いときはセリフ時に avatarFacePop で軽く弾ませる。 */
+.player-avatar .avatar-img {
+  width: 1.5em; height: 1.5em; border-radius: 50%; object-fit: cover;
+  display: inline-block; vertical-align: middle;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.35);
+}
+.winner-avatar .avatar-img {
+  width: 2.5rem; height: 2.5rem; border-radius: 50%; object-fit: cover;
+  display: inline-block; vertical-align: middle;
+  box-shadow: 0 0 0 2px rgba(251,191,36,0.6);
+}
+.avatar-inline .avatar-img {
+  width: 1.1em; height: 1.1em; border-radius: 50%; object-fit: cover;
+  display: inline-block; vertical-align: -0.15em;
+}
+.player-avatar .avatar-img[class*="avatar-face-"] { animation: avatarFacePop 0.45s ease; }
+@keyframes avatarFacePop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.18); filter: brightness(1.15); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-avatar .avatar-img[class*="avatar-face-"] { animation: none; }
+}
+
+/* ===== M12 (SW v48): 流局時の卓上テンパイ公開 =====
+   荒牌流局時、テンパイ者の手牌を卓上で表向きに開く (モーダルの裏の盤面にも表示)。
+   ノーテン者は伏せたまま「ノーテン」札だけ付ける。自分の手牌には札を付ける。
+   待ち牌は金色のチップ、公開した牌は金枠＋ revealPop で1枚ずつ現れる。 */
+.enemy-hand-wrap.reveal-tenpai {
+  background: rgba(251, 191, 36, 0.12);
+  outline: 1px solid rgba(251, 191, 36, 0.55);
+  border-radius: 6px;
+  padding: 3px;
+  flex-wrap: wrap;
+}
+.enemy-hand-wrap.reveal-noten {
+  opacity: 0.75;
+}
+.reveal-tile {
+  border-color: #f59e0b !important;
+  box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.7), 0 2px 6px rgba(0, 0, 0, 0.45) !important;
+  animation: revealPop 0.4s ease;
+}
+@keyframes revealPop {
+  0% { transform: scale(0.6) rotate(-6deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.reveal-waits {
+  width: 100%;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fde68a;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+.reveal-noten-label {
+  width: 100%;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #9ca3af;
+  margin-top: 2px;
+}
+.reveal-badge {
+  flex-shrink: 0;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.reveal-badge-tenpai {
+  background: rgba(251, 191, 36, 0.2);
+  color: #fde68a;
+  outline: 1px solid rgba(251, 191, 36, 0.6);
+}
+.reveal-badge-noten {
+  background: rgba(156, 163, 175, 0.18);
+  color: #d1d5db;
+  outline: 1px solid rgba(156, 163, 175, 0.5);
+}
+.result-tenpai-row {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.result-tenpai-row:last-child { border-bottom: none; }
+.result-tenpai-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fff;
+  margin-right: 4px;
+  white-space: nowrap;
+}
+.result-waits-chip {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fde68a;
+  margin-left: 4px;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-tile { animation: none; }
+}
+
+/* M13 (SW v49): オーラス演出＋順位・点差表示 */
+.rank-gap {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #d1d5db;
+  white-space: nowrap;
+}
+.rank-gap-top {
+  color: #fbbf24;
+}
+.final-round-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #451a03;
+  background: linear-gradient(180deg, #fde68a, #f59e0b);
+  border-radius: 999px;
+  padding: 1px 8px;
+  margin-top: 2px;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.55);
+}
+.center-round-text.final-round,
+#gameRoundName.final-round {
+  color: #fbbf24;
+  text-shadow: 0 0 12px rgba(251, 191, 36, 0.6);
+}
+.mahjong-table-viewport.final-round {
+  box-shadow: inset 0 0 60px rgba(251, 191, 36, 0.16);
+}
+.dice-overlay.dice-final .dice-card {
+  border-color: #fbbf24;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65), 0 0 34px rgba(251, 191, 36, 0.55);
+  animation: diceCardIn 0.25s ease-out, finalCardGlow 1.2s ease-in-out infinite alternate;
+}
+.dice-standings {
+  min-height: 1.2em;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fde68a;
+}
+@keyframes finalCardGlow {
+  from { box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65), 0 0 22px rgba(251, 191, 36, 0.35); }
+  to { box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65), 0 0 44px rgba(251, 191, 36, 0.65); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dice-overlay.dice-final .dice-card { animation: none; }
+}
+
+/* ================= M14 (SW v50): スマホ盤面全体の見直し ================= */
+/* v31で手牌行は是正済みだが、河（23px小牌）・相手席（58px・伏せ牌15px）は
+   依然小さかった。390px幅での実効幅（app-container左右14px＋viewport左右2px＋
+   卓枠・余白を差し引いた中央ボード約200px）に収まる範囲で、河の牌と相手席を
+   一回り大きくする。481〜560pxは元から小牌34px・席80pxと大きいため対象外
+   （max-width: 480px のみ）。デスクトップの表示は従来どおり不変。
+   幅の内訳（390px時）：中央ボード内容幅200pxに対し河の行は最大180px、
+   中間行は両河列38px×2＋ドラ表示＋間隔で196pxに収まる。ドラ表示は最大5枚
+   （4回のカンドラ）まで増えるため、5枚そろったときだけ表示牌を19pxに縮めて
+   はみ出しを防ぐ（:has()、非対応環境では従来どおり19px分だけはみ出す）。
+   360px幅では4回カン時のみ従来より小さいはみ出しが残る（既知の制限）。 */
+@media (max-width: 480px) {
+  /* --- 相手席を広げて中身も大きく（58px → 64px） --- */
+  .table-seat.seat-kamicha,
+  .table-seat.seat-shimocha {
+    width: 64px;
+  }
+  .player-info-card.vertical {
+    padding: 6px 4px;
+  }
+  .player-avatar { font-size: 1.25rem; }
+  .player-name { font-size: 0.76rem; }
+  .player-kaze { font-size: 0.7rem; padding: 1px 4px; }
+  .player-points { font-size: 0.82rem; }
+  .riichi-flag { font-size: 0.66rem; padding: 1px 5px; }
+  /* 個性タグが64px席に収まるよう少しだけ縮小（「バランス型」5文字で55px） */
+  .cpu-style-tag { font-size: 9px; padding: 2px 4px; }
+  /* 敵の伏せ牌を一回り大きく（15×22 → 17×24。縦13枚で高さ336pxに収まる） */
+  .tile-back {
+    width: 17px;
+    height: 24px;
+  }
+  .enemy-hand-wrap { gap: 2px; }
+  /* --- 河の牌を一回り大きく（23×32 → 26×36） --- */
+  /* ドラ表示・副露の小牌には触らない（.kawa-row／.kawa-col の中に限定） */
+  .kawa-board .kawa-row .mj-tile,
+  .kawa-board .kawa-row .mahjong-tile,
+  .kawa-board .kawa-col .mj-tile,
+  .kawa-board .kawa-col .mahjong-tile {
+    width: 26px;
+    height: 36px;
+    border-bottom-width: 3px;
+    border-radius: 3px;
+  }
+  .kawa-board .kawa-row .mj-tile .man-num,
+  .kawa-board .kawa-row .mahjong-tile .man-num,
+  .kawa-board .kawa-col .mj-tile .man-num,
+  .kawa-board .kawa-col .mahjong-tile .man-num { font-size: 0.72rem; }
+  .kawa-board .kawa-row .mj-tile .man-kanji,
+  .kawa-board .kawa-row .mahjong-tile .man-kanji,
+  .kawa-board .kawa-col .mj-tile .man-kanji,
+  .kawa-board .kawa-col .mahjong-tile .man-kanji { font-size: 0.66rem; }
+  .kawa-board .kawa-row .mj-tile .ji-text,
+  .kawa-board .kawa-row .mahjong-tile .ji-text,
+  .kawa-board .kawa-col .mj-tile .ji-text,
+  .kawa-board .kawa-col .mahjong-tile .ji-text { font-size: 0.95rem; }
+  .kawa-board .kawa-row .mj-tile .red-dot-badge,
+  .kawa-board .kawa-row .mahjong-tile .red-dot-badge,
+  .kawa-board .kawa-col .mj-tile .red-dot-badge,
+  .kawa-board .kawa-col .mahjong-tile .red-dot-badge {
+    width: 5px;
+    height: 5px;
+  }
+  /* 河の行幅：通常6枚で166px、リーチ宣言牌（横向き36px）入りで180px。
+     幅いっぱい＋上限180pxで、狭い端末では行自体が縮む（牌は26pxのまま折り返す） */
+  .kawa-row {
+    width: 100%;
+    max-width: 180px;
+    min-height: 36px;
+  }
+  /* 左右の河の列幅を回転後の見た目幅（36px）に合わせる */
+  .kawa-col { min-width: 38px; }
+  .kawa-board .kawa-col .mj-tile,
+  .kawa-board .kawa-col .mahjong-tile { margin: -8px 0; }
+  .kawa-board { gap: 6px; }
+  .kawa-board .is-riichi-tile { margin: 0 2px !important; }
+  /* --- 幅を回収して中央ボードを広げる --- */
+  .mahjong-table-viewport { padding: 12px 0 16px; }
+  .mahjong-table-mat { padding: 10px 4px; }
+  .table-middle-row { gap: 4px; }
+  .table-center-board { padding: 5px; }
+  .kawa-middle-container { gap: 4px; }
+  /* ドラ表示が5枚そろったときだけ表示牌を縮小（中間行のはみ出し防止） */
+  .center-dora-display:has(.game-dora-slot > :nth-child(5)) { padding: 5px 4px; }
+  .center-dora-display:has(.game-dora-slot > :nth-child(5)) .mj-tile.tile-sm,
+  .center-dora-display:has(.game-dora-slot > :nth-child(5)) .mahjong-tile.tile-sm {
+    width: 19px;
+    height: 27px;
+  }
+  .center-dora-display:has(.game-dora-slot > :nth-child(5)) .mj-tile.tile-sm .man-num,
+  .center-dora-display:has(.game-dora-slot > :nth-child(5)) .mahjong-tile.tile-sm .man-num { font-size: 0.55rem; }
+  .center-dora-display:has(.game-dora-slot > :nth-child(5)) .mj-tile.tile-sm .man-kanji,
+  .center-dora-display:has(.game-dora-slot > :nth-child(5)) .mahjong-tile.tile-sm .man-kanji { font-size: 0.5rem; }
+  .center-dora-display:has(.game-dora-slot > :nth-child(5)) .mj-tile.tile-sm .ji-text,
+  .center-dora-display:has(.game-dora-slot > :nth-child(5)) .mahjong-tile.tile-sm .ji-text { font-size: 0.72rem; }
+}

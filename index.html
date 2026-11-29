@@ -674,6 +674,9 @@
             <button id="btnAutoRiichiDiscard" class="btn-3d-toggle" title="リーチ後の打牌を自動ツモ切りにする：ONのとき、リーチ後にツモ・カンなどのアクションが出てパスを選ぶと、ツモ牌を自動で切ります（ツモ和了は逃しません）">リーチ後オート打牌: OFF</button>
             <button id="btnFullscreen" class="btn-3d-toggle" title="対局画面を全画面表示にする（スマホ向け）。iPhoneでは疑似全画面モードになります">⛶ 全画面</button>
             <button id="btnSfxToggle" class="btn-3d-toggle active" title="効果音（打牌音・和了ファンファーレなど）の ON/OFF を切替">🔊 サウンド: ON</button>
+            <button id="btnBgmToggle" class="btn-3d-toggle active" title="BGM（Web Audio 合成の対局用ループ）の ON/OFF を切替。誰かがリーチすると自動で緊張版に切り替わります">🎵 BGM: ON</button>
+            <button id="btnBgmVolume" class="btn-3d-toggle" title="BGMの音量を切替：小→中→大">BGM音量: 中</button>
+            <button id="btnVoiceToggle" class="btn-3d-toggle active" title="CPUボイス（セリフの音声）の ON/OFF を切替。assets/voices/ に音声ファイルがある場面でのみ鳴ります">🗣️ ボイス: ON</button>
           </div>
 
           <div class="game-status-pill">
@@ -702,6 +705,7 @@
               <div class="dice-round" id="diceRoundLabel">東1局</div>
               <div class="dice-faces"><span id="diceFace1">⚄</span><span id="diceFace2">⚂</span></div>
               <div class="dice-sum" id="diceSumLabel"></div>
+              <div class="dice-standings" id="diceStandingsLabel"></div>
             </div>
           </div>
           <!-- 本格麻雀卓（3Dグリーンフェルト調マット） -->
@@ -709,7 +713,7 @@
             <!-- 対面 (CPU 2 - レン) -->
             <div class="table-seat seat-toimen" id="seatToimen">
               <div class="player-info-card">
-                <span class="player-avatar">🧑‍💻</span>
+                <span class="player-avatar" data-avatar-for="2">🧑‍💻</span>
                 <div class="player-details">
                   <div class="player-name-row">
                     <span class="player-name">CPU レン</span>
@@ -718,6 +722,7 @@
                   </div>
                   <div class="player-score-row">
                     <span class="player-points" id="scoreToimen">25,000</span>
+                    <span class="rank-gap" id="rankGapToimen"></span>
                     <span class="riichi-flag" id="riichiFlagToimen" style="display:none;">🚩立直</span>
                   </div>
                 </div>
@@ -732,12 +737,13 @@
               <!-- 上家 (CPU 3 - 龍馬) -->
               <div class="table-seat seat-kamicha" id="seatKamicha">
                 <div class="player-info-card vertical">
-                  <span class="player-avatar">🧓</span>
+                  <span class="player-avatar" data-avatar-for="3">🧓</span>
                   <div class="player-details">
                     <span class="player-name">CPU 龍馬</span>
                     <span class="cpu-style-tag cpu-style-defense">守備型</span>
                     <span class="player-kaze kaze-kamicha" id="kazeKamicha">西</span>
                     <span class="player-points" id="scoreKamicha">25,000</span>
+                    <span class="rank-gap" id="rankGapKamicha"></span>
                     <span class="riichi-flag" id="riichiFlagKamicha" style="display:none;">🚩立直</span>
                   </div>
                 </div>
@@ -758,6 +764,7 @@
                     <!-- 卓中央（ドラ・局名・手番） -->
                     <div class="center-dora-display">
                       <div class="center-round-text" id="centerRoundText">東1局</div>
+                      <span class="final-round-badge" id="finalRoundBadge" style="display:none;">最終局</span>
                       <div class="dora-indicator-wrap">
                         <span class="dora-title">ドラ表示</span>
                         <div id="gameDoraTile" class="game-dora-slot"></div>
@@ -778,12 +785,13 @@
               <!-- 下家 (CPU 1 - 葵) -->
               <div class="table-seat seat-shimocha" id="seatShimocha">
                 <div class="player-info-card vertical">
-                  <span class="player-avatar">👩‍💼</span>
+                  <span class="player-avatar" data-avatar-for="1">👩‍💼</span>
                   <div class="player-details">
                     <span class="player-name">CPU 葵</span>
                     <span class="cpu-style-tag cpu-style-balance">バランス型</span>
                     <span class="player-kaze kaze-shimocha" id="kazeShimocha">南</span>
                     <span class="player-points" id="scoreShimocha">25,000</span>
+                    <span class="rank-gap" id="rankGapShimocha"></span>
                     <span class="riichi-flag" id="riichiFlagShimocha" style="display:none;">🚩立直</span>
                   </div>
                 </div>
@@ -817,7 +825,7 @@
               <div class="jibun-hand-container">
                 <!-- 自分の情報 -->
                 <div class="player-info-card horizontal">
-                  <span class="player-avatar">🧑</span>
+                  <span class="player-avatar" data-avatar-for="0">🧑</span>
                   <div class="player-details">
                     <div class="player-name-row">
                       <span class="player-name">あなた</span>
@@ -826,6 +834,7 @@
                     </div>
                     <div class="player-score-row">
                       <span class="player-points" id="scoreJibun">25,000</span>
+                      <span class="rank-gap" id="rankGapJibun"></span>
                     </div>
                   </div>
                 </div>
@@ -922,7 +931,7 @@
 
           <!-- 和了手牌 -->
           <div class="result-hand-section">
-            <div class="result-label">和了手牌</div>
+            <div class="result-label" id="resultHandLabel">和了手牌</div>
             <div id="resultHandTiles" class="result-tiles-row"></div>
           </div>
 
@@ -1024,9 +1033,13 @@
             <h4>⚙️ ルール設定の場所</h4>
             <ul>
               <li>対局画面の上部バーで、人数（四人／三人）・対局形式（東風戦／半荘戦）・3D立体視を切り替えます。</li>
-              <li>その下の「ルール」行では、赤ドラ／食いタン／喰い替え禁止／サウンド（効果音）のON・OFFを切り替えます。赤ドラの変更は次の新規対局から反映されます。</li>
+              <li>その下の「ルール」行では、赤ドラ／食いタン／喰い替え禁止／サウンド（効果音）／BGM（対局用ループ）・BGM音量／ボイスのON・OFFを切り替えます。赤ドラの変更は次の新規対局から反映されます。</li>
+              <li>「🎵 BGM」をONにすると、Web Audio 合成の対局用ループが流れます。誰かがリーチすると自動で緊張版に切り替わります。「BGM音量」で小／中／大を切り替えます。BGMのON・OFFと音量は自動で保存されます。</li>
+              <li>「🗣️ ボイス」をONにすると、CPUがリーチ・ポン・チー・カン・和了・振り込みのときにセリフを声で読みます。音声ファイル（assets/voices/ に27本）が置かれている場面でのみ鳴り、ファイルが無ければ無音のまま吹き出しだけ出ます。ボイスのON・OFFは自動で保存されます。</li>
               <li>「難易度」でCPUの強さ（よわい／ふつう／つよい）を切り替えます。よわいは判断ミスが多く守備がゆるく、つよいはミスが少なく守備が堅くなります。CPU3人の個性（攻撃・バランス・守備）はそのままに、全体の強さだけが変わります。</li>
               <li>「リーチ後オート打牌」をONにすると、リーチ後にツモ・カンなどのアクションが出てパスを選んだ場合、ツモ牌を自動でツモ切りします。アクションが無い場合は従来どおり自動でツモ切りします。ツモ和了のチャンスがあるときはアクションが出るので逃しません。</li>
+              <li>「📊 対局成績」から段位（10級〜十段）が見られます。段位ポイントは対局の順位で増減します（1位 +30 / 2位 +10 / 3位 −10 / 4位 −30）。新規対局の開始時にも現在の段位を表示します。</li>
+              <li>対局中は各席の点数の横に順位とトップとの点差（例：2位・トップと-8,000点）が表示されます。最終局（オーラス）では局開始時に金色の「オーラス」札が出て、局名と卓の縁も金色になります。</li>
               <li>ルールや3D表示などの設定は自動で保存され、次回開いたときも引き継がれます。</li>
             </ul>
           </section>
@@ -1072,6 +1085,8 @@
   <script src="js/score.js"></script>
   <script src="js/ocr.js"></script>
   <script src="js/sfx.js"></script>
+  <script src="js/bgm.js"></script>
+  <script src="js/voices.js"></script>
   <script src="js/kifu.js"></script>
   <script src="js/game.js"></script>
   <script src="js/app.js"></script>
