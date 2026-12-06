@@ -4620,3 +4620,53 @@ body.fs-mode #tab-game {
   .center-dora-display:has(.game-dora-slot > :nth-child(5)) .mj-tile.tile-sm .ji-text,
   .center-dora-display:has(.game-dora-slot > :nth-child(5)) .mahjong-tile.tile-sm .ji-text { font-size: 0.72rem; }
 }
+
+/* ================= MOB1 (SW v51): モバイル特化・第1段階（土台整備） =================
+   計画書: mahjong-mobile-plan-20261206.md
+   既存ルールは書き換えず、このブロックの上書きだけで完結させる（デスクトップ表示は不変）。
+   1. touch-action: manipulation でダブルタップズームだけを抑止（ピンチズームは残す）
+   2. iOS Safari のアドレスバー出入りでずれる 100vh を 100dvh で上書き
+      （dvh 非対応環境では無効な宣言として破棄され、既存の 100vh がそのまま効く）
+   3. overscroll-behavior で対局中のプルリフレッシュ誤発を防止
+   4. 盤面の長押しコールアウト／テキスト選択を抑止（対局操作の妨げになるため） */
+html,
+body {
+  touch-action: manipulation;
+}
+button,
+.nav-tab,
+.flag-chip,
+.mj-tile,
+.mahjong-tile,
+.tile-back {
+  touch-action: manipulation;
+}
+body.mat-theme {
+  min-height: 100dvh;
+  overscroll-behavior-y: none;
+}
+.mahjong-table-mat,
+.jibun-hand-container,
+.palette-dock {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+/* 入力欄フォントと小さな操作要素の底上げはタブレット幅以下に限定する
+   （iOS は16px未満の入力欄にフォーカスすると自動ズームするため） */
+@media (max-width: 768px) {
+  .form-select,
+  .form-input.num-input {
+    font-size: 16px;
+  }
+  /* 役フラグチップ: 高さ約24px → 36px にして押し間違いを減らす */
+  .flag-chip {
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+  /* 小さめの汎用ボタンのタップ高を底上げ */
+  .btn-outline,
+  .btn-ghost {
+    min-height: 40px;
+  }
+}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v50'; // M14: スマホ盤面全体の見直し（河・相手席の拡大）のため更新
+const CACHE_NAME = 'mahjong-ai-v51'; // MOB1: モバイル特化・第1段階（touch-action／入力16px／100dvh／overscroll）のため更新
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
