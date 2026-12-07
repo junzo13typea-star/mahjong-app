@@ -642,115 +642,130 @@
         </div>
       </section>
 
-      <!-- ================= タブ5: 本格4人/3人CPU対局ゲーム ================= -->
+      <!-- ================= タブ5: 本格4人/3人CPU対局ゲーム (雀魂風3D卓UI) ================= -->
       <section id="tab-game" class="tab-panel">
-        <!-- 雀卓ヘッダー / ゲームコントロール -->
-        <div class="game-control-bar">
-          <div class="game-topbar">
-            <div class="game-topbar-left">
-              <button id="btnExitGame" class="btn-ghost btn-exit-game" title="対局画面を閉じてメニューに戻る">← 戻る</button>
-              <div class="game-status-pill">
-                <span id="gameRoundName" class="round-name">東1局</span>
-                <span id="gameHonbaBadge" class="honba-badge">0本場</span>
-                <span id="gameRiichiSticks" class="riichi-badge">供託: 0点</span>
-              </div>
-              <div class="game-wall-counter">
-                <span class="wall-icon">🀄️</span>
-                <span>残<strong id="gameRemainingWall">70</strong></span>
-              </div>
-            </div>
-            <div class="game-actions-quick">
-              <button id="btnNewGame" class="btn-ghost" title="対局を最初からやり直す">🔄 新規</button>
-              <button id="btnResumeGame" class="btn-ghost" style="display: none;" title="前回の対局の途中から再開する">⏯️ 再開</button>
-              <button id="btnShowStats" class="btn-ghost" title="通算成績を表示する">📊 成績</button>
-              <button id="btnShowKifu" class="btn-ghost" title="保存された牌譜を再生する">📼 牌譜</button>
-              <button id="btnToggleAssist" class="btn-ghost" title="待ち牌・シャンテン数アシスト表示の切替">💡 アシスト</button>
-              <button id="btnToggleGameSettings" class="btn-ghost" aria-expanded="false" title="ルール・音声・表示設定を開く">⚙️ 設定</button>
-            </div>
+        <!-- 左上HUD: ドラ表示・供託・本場 -->
+        <div class="hud-top-left">
+          <div class="hud-dora-row">
+            <div id="gameDoraTile" class="game-dora-slot"></div>
           </div>
-
-          <div id="gameSettingsDrawer" class="game-settings-drawer collapsed">
-            <div class="game-settings-bar">
-              <!-- 人数切替: 4人麻雀 / 3人麻雀 -->
-              <div class="rule-seg-group" id="segPlayerCount">
-                <button class="rule-seg-btn active" data-players="4">四人</button>
-                <button class="rule-seg-btn" data-players="3">三人(サンマ)</button>
-              </div>
-              <!-- 局数切替: 東風戦 / 半荘戦 -->
-              <div class="rule-seg-group" id="segMatchLength">
-                <button class="rule-seg-btn active" data-length="tonpuu">東風戦</button>
-                <button class="rule-seg-btn" data-length="hanchan">半荘戦</button>
-              </div>
-              <!-- 3D立体視切替 -->
-              <button id="btnToggle3D" class="btn-3d-toggle active" title="3D立体視切替 (ON/OFF)">
-                <span class="icon-3d">🎮</span> 3D立体視: ON
-              </button>
-            </div>
-
-            <!-- ルール設定: 赤ドラ / 食いタン -->
-            <div class="game-settings-bar game-rules-bar">
-              <span class="rules-bar-label">ルール</span>
-              <button id="btnRuleAkadora" class="btn-3d-toggle active" title="赤ドラ（赤5萬・赤5筒・赤5索）の有無を切替（新規対局で反映）">赤ドラ: ON</button>
-              <button id="btnRuleKuitan" class="btn-3d-toggle active" title="食いタン（喰い断幺九）の有無を切替">食いタン: ON</button>
-              <button id="btnRuleKuikae" class="btn-3d-toggle active" title="喰い替え禁止（ポン・チー直後に同じ形になる牌を切れない）の有無を切替">喰い替え禁止: ON</button>
-              <button id="btnTempo" class="btn-3d-toggle" title="対局テンポ（CPUの思考時間）を切替：ゆっくり→ふつう→高速">テンポ: ふつう</button>
-              <button id="btnDifficulty" class="btn-3d-toggle" title="CPUの強さ（難易度）を切替：よわい→ふつう→つよい。判断ミス率と守備の精度が変わります">難易度: ふつう</button>
-              <button id="btnAutoRiichiDiscard" class="btn-3d-toggle" title="リーチ後の打牌を自動ツモ切りにする：ONのとき、リーチ後にツモ・カンなどのアクションが出てパスを選ぶと、ツモ牌を自動で切ります（ツモ和了は逃しません）">リーチ後オート打牌: OFF</button>
-              <button id="btnFullscreen" class="btn-3d-toggle" title="ブラウザの全画面表示を切り替える">⛶ OS全画面</button>
-              <button id="btnSfxToggle" class="btn-3d-toggle active" title="効果音（打牌音・和了ファンファーレなど）の ON/OFF を切替">🔊 サウンド: ON</button>
-              <button id="btnBgmToggle" class="btn-3d-toggle active" title="BGM（Web Audio 合成の対局用ループ）の ON/OFF を切替。誰かがリーチすると自動で緊張版に切り替わります">🎵 BGM: ON</button>
-              <button id="btnBgmVolume" class="btn-3d-toggle" title="BGMの音量を切替：小→中→大">BGM音量: 中</button>
-              <button id="btnVoiceToggle" class="btn-3d-toggle active" title="CPUボイス（セリフの音声）の ON/OFF を切替。assets/voices/ に音声ファイルがある場面でのみ鳴ります">🗣️ ボイス: ON</button>
-            </div>
+          <div class="hud-sticks-row">
+            <span id="gameRoundName" class="round-name">東1局</span>
+            <span id="gameRiichiSticks" class="riichi-badge">立直棒×0</span>
+            <span id="gameHonbaBadge" class="honba-badge">0本場</span>
           </div>
+          <div id="tableSticks" class="table-sticks" aria-hidden="true"></div>
+        </div>
+
+        <!-- 右上HUD: コンパクトアイコン操作 -->
+        <div class="hud-top-right">
+          <button id="btnExitGame" class="btn-hud-icon btn-exit-game" title="メニューに戻る">← 戻る</button>
+          <button id="btnNewGame" class="btn-hud-icon" title="新規対局">🔄</button>
+          <button id="btnResumeGame" class="btn-hud-icon" style="display: none;" title="つづきから">⏯️</button>
+          <button id="btnShowStats" class="btn-hud-icon" title="対局成績">📊</button>
+          <button id="btnShowKifu" class="btn-hud-icon" title="牌譜">📼</button>
+          <button id="btnToggleAssist" class="btn-hud-icon" title="アシスト切替">💡</button>
+          <button id="btnToggleGameSettings" class="btn-hud-icon" aria-expanded="false" title="設定を開く">⚙️</button>
+        </div>
+
+        <!-- 設定ドロワー (フローティング) -->
+        <div id="gameSettingsDrawer" class="game-settings-drawer collapsed">
+          <div class="game-settings-bar">
+            <div class="rule-seg-group" id="segPlayerCount">
+              <button class="rule-seg-btn active" data-players="4">四人</button>
+              <button class="rule-seg-btn" data-players="3">三人(サンマ)</button>
+            </div>
+            <div class="rule-seg-group" id="segMatchLength">
+              <button class="rule-seg-btn active" data-length="tonpuu">東風戦</button>
+              <button class="rule-seg-btn" data-length="hanchan">半荘戦</button>
+            </div>
+            <button id="btnToggle3D" class="btn-3d-toggle active" title="3D立体視切替 (ON/OFF)">
+              <span class="icon-3d">🎮</span> 3D立体視: ON
+            </button>
+          </div>
+          <div class="game-settings-bar game-rules-bar">
+            <span class="rules-bar-label">ルール</span>
+            <button id="btnRuleAkadora" class="btn-3d-toggle active">赤ドラ: ON</button>
+            <button id="btnRuleKuitan" class="btn-3d-toggle active">食いタン: ON</button>
+            <button id="btnRuleKuikae" class="btn-3d-toggle active">喰い替え禁止: ON</button>
+            <button id="btnTempo" class="btn-3d-toggle">テンポ: ふつう</button>
+            <button id="btnDifficulty" class="btn-3d-toggle">難易度: ふつう</button>
+            <button id="btnAutoRiichiDiscard" class="btn-3d-toggle">リーチ後オート打牌: OFF</button>
+            <button id="btnTwoTapDiscard" class="btn-3d-toggle active">2タップ打牌: ON</button>
+            <button id="btnFullscreen" class="btn-3d-toggle">⛶ OS全画面</button>
+            <button id="btnSfxToggle" class="btn-3d-toggle active">🔊 サウンド: ON</button>
+            <button id="btnBgmToggle" class="btn-3d-toggle active">🎵 BGM: ON</button>
+            <button id="btnBgmVolume" class="btn-3d-toggle">BGM音量: 中</button>
+            <button id="btnVoiceToggle" class="btn-3d-toggle active">🗣️ ボイス: ON</button>
+          </div>
+        </div>
+
+        <!-- 左端縦型クイック操作バー（鳴き無し・自動和了・ツモ切り） -->
+        <div class="hud-left-rail" id="jibunQuickBar">
+          <button id="btnToggleNoCall" class="btn-rail-toggle" title="鳴き無し（ポン・チー・カンをスキップ）">
+            <span class="rail-char">鳴</span><span class="rail-sub">無し</span>
+          </button>
+          <button id="btnToggleAutoWin" class="btn-rail-toggle" title="自動和了（ツモ・ロン可能時に即和了）">
+            <span class="rail-char">和</span><span class="rail-sub">自動</span>
+          </button>
+          <button id="btnQuickTsumogiri" class="btn-rail-toggle btn-rail-tsumogiri" disabled title="ツモ切り">
+            <span class="rail-char">切</span><span class="rail-sub">ツモ</span>
+          </button>
         </div>
 
         <!-- 3D視点コンテナ -->
         <div class="mahjong-table-viewport">
-          <!-- 局開始のサイコロ演出 -->
+          <!-- 局開始のサイコロ・ター牌演出 -->
           <div class="dice-overlay" id="diceOverlay" style="display: none;">
             <div class="dice-card">
               <div class="dice-round" id="diceRoundLabel">東1局</div>
-              <div class="dice-faces"><span id="diceFace1">⚄</span><span id="diceFace2">⚂</span></div>
+              <div class="dice-stage">
+                <div class="dice-cube rolling" id="diceFace1"><span class="dice-pip">⚄</span></div>
+                <div class="dice-cube rolling" id="diceFace2"><span class="dice-pip">⚂</span></div>
+              </div>
+              <div class="taapai-stage" id="taapaiStage" aria-hidden="true">
+                <div class="taapai-wall wall-1"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <div class="taapai-wall wall-2"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <div class="taapai-wall wall-3"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <div class="taapai-wall wall-4"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <div class="taapai-label">洗牌・ター牌中...</div>
+              </div>
               <div class="dice-sum" id="diceSumLabel"></div>
               <div class="dice-standings" id="diceStandingsLabel"></div>
             </div>
           </div>
-          <!-- 本格麻雀卓（3Dグリーンフェルト調マット） -->
+
+          <!-- 3Dグリーンフェルト麻雀卓 -->
           <div class="mahjong-table-mat mode-3d" id="mahjongTableMat">
+            <!-- 卓上の牌山（壁牌） -->
+            <div class="table-wall wall-toimen" id="wallToimen" aria-hidden="true"></div>
+            <div class="table-wall wall-kamicha" id="wallKamicha" aria-hidden="true"></div>
+            <div class="table-wall wall-shimocha" id="wallShimocha" aria-hidden="true"></div>
+
             <!-- 対面 (CPU 2 - レン) -->
             <div class="table-seat seat-toimen" id="seatToimen">
-              <div class="player-info-card">
+              <div class="player-info-card compact-avatar">
                 <span class="player-avatar" data-avatar-for="2">🧑‍💻</span>
                 <div class="player-details">
-                  <div class="player-name-row">
-                    <span class="player-name">CPU レン</span>
-                    <span class="cpu-style-tag cpu-style-attack">攻撃型</span>
-                    <span class="player-kaze kaze-toimen" id="kazeToimen">北</span>
-                  </div>
-                  <div class="player-score-row">
-                    <span class="player-points" id="scoreToimen">25,000</span>
-                    <span class="rank-gap" id="rankGapToimen"></span>
-                    <span class="riichi-flag" id="riichiFlagToimen" style="display:none;">🚩立直</span>
-                  </div>
+                  <span class="player-name">CPU レン</span>
+                  <span class="cpu-style-tag cpu-style-attack">攻撃型</span>
+                  <span class="rank-gap" id="rankGapToimen"></span>
+                  <span class="riichi-flag" id="riichiFlagToimen" style="display:none;">🚩立直</span>
                 </div>
               </div>
-              <!-- 対面の手牌（伏せ牌） -->
               <div class="enemy-hand-wrap" id="handToimen"></div>
               <div class="enemy-melds-wrap" id="meldsToimen"></div>
             </div>
 
-            <!-- 中間行：上家、卓中央（河・ドラ・局情報）、下家 -->
+            <!-- 中間行：上家、卓中央（センターユニット＆河）、下家 -->
             <div class="table-middle-row">
               <!-- 上家 (CPU 3 - 龍馬) -->
               <div class="table-seat seat-kamicha" id="seatKamicha">
-                <div class="player-info-card vertical">
+                <div class="player-info-card compact-avatar">
                   <span class="player-avatar" data-avatar-for="3">🧓</span>
                   <div class="player-details">
                     <span class="player-name">CPU 龍馬</span>
                     <span class="cpu-style-tag cpu-style-defense">守備型</span>
-                    <span class="player-kaze kaze-kamicha" id="kazeKamicha">西</span>
-                    <span class="player-points" id="scoreKamicha">25,000</span>
                     <span class="rank-gap" id="rankGapKamicha"></span>
                     <span class="riichi-flag" id="riichiFlagKamicha" style="display:none;">🚩立直</span>
                   </div>
@@ -759,47 +774,57 @@
                 <div class="enemy-melds-wrap" id="meldsKamicha"></div>
               </div>
 
-              <!-- 卓中央（ドラ表示牌・河4方向） -->
+              <!-- 卓中央（河4方向＋中央コンパスユニット） -->
               <div class="table-center-board">
                 <div class="kawa-board">
-                  <!-- 対面の河 -->
                   <div class="kawa-row kawa-toimen" id="kawaToimen"></div>
 
                   <div class="kawa-middle-container">
-                    <!-- 上家の河 -->
                     <div class="kawa-col kawa-kamicha" id="kawaKamicha"></div>
 
-                    <!-- 卓中央（ドラ・局名・手番） -->
-                    <div class="center-dora-display">
-                      <div class="center-round-text" id="centerRoundText">東1局</div>
-                      <span class="final-round-badge" id="finalRoundBadge" style="display:none;">最終局</span>
-                      <div class="dora-indicator-wrap">
-                        <span class="dora-title">ドラ表示</span>
-                        <div id="gameDoraTile" class="game-dora-slot"></div>
+                    <!-- 雀魂風 中央コンパスユニット（4家の点数・風・局・残牌を集約） -->
+                    <div class="center-compass-box" id="centerCompassBox">
+                      <div class="compass-edge compass-top">
+                        <span class="player-kaze kaze-toimen" id="kazeToimen">北</span>
+                        <span class="player-points" id="scoreToimen">25,000</span>
                       </div>
-                      <div class="turn-indicator" id="turnIndicator">あなたの手番</div>
-                      <div class="center-last-discard" id="centerLastDiscard" aria-live="polite"></div>
-                      <div id="tableSticks" class="table-sticks" aria-hidden="true"></div>
+                      <div class="compass-middle-row">
+                        <div class="compass-edge compass-left">
+                          <span class="player-kaze kaze-kamicha" id="kazeKamicha">西</span>
+                          <span class="player-points" id="scoreKamicha">25,000</span>
+                        </div>
+                        <div class="compass-core">
+                          <div class="center-round-text" id="centerRoundText">東1局</div>
+                          <span class="final-round-badge" id="finalRoundBadge" style="display:none;">最終局</span>
+                          <div class="compass-rem">余 <strong id="gameRemainingWall">70</strong></div>
+                          <div class="turn-indicator" id="turnIndicator">あなたの手番</div>
+                          <div class="center-last-discard" id="centerLastDiscard" aria-live="polite"></div>
+                        </div>
+                        <div class="compass-edge compass-right">
+                          <span class="player-kaze kaze-shimocha" id="kazeShimocha">南</span>
+                          <span class="player-points" id="scoreShimocha">25,000</span>
+                        </div>
+                      </div>
+                      <div class="compass-edge compass-bottom">
+                        <span class="player-kaze kaze-jibun" id="kazeJibun">東</span>
+                        <span class="player-points" id="scoreJibun">25,000</span>
+                      </div>
                     </div>
 
-                    <!-- 下家の河 -->
                     <div class="kawa-col kawa-shimocha" id="kawaShimocha"></div>
                   </div>
 
-                  <!-- 自分の河 -->
                   <div class="kawa-row kawa-jibun" id="kawaJibun"></div>
                 </div>
               </div>
 
               <!-- 下家 (CPU 1 - 葵) -->
               <div class="table-seat seat-shimocha" id="seatShimocha">
-                <div class="player-info-card vertical">
+                <div class="player-info-card compact-avatar">
                   <span class="player-avatar" data-avatar-for="1">👩‍💼</span>
                   <div class="player-details">
                     <span class="player-name">CPU 葵</span>
                     <span class="cpu-style-tag cpu-style-balance">バランス型</span>
-                    <span class="player-kaze kaze-shimocha" id="kazeShimocha">南</span>
-                    <span class="player-points" id="scoreShimocha">25,000</span>
                     <span class="rank-gap" id="rankGapShimocha"></span>
                     <span class="riichi-flag" id="riichiFlagShimocha" style="display:none;">🚩立直</span>
                   </div>
@@ -808,56 +833,55 @@
                 <div class="enemy-melds-wrap" id="meldsShimocha"></div>
               </div>
             </div>
+          </div>
+        </div>
 
-            <!-- プレイヤー（自分）の領域 -->
-            <div class="table-seat seat-jibun">
-              <!-- アクションボタンバー（ロン・ツモ・リーチ・ポン・チー・カン・パス） -->
-              <div class="game-action-bar" id="gameActionBar" style="display: none;">
-                <span id="actionBarContext" class="action-bar-context" style="display: none;"></span>
-                <button id="btnActionRon" class="btn-game-act btn-act-ron" style="display:none;">ロン！</button>
-                <button id="btnActionTsumo" class="btn-game-act btn-act-tsumo" style="display:none;">ツモ！</button>
-                <button id="btnActionRiichi" class="btn-game-act btn-act-riichi" style="display:none;">リーチ</button>
-                <button id="btnActionPon" class="btn-game-act btn-act-pon" style="display:none;">ポン</button>
-                <button id="btnActionChi" class="btn-game-act btn-act-chi" style="display:none;">チー</button>
-                <button id="btnActionKan" class="btn-game-act btn-act-kan" style="display:none;">カン</button>
-                <button id="btnActionKita" class="btn-game-act btn-act-kan" style="display:none;">北抜き</button>
-                <button id="btnActionRyukyoku" class="btn-game-act btn-act-pass" style="display:none;">流局（九種九牌）</button>
-                <button id="btnActionPass" class="btn-game-act btn-act-pass">パス</button>
-              </div>
+        <!-- 画面下部固定：自分の領域（アバター・手牌・副露・アクションボタン） -->
+        <div class="table-seat seat-jibun">
+          <!-- アクションボタンバー（ポン・チー・カン・ロン・ツモ・リーチ・スキップ） -->
+          <div class="game-action-bar" id="gameActionBar" style="display: none;">
+            <span id="actionBarContext" class="action-bar-context" style="display: none;"></span>
+            <button id="btnActionRon" class="btn-game-act btn-act-ron" style="display:none;">ロン！</button>
+            <button id="btnActionTsumo" class="btn-game-act btn-act-tsumo" style="display:none;">ツモ！</button>
+            <button id="btnActionRiichi" class="btn-game-act btn-act-riichi" style="display:none;">リーチ</button>
+            <button id="btnActionPon" class="btn-game-act btn-act-pon" style="display:none;">ポン</button>
+            <button id="btnActionChi" class="btn-game-act btn-act-chi" style="display:none;">チー</button>
+            <button id="btnActionKan" class="btn-game-act btn-act-kan" style="display:none;">カン</button>
+            <button id="btnActionKita" class="btn-game-act btn-act-kan" style="display:none;">北抜き</button>
+            <button id="btnActionRyukyoku" class="btn-game-act btn-act-pass" style="display:none;">流局（九種九牌）</button>
+            <button id="btnActionPass" class="btn-game-act btn-act-pass">スキップ</button>
+          </div>
 
-              <!-- 初心者向けアシストバー -->
-              <div class="game-assist-bar" id="gameAssistBar">
-                <span class="assist-badge" id="gameAssistShanten">向聴数: 計算中...</span>
-                <span class="assist-waits" id="gameAssistWaits">手牌をタップして打牌してください</span>
-              </div>
+          <!-- 選択中牌の待ち牌プレビュー & フリテン警告 -->
+          <div class="jibun-hud-strip">
+            <span id="furitenBadge" class="furiten-badge" style="display:none;">⚠️ フリテン</span>
+            <div class="tile-wait-popover" id="tileWaitPopover" style="display:none;"></div>
+          </div>
 
-              <div class="jibun-hand-container">
-                <!-- 自分の情報 -->
-                <div class="player-info-card horizontal">
-                  <span class="player-avatar" data-avatar-for="0">🧑</span>
-                  <div class="player-details">
-                    <div class="player-name-row">
-                      <span class="player-name">あなた</span>
-                      <span class="player-kaze kaze-jibun" id="kazeJibun">東</span>
-                      <span class="riichi-flag" id="riichiFlagJibun" style="display:none;">🚩立直</span>
-                    </div>
-                    <div class="player-score-row">
-                      <span class="player-points" id="scoreJibun">25,000</span>
-                      <span class="rank-gap" id="rankGapJibun"></span>
-                    </div>
-                  </div>
-                </div>
+          <!-- 初心者向けアシストバー -->
+          <div class="game-assist-bar" id="gameAssistBar">
+            <span class="assist-badge" id="gameAssistShanten">向聴数: 計算中...</span>
+            <span class="assist-waits" id="gameAssistWaits">手牌をタップして打牌してください</span>
+          </div>
 
-                <!-- 自分の手牌（13枚 + ツモ牌） -->
-                <div class="jibun-tiles-row">
-                  <div class="hand-tiles-group" id="jibunHandTiles"></div>
-                  <div class="tsumo-tile-group" id="jibunTsumoTile"></div>
-                </div>
-
-                <!-- 自分の副露（鳴き牌） -->
-                <div class="jibun-melds-group" id="jibunMelds"></div>
+          <div class="jibun-hand-container">
+            <div class="player-info-card compact-avatar jibun-avatar-card">
+              <span class="player-avatar" data-avatar-for="0">🧑</span>
+              <div class="player-details">
+                <span class="player-name">あなた</span>
+                <span class="rank-gap" id="rankGapJibun"></span>
+                <span class="riichi-flag" id="riichiFlagJibun" style="display:none;">🚩立直</span>
               </div>
             </div>
+
+            <!-- 自分の手牌（13枚 + ツモ牌） -->
+            <div class="jibun-tiles-row">
+              <div class="hand-tiles-group" id="jibunHandTiles"></div>
+              <div class="tsumo-tile-group" id="jibunTsumoTile"></div>
+            </div>
+
+            <!-- 自分の副露（鳴き牌） -->
+            <div class="jibun-melds-group" id="jibunMelds"></div>
           </div>
         </div>
       </section>

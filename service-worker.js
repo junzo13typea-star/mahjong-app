@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v53'; // MOB2: モバイルアプリ完全対応（全画面・ツモ見切れ解消・捨て牌視認性・横向き対応・モーダルスクロール防止）
+const CACHE_NAME = 'mahjong-ai-v55'; // MOB4: 雀魂風3Dグリーン卓UI全面刷新（牌山・中央コンパス・左上ドラHUD・縦クイックバー・緑▼マーカー）
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
