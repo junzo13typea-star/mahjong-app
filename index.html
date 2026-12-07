@@ -646,54 +646,62 @@
       <section id="tab-game" class="tab-panel">
         <!-- 雀卓ヘッダー / ゲームコントロール -->
         <div class="game-control-bar">
-          <div class="game-settings-bar">
-            <!-- 人数切替: 4人麻雀 / 3人麻雀 -->
-            <div class="rule-seg-group" id="segPlayerCount">
-              <button class="rule-seg-btn active" data-players="4">四人</button>
-              <button class="rule-seg-btn" data-players="3">三人(サンマ)</button>
+          <div class="game-topbar">
+            <div class="game-topbar-left">
+              <button id="btnExitGame" class="btn-ghost btn-exit-game" title="対局画面を閉じてメニューに戻る">← 戻る</button>
+              <div class="game-status-pill">
+                <span id="gameRoundName" class="round-name">東1局</span>
+                <span id="gameHonbaBadge" class="honba-badge">0本場</span>
+                <span id="gameRiichiSticks" class="riichi-badge">供託: 0点</span>
+              </div>
+              <div class="game-wall-counter">
+                <span class="wall-icon">🀄️</span>
+                <span>残<strong id="gameRemainingWall">70</strong></span>
+              </div>
             </div>
-            <!-- 局数切替: 東風戦 / 半荘戦 -->
-            <div class="rule-seg-group" id="segMatchLength">
-              <button class="rule-seg-btn active" data-length="tonpuu">東風戦</button>
-              <button class="rule-seg-btn" data-length="hanchan">半荘戦</button>
+            <div class="game-actions-quick">
+              <button id="btnNewGame" class="btn-ghost" title="対局を最初からやり直す">🔄 新規</button>
+              <button id="btnResumeGame" class="btn-ghost" style="display: none;" title="前回の対局の途中から再開する">⏯️ 再開</button>
+              <button id="btnShowStats" class="btn-ghost" title="通算成績を表示する">📊 成績</button>
+              <button id="btnShowKifu" class="btn-ghost" title="保存された牌譜を再生する">📼 牌譜</button>
+              <button id="btnToggleAssist" class="btn-ghost" title="待ち牌・シャンテン数アシスト表示の切替">💡 アシスト</button>
+              <button id="btnToggleGameSettings" class="btn-ghost" aria-expanded="false" title="ルール・音声・表示設定を開く">⚙️ 設定</button>
             </div>
-            <!-- 3D立体視切替 -->
-            <button id="btnToggle3D" class="btn-3d-toggle active" title="3D立体視切替 (ON/OFF)">
-              <span class="icon-3d">🎮</span> 3D立体視: ON
-            </button>
           </div>
 
-          <!-- ルール設定: 赤ドラ / 食いタン -->
-          <div class="game-settings-bar game-rules-bar">
-            <span class="rules-bar-label">ルール</span>
-            <button id="btnRuleAkadora" class="btn-3d-toggle active" title="赤ドラ（赤5萬・赤5筒・赤5索）の有無を切替（新規対局で反映）">赤ドラ: ON</button>
-            <button id="btnRuleKuitan" class="btn-3d-toggle active" title="食いタン（喰い断幺九）の有無を切替">食いタン: ON</button>
-            <button id="btnRuleKuikae" class="btn-3d-toggle active" title="喰い替え禁止（ポン・チー直後に同じ形になる牌を切れない）の有無を切替">喰い替え禁止: ON</button>
-            <button id="btnTempo" class="btn-3d-toggle" title="対局テンポ（CPUの思考時間）を切替：ゆっくり→ふつう→高速">テンポ: ふつう</button>
-            <button id="btnDifficulty" class="btn-3d-toggle" title="CPUの強さ（難易度）を切替：よわい→ふつう→つよい。判断ミス率と守備の精度が変わります">難易度: ふつう</button>
-            <button id="btnAutoRiichiDiscard" class="btn-3d-toggle" title="リーチ後の打牌を自動ツモ切りにする：ONのとき、リーチ後にツモ・カンなどのアクションが出てパスを選ぶと、ツモ牌を自動で切ります（ツモ和了は逃しません）">リーチ後オート打牌: OFF</button>
-            <button id="btnFullscreen" class="btn-3d-toggle" title="対局画面を全画面表示にする（スマホ向け）。iPhoneでは疑似全画面モードになります">⛶ 全画面</button>
-            <button id="btnSfxToggle" class="btn-3d-toggle active" title="効果音（打牌音・和了ファンファーレなど）の ON/OFF を切替">🔊 サウンド: ON</button>
-            <button id="btnBgmToggle" class="btn-3d-toggle active" title="BGM（Web Audio 合成の対局用ループ）の ON/OFF を切替。誰かがリーチすると自動で緊張版に切り替わります">🎵 BGM: ON</button>
-            <button id="btnBgmVolume" class="btn-3d-toggle" title="BGMの音量を切替：小→中→大">BGM音量: 中</button>
-            <button id="btnVoiceToggle" class="btn-3d-toggle active" title="CPUボイス（セリフの音声）の ON/OFF を切替。assets/voices/ に音声ファイルがある場面でのみ鳴ります">🗣️ ボイス: ON</button>
-          </div>
+          <div id="gameSettingsDrawer" class="game-settings-drawer collapsed">
+            <div class="game-settings-bar">
+              <!-- 人数切替: 4人麻雀 / 3人麻雀 -->
+              <div class="rule-seg-group" id="segPlayerCount">
+                <button class="rule-seg-btn active" data-players="4">四人</button>
+                <button class="rule-seg-btn" data-players="3">三人(サンマ)</button>
+              </div>
+              <!-- 局数切替: 東風戦 / 半荘戦 -->
+              <div class="rule-seg-group" id="segMatchLength">
+                <button class="rule-seg-btn active" data-length="tonpuu">東風戦</button>
+                <button class="rule-seg-btn" data-length="hanchan">半荘戦</button>
+              </div>
+              <!-- 3D立体視切替 -->
+              <button id="btnToggle3D" class="btn-3d-toggle active" title="3D立体視切替 (ON/OFF)">
+                <span class="icon-3d">🎮</span> 3D立体視: ON
+              </button>
+            </div>
 
-          <div class="game-status-pill">
-            <span id="gameRoundName" class="round-name">東1局</span>
-            <span id="gameHonbaBadge" class="honba-badge">0本場</span>
-            <span id="gameRiichiSticks" class="riichi-badge">供託: 0点</span>
-          </div>
-          <div class="game-wall-counter">
-            <span class="wall-icon">🀄️</span>
-            <span>残牌: <strong id="gameRemainingWall">70</strong>枚</span>
-          </div>
-          <div class="game-actions-quick">
-            <button id="btnNewGame" class="btn-ghost" title="対局を最初からやり直す">🔄 新規対局</button>
-            <button id="btnResumeGame" class="btn-ghost" style="display: none;" title="前回の対局の途中から再開する">⏯️ つづきから</button>
-            <button id="btnShowStats" class="btn-ghost" title="通算成績を表示する">📊 成績</button>
-            <button id="btnShowKifu" class="btn-ghost" title="保存された牌譜を再生する">📼 牌譜</button>
-            <button id="btnToggleAssist" class="btn-ghost" title="待ち牌・シャンテン数アシスト表示の切替">💡 アシスト: ON</button>
+            <!-- ルール設定: 赤ドラ / 食いタン -->
+            <div class="game-settings-bar game-rules-bar">
+              <span class="rules-bar-label">ルール</span>
+              <button id="btnRuleAkadora" class="btn-3d-toggle active" title="赤ドラ（赤5萬・赤5筒・赤5索）の有無を切替（新規対局で反映）">赤ドラ: ON</button>
+              <button id="btnRuleKuitan" class="btn-3d-toggle active" title="食いタン（喰い断幺九）の有無を切替">食いタン: ON</button>
+              <button id="btnRuleKuikae" class="btn-3d-toggle active" title="喰い替え禁止（ポン・チー直後に同じ形になる牌を切れない）の有無を切替">喰い替え禁止: ON</button>
+              <button id="btnTempo" class="btn-3d-toggle" title="対局テンポ（CPUの思考時間）を切替：ゆっくり→ふつう→高速">テンポ: ふつう</button>
+              <button id="btnDifficulty" class="btn-3d-toggle" title="CPUの強さ（難易度）を切替：よわい→ふつう→つよい。判断ミス率と守備の精度が変わります">難易度: ふつう</button>
+              <button id="btnAutoRiichiDiscard" class="btn-3d-toggle" title="リーチ後の打牌を自動ツモ切りにする：ONのとき、リーチ後にツモ・カンなどのアクションが出てパスを選ぶと、ツモ牌を自動で切ります（ツモ和了は逃しません）">リーチ後オート打牌: OFF</button>
+              <button id="btnFullscreen" class="btn-3d-toggle" title="ブラウザの全画面表示を切り替える">⛶ OS全画面</button>
+              <button id="btnSfxToggle" class="btn-3d-toggle active" title="効果音（打牌音・和了ファンファーレなど）の ON/OFF を切替">🔊 サウンド: ON</button>
+              <button id="btnBgmToggle" class="btn-3d-toggle active" title="BGM（Web Audio 合成の対局用ループ）の ON/OFF を切替。誰かがリーチすると自動で緊張版に切り替わります">🎵 BGM: ON</button>
+              <button id="btnBgmVolume" class="btn-3d-toggle" title="BGMの音量を切替：小→中→大">BGM音量: 中</button>
+              <button id="btnVoiceToggle" class="btn-3d-toggle active" title="CPUボイス（セリフの音声）の ON/OFF を切替。assets/voices/ に音声ファイルがある場面でのみ鳴ります">🗣️ ボイス: ON</button>
+            </div>
           </div>
         </div>
 
@@ -770,6 +778,7 @@
                         <div id="gameDoraTile" class="game-dora-slot"></div>
                       </div>
                       <div class="turn-indicator" id="turnIndicator">あなたの手番</div>
+                      <div class="center-last-discard" id="centerLastDiscard" aria-live="polite"></div>
                       <div id="tableSticks" class="table-sticks" aria-hidden="true"></div>
                     </div>
 

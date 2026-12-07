@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v51'; // MOB1: モバイル特化・第1段階（touch-action／入力16px／100dvh／overscroll）のため更新
+const CACHE_NAME = 'mahjong-ai-v53'; // MOB2: モバイルアプリ完全対応（全画面・ツモ見切れ解消・捨て牌視認性・横向き対応・モーダルスクロール防止）
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

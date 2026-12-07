@@ -4670,3 +4670,564 @@ body.mat-theme {
     min-height: 40px;
   }
 }
+
+/* ================= MOB2: モバイルアプリ完全対応 =================
+   1. CPU対局 全画面レイアウト・コンパクトトップバー・設定ドロワー
+   2. モーダル表示時の背景スクロール完全防止 + モーダル内スクロール対応
+   3. 手牌＋ツモ牌の画面幅完全フィット（ツモ牌見切れ解消）
+   4. 直前打牌ライブ表示 + 河の最新捨て牌ハイライト強化
+   5. 横向き（Landscape）専用 1画面フィットレイアウト
+   ================================================================== */
+
+/* --- 1. CPU対局 全画面トップバー & 設定ドロワー --- */
+.game-control-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.game-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+.game-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.btn-exit-game {
+  background: rgba(15, 23, 42, 0.55) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  color: #f8fafc !important;
+  font-weight: 700;
+  padding: 5px 10px !important;
+  min-height: 34px !important;
+  font-size: 0.78rem !important;
+  border-radius: 999px !important;
+  white-space: nowrap;
+}
+.game-topbar .game-actions-quick {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.game-topbar .game-actions-quick .btn-ghost {
+  padding: 4px 8px;
+  min-height: 34px;
+  font-size: 0.75rem;
+}
+.game-settings-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.game-settings-drawer.collapsed {
+  display: none;
+}
+body.fs-mode #tab-game {
+  display: flex;
+  flex-direction: column;
+  padding: calc(6px + env(safe-area-inset-top, 0px))
+           calc(6px + env(safe-area-inset-right, 0px))
+           calc(8px + env(safe-area-inset-bottom, 0px))
+           calc(6px + env(safe-area-inset-left, 0px));
+}
+
+/* --- 2. モーダル表示時の背景スクロール防止 --- */
+body.modal-open,
+body.modal-open #tab-game,
+body.fs-mode.modal-open #tab-game {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+}
+.modal-overlay {
+  width: 100%;
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  box-sizing: border-box;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: calc(10px + env(safe-area-inset-top, 0px))
+           calc(10px + env(safe-area-inset-right, 0px))
+           calc(10px + env(safe-area-inset-bottom, 0px))
+           calc(10px + env(safe-area-inset-left, 0px));
+}
+.modal-card {
+  display: flex;
+  flex-direction: column;
+  max-width: min(480px, calc(100vw - 20px));
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  margin: auto;
+}
+.modal-header,
+.modal-footer {
+  flex-shrink: 0;
+}
+.modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+/* --- 3. 誰が何を捨てたかの視認性大幅向上 --- */
+@keyframes latestDiscardPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 2.5px #fbbf24, 0 0 12px rgba(251, 191, 36, 0.95);
+  }
+  50% {
+    box-shadow: 0 0 0 3.5px #fde047, 0 0 18px rgba(253, 224, 71, 1);
+  }
+}
+.kawa-board .mj-tile.kawa-latest {
+  box-shadow: 0 0 0 2.5px #fbbf24, 0 0 12px rgba(251, 191, 36, 0.95) !important;
+  z-index: 6 !important;
+  animation: latestDiscardPulse 1.4s ease-in-out infinite;
+}
+.kawa-board .mj-tile.kawa-latest::after {
+  width: 11px;
+  height: 11px;
+  top: -5px;
+  right: -5px;
+  background: #f97316;
+  border: 2px solid #fffbeb;
+}
+
+.center-last-discard {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(2, 20, 15, 0.78);
+  border: 1px solid rgba(251, 191, 36, 0.75);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  color: #fef3c7;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.1;
+  max-width: 100%;
+}
+.center-last-discard.has-discard {
+  display: inline-flex;
+}
+.center-last-discard .last-discard-who {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 84px;
+}
+.center-last-discard .last-discard-tile {
+  width: 20px !important;
+  height: 28px !important;
+  min-width: 20px !important;
+  border-bottom-width: 2px !important;
+  border-radius: 3px !important;
+  transform: none !important;
+  margin: 0 !important;
+  flex-shrink: 0;
+}
+.center-last-discard .last-discard-tile .man-num { font-size: 0.56rem !important; }
+.center-last-discard .last-discard-tile .man-kanji { font-size: 0.5rem !important; }
+.center-last-discard .last-discard-tile .ji-text { font-size: 0.74rem !important; }
+.center-last-discard .last-discard-tile .red-dot-badge { width: 4px !important; height: 4px !important; }
+.center-last-discard .last-discard-kind {
+  font-size: 0.58rem;
+  padding: 1px 4px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.center-last-discard .last-discard-kind.is-tedashi {
+  background: rgba(245, 158, 11, 0.25);
+  color: #fde68a;
+}
+.center-last-discard .last-discard-kind.is-tsumogiri {
+  background: rgba(148, 163, 184, 0.22);
+  color: #cbd5e1;
+}
+
+/* --- 4. ツモ牌見切れ解消（モバイル縦画面・幅 <= 640px） --- */
+@media (max-width: 640px) {
+  .game-control-bar {
+    padding: 6px 8px;
+    margin-bottom: 6px;
+  }
+  .game-topbar .game-status-pill {
+    font-size: 0.72rem;
+    padding: 2px 7px;
+    gap: 4px;
+  }
+  .game-topbar .game-wall-counter {
+    font-size: 0.72rem;
+    padding: 2px 7px;
+  }
+  .game-topbar .game-actions-quick .btn-ghost {
+    min-height: 32px !important;
+    padding: 3px 7px !important;
+    font-size: 0.72rem !important;
+  }
+  .table-seat.seat-kamicha,
+  .table-seat.seat-shimocha {
+    width: 56px !important;
+    flex-shrink: 0;
+  }
+  .table-middle-row {
+    gap: 3px !important;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .table-center-board {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    padding: 4px !important;
+  }
+  .kawa-middle-container {
+    gap: 2px !important;
+    min-width: 0;
+  }
+  .kawa-col {
+    min-width: 28px !important;
+    flex-shrink: 0;
+  }
+  .center-dora-display {
+    min-width: 0;
+    flex: 1 1 auto;
+    padding: 4px 3px !important;
+  }
+  .jibun-hand-container {
+    flex-wrap: wrap;
+    overflow: visible !important;
+    padding: 6px 4px 8px;
+    gap: 6px;
+  }
+  .jibun-hand-container .player-info-card {
+    order: 1;
+  }
+  .jibun-hand-container .jibun-tiles-row {
+    order: 2;
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+    justify-content: center;
+    gap: 0;
+    box-sizing: border-box;
+  }
+  .jibun-hand-container .jibun-melds-group {
+    order: 3;
+  }
+  .jibun-tiles-row .hand-tiles-group {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    min-width: 0;
+  }
+  .tsumo-tile-group {
+    margin-left: 6px !important;
+    flex-shrink: 0;
+    transform: translateY(-4px) scale(1.03);
+  }
+  .mode-3d .tsumo-tile-group {
+    transform: none;
+  }
+  .mode-3d #jibunTsumoTile .mj-tile {
+    transform: rotateX(-14deg) translateY(-4px) translateZ(18px);
+  }
+  /* 14枚 + gap(12px) + ツモ間隔(6px) + 左右余白(26px) = 14枚 + 44px → 確実に画面内に収まる */
+  #jibunHandTiles .mj-tile,
+  #jibunHandTiles .mahjong-tile,
+  #jibunTsumoTile .mj-tile,
+  #jibunTsumoTile .mahjong-tile {
+    width: clamp(19px, calc((100vw - 46px) / 14), 40px) !important;
+    height: clamp(27px, calc((100vw - 46px) / 14 * 1.4), 56px) !important;
+    min-width: 0 !important;
+    flex-shrink: 0;
+    border-radius: 3px;
+  }
+  #jibunHandTiles .man-num,
+  #jibunTsumoTile .man-num { font-size: clamp(0.58rem, 2.4vw, 0.9rem) !important; }
+  #jibunHandTiles .man-kanji,
+  #jibunTsumoTile .man-kanji { font-size: clamp(0.52rem, 2.1vw, 0.8rem) !important; }
+  #jibunHandTiles .ji-text,
+  #jibunTsumoTile .ji-text { font-size: clamp(0.78rem, 3.3vw, 1.15rem) !important; }
+}
+
+/* --- 5. 横向き（Landscape）専用：卓全体が1画面に収まるレイアウト --- */
+@media (orientation: landscape) and (max-height: 540px) {
+  body.fs-mode #tab-game {
+    overflow: hidden;
+    gap: 3px;
+    padding: 3px calc(8px + env(safe-area-inset-right, 0px))
+             4px calc(8px + env(safe-area-inset-left, 0px));
+  }
+  .game-control-bar {
+    padding: 3px 8px;
+    margin-bottom: 0;
+    flex-shrink: 0;
+    gap: 4px;
+  }
+  .game-topbar .btn-exit-game,
+  .game-topbar .game-actions-quick .btn-ghost {
+    min-height: 26px !important;
+    padding: 2px 7px !important;
+    font-size: 0.7rem !important;
+  }
+  .game-topbar .game-status-pill,
+  .game-topbar .game-wall-counter {
+    font-size: 0.7rem;
+    padding: 2px 6px;
+  }
+  .game-settings-drawer {
+    position: fixed;
+    top: calc(36px + env(safe-area-inset-top, 0px));
+    left: 8px;
+    right: 8px;
+    z-index: 180;
+    background: rgba(4, 38, 29, 0.97);
+    border: 1px solid rgba(245, 197, 66, 0.45);
+    border-radius: 10px;
+    padding: 8px 10px;
+    max-height: calc(100dvh - 50px);
+    overflow-y: auto;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
+  }
+
+  .mahjong-table-viewport {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 2px 0;
+    display: flex;
+    align-items: stretch;
+  }
+  .mahjong-table-mat {
+    width: 100%;
+    height: 100%;
+    padding: 4px 8px;
+    gap: 3px;
+    justify-content: space-between;
+  }
+  /* 横向きでは3Dの傾きによる縦潰れをなくし、卓全体を見渡せるようにする */
+  .mahjong-table-mat.mode-3d {
+    transform: none;
+    border-bottom-width: 5px;
+  }
+  .mode-3d .jibun-tiles-row .mj-tile,
+  .mode-3d .jibun-tiles-row .mahjong-tile {
+    transform: none;
+  }
+
+  /* 対面席を1行コンパクト化 */
+  .seat-toimen {
+    flex-direction: row !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .seat-toimen .player-info-card {
+    padding: 2px 7px;
+    gap: 5px;
+  }
+  .seat-toimen .player-avatar { font-size: 0.95rem; }
+  .seat-toimen .player-name,
+  .seat-toimen .player-points { font-size: 0.68rem; }
+  .seat-toimen .enemy-hand-wrap { gap: 1px; }
+  .seat-toimen .tile-back {
+    width: 12px !important;
+    height: 17px !important;
+  }
+
+  /* 中間行：左右席＋卓中央を高さ内に収める */
+  .table-middle-row {
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: 6px;
+    align-items: center;
+  }
+  .table-seat.seat-kamicha,
+  .table-seat.seat-shimocha {
+    width: 96px !important;
+    flex-shrink: 0;
+  }
+  .seat-kamicha .player-info-card.vertical,
+  .seat-shimocha .player-info-card.vertical {
+    padding: 4px;
+    gap: 2px;
+  }
+  .seat-kamicha .player-avatar,
+  .seat-shimocha .player-avatar { font-size: 1rem; }
+  .seat-kamicha .player-name,
+  .seat-shimocha .player-name { font-size: 0.68rem; }
+  .seat-kamicha .player-points,
+  .seat-shimocha .player-points { font-size: 0.72rem; }
+  /* 横向きでは左右の縦長伏せ牌を隠して中央の河と卓を見やすくする */
+  .seat-kamicha .enemy-hand-wrap.vertical,
+  .seat-shimocha .enemy-hand-wrap.vertical {
+    display: none;
+  }
+
+  .table-center-board {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    padding: 3px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .kawa-board {
+    gap: 4px;
+    justify-content: center;
+  }
+  .kawa-middle-container {
+    gap: 4px;
+    align-items: center;
+    justify-content: center;
+  }
+  .kawa-board .kawa-row .mj-tile,
+  .kawa-board .kawa-row .mahjong-tile,
+  .kawa-board .kawa-col .mj-tile,
+  .kawa-board .kawa-col .mahjong-tile {
+    width: 17px !important;
+    height: 23px !important;
+    border-bottom-width: 2px;
+    border-radius: 2px;
+  }
+  .kawa-board .kawa-row .man-num,
+  .kawa-board .kawa-col .man-num { font-size: 0.5rem !important; }
+  .kawa-board .kawa-row .man-kanji,
+  .kawa-board .kawa-col .man-kanji { font-size: 0.44rem !important; }
+  .kawa-board .kawa-row .ji-text,
+  .kawa-board .kawa-col .ji-text { font-size: 0.65rem !important; }
+  .kawa-board .kawa-row .red-dot-badge,
+  .kawa-board .kawa-col .red-dot-badge { width: 4px !important; height: 4px !important; }
+  .kawa-row {
+    max-width: 118px;
+    min-height: 23px;
+    gap: 1px;
+  }
+  .kawa-col {
+    min-width: 24px !important;
+    gap: 1px;
+  }
+  .kawa-board .kawa-col .mj-tile,
+  .kawa-board .kawa-col .mahjong-tile {
+    margin: -5px 0;
+  }
+  .center-dora-display {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 6px !important;
+    gap: 3px 6px !important;
+    max-width: 200px;
+  }
+  .dora-indicator-wrap {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .center-round-text { font-size: 0.68rem; line-height: 1.1; }
+  .dora-title { display: none; }
+  .center-dora-display .mj-tile.tile-sm,
+  .center-dora-display .mahjong-tile.tile-sm {
+    width: 17px !important;
+    height: 23px !important;
+    border-bottom-width: 2px;
+  }
+  .center-dora-display .mj-tile.tile-sm .man-num { font-size: 0.5rem !important; }
+  .center-dora-display .mj-tile.tile-sm .man-kanji { font-size: 0.45rem !important; }
+  .center-dora-display .mj-tile.tile-sm .ji-text { font-size: 0.64rem !important; }
+  .turn-indicator { font-size: 0.6rem; padding: 1px 5px; }
+  .center-last-discard {
+    margin-top: 1px;
+    padding: 1px 5px;
+    font-size: 0.6rem;
+    gap: 3px;
+  }
+  .center-last-discard .last-discard-tile {
+    width: 16px !important;
+    height: 22px !important;
+    min-width: 16px !important;
+  }
+  .center-last-discard .last-discard-tile .man-num { font-size: 0.48rem !important; }
+  .center-last-discard .last-discard-tile .man-kanji { font-size: 0.42rem !important; }
+  .center-last-discard .last-discard-tile .ji-text { font-size: 0.6rem !important; }
+
+  /* 自分席：情報カード＋手牌＋鳴き牌を横1行に収める */
+  .seat-jibun {
+    flex-shrink: 0;
+    gap: 2px;
+  }
+  .game-assist-bar {
+    padding: 2px 8px;
+    font-size: 0.68rem;
+  }
+  .jibun-hand-container {
+    flex-wrap: nowrap !important;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 6px !important;
+    gap: 8px !important;
+    overflow: visible !important;
+  }
+  .jibun-hand-container .player-info-card {
+    order: 0;
+    flex-shrink: 0;
+    padding: 3px 6px;
+    gap: 4px;
+  }
+  .jibun-hand-container .player-avatar { font-size: 1rem; }
+  .jibun-hand-container .player-name,
+  .jibun-hand-container .player-points { font-size: 0.72rem; }
+  .jibun-hand-container .jibun-tiles-row {
+    order: 0;
+    flex: 1 1 auto;
+    width: auto;
+    justify-content: center;
+    gap: 0;
+  }
+  .jibun-hand-container .jibun-melds-group {
+    order: 0;
+    flex-shrink: 0;
+  }
+  #jibunHandTiles .mj-tile,
+  #jibunHandTiles .mahjong-tile,
+  #jibunTsumoTile .mj-tile,
+  #jibunTsumoTile .mahjong-tile {
+    width: clamp(22px, 4.1vw, 32px) !important;
+    height: clamp(31px, 5.7vw, 44px) !important;
+    min-width: 0 !important;
+  }
+  .tsumo-tile-group {
+    margin-left: 6px !important;
+  }
+  /* アクションボタンは横向き時、手牌の上に浮かせて卓の高さを守る */
+  .game-action-bar {
+    position: fixed;
+    bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 160;
+    background: rgba(4, 30, 23, 0.92);
+    border: 1px solid rgba(251, 191, 36, 0.65);
+    border-radius: 999px;
+    padding: 4px 10px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+  }
+}

@@ -618,6 +618,9 @@
       btnDifficulty: document.getElementById('btnDifficulty'),
       btnAutoRiichiDiscard: document.getElementById('btnAutoRiichiDiscard'),
       btnFullscreen: document.getElementById('btnFullscreen'),
+      btnExitGame: document.getElementById('btnExitGame'),
+      btnToggleGameSettings: document.getElementById('btnToggleGameSettings'),
+      gameSettingsDrawer: document.getElementById('gameSettingsDrawer'),
       tabGame: document.getElementById('tab-game'),
       btnSfxToggle: document.getElementById('btnSfxToggle'),
       btnBgmToggle: document.getElementById('btnBgmToggle'),
@@ -632,6 +635,7 @@
       gameDoraTile: document.getElementById('gameDoraTile'),
       tableSticks: document.getElementById('tableSticks'),
       turnIndicator: document.getElementById('turnIndicator'),
+      centerLastDiscard: document.getElementById('centerLastDiscard'),
       btnNewGame: document.getElementById('btnNewGame'),
       btnToggleAssist: document.getElementById('btnToggleAssist'),
       btnResumeGame: document.getElementById('btnResumeGame'),
@@ -1441,6 +1445,33 @@
       });
       syncFullscreenBtn();
     }
+    // 6.3b CPU対局からメニューへ戻る
+    if (DOM.btnExitGame) {
+      DOM.btnExitGame.addEventListener('click', () => {
+        if (fsCurrentElement()) {
+          try {
+            if (typeof document.exitFullscreen === 'function') document.exitFullscreen();
+            else if (typeof document.webkitExitFullscreen === 'function') document.webkitExitFullscreen();
+          } catch (e) { /* ignore */ }
+        }
+        if (typeof window.switchAppTab === 'function') {
+          window.switchAppTab('score');
+        } else {
+          const scoreTab = document.querySelector('.nav-tab[data-tab="score"]');
+          if (scoreTab) scoreTab.click();
+        }
+      });
+    }
+    // 6.3c ルール・音声・表示設定ドロワーの開閉
+    if (DOM.btnToggleGameSettings && DOM.gameSettingsDrawer) {
+      DOM.btnToggleGameSettings.addEventListener('click', () => {
+        const isCollapsed = DOM.gameSettingsDrawer.classList.toggle('collapsed');
+        DOM.btnToggleGameSettings.setAttribute('aria-expanded', String(!isCollapsed));
+        DOM.btnToggleGameSettings.classList.toggle('active', !isCollapsed);
+      });
+    }
+    // 6.3d モーダル表示中の背景スクロールをロックする
+    setupModalScrollLock();
     // システムジェスチャ等で全画面が解除された場合もボタン表示を追随させる
     if (typeof document.addEventListener === 'function') {
       document.addEventListener('fullscreenchange', syncFullscreenBtn);
@@ -2513,7 +2544,7 @@
     game.lastDiscarder = playerIdx;
 
     // 演出: 河の最新牌に登場アニメを付けるための印 + 打牌音
-    game.justDiscarded = { playerIdx, seq: game.discardSeq, rendered: false };
+    game.justDiscarded = { playerIdx, seq: game.discardSeq, rendered: false, tile, isTsumogiri: !!isTsumogiri };
     sfx('discard');
 
     renderBoard();
@@ -3897,6 +3928,7 @@
       DOM.turnIndicator.textContent = `${PLAYER_NAMES[game.currentTurn]} の手番`;
       DOM.turnIndicator.className = `turn-indicator ${game.currentTurn === 0 ? 'turn-jibun' : ''}`;
     }
+    renderLastDiscardBadge();
 
     // 自風バッジ表示
     const kazeMap = { '1z': '東', '2z': '南', '3z': '西', '4z': '北' };
@@ -4422,9 +4454,56 @@
 
   function syncFullscreenBtn() {
     if (!DOM.btnFullscreen) return;
-    const on = isFullscreenActive();
-    DOM.btnFullscreen.textContent = on ? '⛶ 終了' : '⛶ 全画面';
+    const on = !!fsCurrentElement();
+    DOM.btnFullscreen.textContent = on ? '⛶ OS全画面: ON' : '⛶ OS全画面';
     DOM.btnFullscreen.classList.toggle('active', on);
+  }
+
+  function renderLastDiscardBadge() {
+    if (!DOM.centerLastDiscard) return;
+    const jd = game.justDiscarded;
+    if (!jd || !jd.tile || typeof jd.playerIdx !== 'number') {
+      DOM.centerLastDiscard.innerHTML = '';
+      DOM.centerLastDiscard.classList.remove('has-discard');
+      return;
+    }
+    DOM.centerLastDiscard.innerHTML = '';
+    DOM.centerLastDiscard.classList.add('has-discard');
+
+    const who = document.createElement('span');
+    who.className = 'last-discard-who';
+    const SHORT_NAMES = ['あなた', '葵', '蓮', '龍馬'];
+    who.textContent = SHORT_NAMES[jd.playerIdx] || PLAYER_NAMES[jd.playerIdx] || '';
+
+    const tileEl = createTileDom(jd.tile, true);
+    tileEl.classList.add('last-discard-tile');
+
+    const kind = document.createElement('span');
+    kind.className = `last-discard-kind ${jd.isTsumogiri ? 'is-tsumogiri' : 'is-tedashi'}`;
+    kind.textContent = jd.isTsumogiri ? 'ツモ切' : '手出';
+
+    DOM.centerLastDiscard.appendChild(who);
+    DOM.centerLastDiscard.appendChild(tileEl);
+    DOM.centerLastDiscard.appendChild(kind);
+  }
+
+  function setupModalScrollLock() {
+    if (typeof document === 'undefined') return;
+    const sync = () => {
+      const overlays = document.querySelectorAll('.modal-overlay');
+      let anyOpen = false;
+      overlays.forEach(el => {
+        if (!el.classList.contains('hidden')) anyOpen = true;
+      });
+      document.body.classList.toggle('modal-open', anyOpen);
+    };
+    sync();
+    if (typeof MutationObserver === 'function') {
+      const observer = new MutationObserver(sync);
+      document.querySelectorAll('.modal-overlay').forEach(el => {
+        observer.observe(el, { attributes: true, attributeFilter: ['class'] });
+      });
+    }
   }
 
   function enterFsMode() {
@@ -4474,6 +4553,7 @@
     startNewGame,
     toggleFullscreen,
     isFullscreenActive,
+    syncFullscreenBtn,
     isInitialized: false
   };
 
