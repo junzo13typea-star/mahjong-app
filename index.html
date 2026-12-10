@@ -21,6 +21,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/game-redesign.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
@@ -92,14 +93,63 @@
     // === U3 error guard (end) ===
   </script>
 </head>
-<body class="mat-theme">
+<body class="mat-theme is-home">
+  <!-- ================= ゲームホーム画面（起動時ファーストビュー） ================= -->
+  <section id="homeScreen" class="home-screen" aria-label="ゲームホーム">
+    <div class="home-bg-pattern" aria-hidden="true"></div>
+    <div class="home-shell">
+      <div class="home-hero-col">
+        <div class="home-emblem">🀄️</div>
+        <h1 class="home-title">雀聖AI</h1>
+        <p class="home-subtitle">本格CPU対局 • スマホ＆Fire TV対応</p>
+        <div class="home-cast-strip">
+          <div class="home-cast-chip"><span class="cast-av" data-avatar-for="1">👩‍💼</span><span>葵</span></div>
+          <div class="home-cast-chip"><span class="cast-av" data-avatar-for="2">🧑‍💻</span><span>蓮</span></div>
+          <div class="home-cast-chip"><span class="cast-av" data-avatar-for="3">🧓</span><span>龍馬</span></div>
+        </div>
+        <div class="home-quick-rules">
+          <button id="btnHomePlayers" class="btn-home-pill">👥 四人麻雀</button>
+          <button id="btnHomeLength" class="btn-home-pill">⏱️ 東風戦</button>
+        </div>
+      </div>
+
+      <nav class="home-menu-col" aria-label="メインメニュー">
+        <button id="btnHomePlay" class="btn-home-primary">
+          <span class="home-btn-icon">🀄️</span>
+          <span class="home-btn-text"><strong>CPU対局を開始</strong><small>横画面で迫力の3D対局</small></span>
+        </button>
+        <button id="btnHomeResume" class="btn-home-secondary" style="display:none;">
+          <span class="home-btn-icon">⏯️</span>
+          <span class="home-btn-text"><strong>つづきから再開</strong><small>前回の対局を続行</small></span>
+        </button>
+        <div class="home-menu-grid">
+          <button id="btnHomeStats" class="btn-home-card"><span>📊</span><strong>戦績・段位</strong></button>
+          <button id="btnHomeKifu" class="btn-home-card"><span>📼</span><strong>牌譜リプレイ</strong></button>
+          <button id="btnHomeTools" class="btn-home-card"><span>🧰</span><strong>便利ツール</strong><small>点数計算・待ち・OCR</small></button>
+          <button id="btnHomeHelp" class="btn-home-card"><span>❓</span><strong>遊び方</strong><small>リモコン操作ガイド</small></button>
+        </div>
+      </nav>
+    </div>
+  </section>
+
+  <!-- ================= スマホ縦向き時：横画面案内オーバーレイ ================= -->
+  <div id="rotateOverlay" class="rotate-overlay" role="dialog" aria-label="横向き推奨案内">
+    <div class="rotate-card">
+      <div class="rotate-phone-icon">📱 ↻</div>
+      <h2>画面を横向きにしてください</h2>
+      <p>CPU対局は横画面（ランドスケープ）専用です。<br>端末を横に傾けると迫力の3D卓が表示されます。</p>
+      <button id="btnRotateBackHome" class="btn-outline">← ホーム画面へ戻る</button>
+    </div>
+  </div>
+
   <div class="app-container">
     <!-- ヘッダー -->
     <header class="app-header">
       <div class="brand">
+        <button id="btnBackToHome" class="btn-ghost btn-back-home" title="ホーム画面に戻る">🏠 ホーム</button>
         <span class="brand-icon">🀄️</span>
         <div class="brand-text">
-          <h1 class="brand-title">雀聖AI <span class="brand-sub">Mahjong Master Pro</span></h1>
+          <h1 class="brand-title">雀聖AI <span class="brand-sub">便利ツール</span></h1>
           <p class="brand-desc">点数計算 • 待ち牌・向聴ナビ • 手牌OCRカメラ</p>
         </div>
       </div>
@@ -715,20 +765,23 @@
 
         <!-- 3D視点コンテナ -->
         <div class="mahjong-table-viewport">
-          <!-- 局開始のサイコロ・ター牌演出 -->
-          <div class="dice-overlay" id="diceOverlay" style="display: none;">
-            <div class="dice-card">
+          <!-- 局開始の卓上サイコロ投擲・ター牌演出 -->
+          <div class="dice-overlay dice-table-stage" id="diceOverlay" style="display: none;">
+            <div class="dice-top-banner">
               <div class="dice-round" id="diceRoundLabel">東1局</div>
-              <div class="dice-stage">
-                <div class="dice-cube rolling" id="diceFace1"><span class="dice-pip">⚄</span></div>
-                <div class="dice-cube rolling" id="diceFace2"><span class="dice-pip">⚂</span></div>
-              </div>
+              <div class="dice-thrower-badge" id="diceThrowerBadge">🎲 親: あなた がサイコロを振ります</div>
+            </div>
+            <div class="dice-throw-stage">
+              <div class="dice-cube dice-die-1" id="diceFace1"><span class="dice-pip">⚄</span></div>
+              <div class="dice-cube dice-die-2" id="diceFace2"><span class="dice-pip">⚂</span></div>
+            </div>
+            <div class="dice-bottom-info">
               <div class="taapai-stage" id="taapaiStage" aria-hidden="true">
                 <div class="taapai-wall wall-1"><span></span><span></span><span></span><span></span><span></span><span></span></div>
                 <div class="taapai-wall wall-2"><span></span><span></span><span></span><span></span><span></span><span></span></div>
                 <div class="taapai-wall wall-3"><span></span><span></span><span></span><span></span><span></span><span></span></div>
                 <div class="taapai-wall wall-4"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-                <div class="taapai-label">洗牌・ター牌中...</div>
+                <div class="taapai-label">開門・配牌中...</div>
               </div>
               <div class="dice-sum" id="diceSumLabel"></div>
               <div class="dice-standings" id="diceStandingsLabel"></div>
@@ -737,6 +790,12 @@
 
           <!-- 3Dグリーンフェルト麻雀卓 -->
           <div class="mahjong-table-mat mode-3d" id="mahjongTableMat">
+            <!-- リーチ棒飛翔レイヤー -->
+            <div id="riichiStickFlyLayer" class="riichi-stick-fly-layer" aria-hidden="true"></div>
+            <!-- 座席別・打牌ライブポップ（誰が何を切ったかを一瞬で把握） -->
+            <div id="discardPop1" class="seat-discard-pop pop-shimocha" aria-hidden="true"></div>
+            <div id="discardPop2" class="seat-discard-pop pop-toimen" aria-hidden="true"></div>
+            <div id="discardPop3" class="seat-discard-pop pop-kamicha" aria-hidden="true"></div>
             <!-- 卓上の牌山（壁牌） -->
             <div class="table-wall wall-toimen" id="wallToimen" aria-hidden="true"></div>
             <div class="table-wall wall-kamicha" id="wallKamicha" aria-hidden="true"></div>
@@ -931,11 +990,14 @@
       </div>
     </div>
 
-    <!-- 対局コールアウト演出 (v32): リーチ・鳴き・和了の中央大文字表示 -->
+    <!-- 対局コールアウト演出 (v32+): アバター付きリーチ・鳴き・和了カットイン -->
     <div id="calloutOverlay" class="callout-overlay" aria-hidden="true">
       <div class="callout-inner">
-        <div id="calloutText" class="callout-text"></div>
-        <div id="calloutSub" class="callout-sub"></div>
+        <div id="calloutAvatar" class="callout-avatar" style="display:none;"></div>
+        <div class="callout-text-wrap">
+          <div id="calloutText" class="callout-text"></div>
+          <div id="calloutSub" class="callout-sub"></div>
+        </div>
       </div>
     </div>
 
@@ -1123,6 +1185,7 @@
   <script src="js/kifu.js"></script>
   <script src="js/game.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/tv-remote.js"></script>
   <script src="js/sw-update.js"></script>
   <script>
     if ('serviceWorker' in navigator) {

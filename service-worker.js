@@ -1,8 +1,9 @@
-const CACHE_NAME = 'mahjong-ai-v56'; // MOB5: マルチトラックBGM・市販アプリ級アニメーション・デザイン質感強化
+const CACHE_NAME = 'mahjong-ai-v58'; // MOB7: ゲームホーム画面・横画面専用ロック・Fire TVリモコン対応・新デザインCSS
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './style.css',
+  './css/game-redesign.css',
   './assets/avatars/aoi.png', // M11: CPUアバター画像
   './assets/avatars/ren.png', // M11: CPUアバター画像
   './assets/avatars/ryoma.png', // M11: CPUアバター画像
@@ -16,6 +17,7 @@ const ASSETS_TO_CACHE = [
   './js/kifu.js',
   './js/game.js',
   './js/app.js',
+  './js/tv-remote.js',
   './js/sw-update.js',
   './manifest.json',
   './icon-192.png',

@@ -158,8 +158,129 @@
     // デフォルトでサンプル牌姿を1つロード（清一色・多面張テンパイ）
     loadSampleHand(0);
 
-    // 初回訪問時のみ、遊び方ヘルプを一度だけ自動で開く
-    maybeOpenHelpFirstTime();
+    // ホーム画面・Fire TV / OCR表示制御の初期化
+    initHomeScreen();
+  }
+
+  function showHomeScreen() {
+    document.body.classList.add('is-home');
+    document.body.classList.remove('fs-mode');
+    if (window.MahjongBgm && typeof window.MahjongBgm.stop === 'function') {
+      window.MahjongBgm.stop();
+    }
+    if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+      try { document.exitFullscreen(); } catch (e) { /* noop */ }
+    }
+    syncHomeScreenState();
+  }
+  window.showHomeScreen = showHomeScreen;
+
+  function syncHomeScreenState() {
+    const resumeBtn = document.getElementById('btnHomeResume');
+    if (resumeBtn) {
+      let hasSave = false;
+      try {
+        hasSave = !!localStorage.getItem('mahjong_game_save_v1');
+      } catch (e) { /* noop */ }
+      resumeBtn.style.display = hasSave ? 'flex' : 'none';
+    }
+    const playersBtn = document.getElementById('btnHomePlayers');
+    const lengthBtn = document.getElementById('btnHomeLength');
+    try {
+      const raw = localStorage.getItem('mahjong_game_settings_v1');
+      const s = raw ? JSON.parse(raw) : {};
+      if (playersBtn) playersBtn.textContent = (s.playerCount === 3) ? '👥 三人麻雀(サンマ)' : '👥 四人麻雀';
+      if (lengthBtn) lengthBtn.textContent = (s.matchLength === 'hanchan') ? '⏱️ 半荘戦' : '⏱️ 東風戦';
+    } catch (e) { /* noop */ }
+  }
+
+  function initHomeScreen() {
+    // 非カメラ/Fire TV端末ではOCRタブを隠す
+    const ocrTab = document.querySelector('.nav-tab[data-tab="ocr"]');
+    const isNoCamera = window.MahjongTvRemote && typeof window.MahjongTvRemote.isTvOrDesktopNoCamera === 'function'
+      && window.MahjongTvRemote.isTvOrDesktopNoCamera();
+    if (ocrTab && isNoCamera) {
+      ocrTab.style.display = 'none';
+    }
+
+    const bind = (id, fn) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', fn);
+    };
+
+    bind('btnHomePlay', () => {
+      document.body.classList.remove('is-home');
+      switchTab('game');
+    });
+    bind('btnHomeResume', () => {
+      document.body.classList.remove('is-home');
+      switchTab('game');
+      setTimeout(() => {
+        const btnRes = document.getElementById('btnResumeGame');
+        if (btnRes && btnRes.style.display !== 'none') btnRes.click();
+      }, 60);
+    });
+    bind('btnHomeStats', () => {
+      const btn = document.getElementById('btnShowStats');
+      if (window.MahjongGame && !window.MahjongGame.isInitialized) window.MahjongGame.init();
+      if (btn) btn.click();
+    });
+    bind('btnHomeKifu', () => {
+      const btn = document.getElementById('btnShowKifu');
+      if (window.MahjongGame && !window.MahjongGame.isInitialized) window.MahjongGame.init();
+      if (btn) btn.click();
+    });
+    bind('btnHomeTools', () => {
+      document.body.classList.remove('is-home');
+      switchTab('score');
+    });
+    bind('btnHomeHelp', () => {
+      if (DOM.btnOpenHelp) DOM.btnOpenHelp.click();
+    });
+    bind('btnBackToHome', showHomeScreen);
+    bind('btnRotateBackHome', showHomeScreen);
+
+    bind('btnHomePlayers', () => {
+      try {
+        const raw = localStorage.getItem('mahjong_game_settings_v1');
+        const s = raw ? JSON.parse(raw) : {};
+        s.playerCount = (s.playerCount === 3) ? 4 : 3;
+        localStorage.setItem('mahjong_game_settings_v1', JSON.stringify(s));
+        syncHomeScreenState();
+        if (window.MahjongGame && window.MahjongGame.isInitialized) {
+          const seg = document.querySelector(`#segPlayerCount [data-players="${s.playerCount}"]`);
+          if (seg) seg.click();
+        }
+      } catch (e) { /* noop */ }
+    });
+    bind('btnHomeLength', () => {
+      try {
+        const raw = localStorage.getItem('mahjong_game_settings_v1');
+        const s = raw ? JSON.parse(raw) : {};
+        s.matchLength = (s.matchLength === 'hanchan') ? 'tonpuu' : 'hanchan';
+        localStorage.setItem('mahjong_game_settings_v1', JSON.stringify(s));
+        syncHomeScreenState();
+        if (window.MahjongGame && window.MahjongGame.isInitialized) {
+          const seg = document.querySelector(`#segMatchLength [data-length="${s.matchLength}"]`);
+          if (seg) seg.click();
+        }
+      } catch (e) { /* noop */ }
+    });
+
+    // ホーム画面のCPUアバター画像反映
+    document.querySelectorAll('.cast-av[data-avatar-for]').forEach(el => {
+      const idx = el.getAttribute('data-avatar-for');
+      const map = { '1': 'assets/avatars/aoi.png', '2': 'assets/avatars/ren.png', '3': 'assets/avatars/ryoma.png' };
+      if (map[idx]) {
+        const img = document.createElement('img');
+        img.src = map[idx];
+        img.alt = '';
+        img.onerror = () => { img.remove(); };
+        img.onload = () => { el.textContent = ''; el.appendChild(img); };
+      }
+    });
+
+    syncHomeScreenState();
   }
 
   // --- イベントリスナー設定 ---

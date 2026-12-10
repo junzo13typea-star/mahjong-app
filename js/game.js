@@ -161,8 +161,19 @@
       const textEl = document.getElementById('calloutText');
       if (!overlay || !textEl) return;
       const subEl = document.getElementById('calloutSub');
+      const avEl = document.getElementById('calloutAvatar');
       textEl.textContent = text;
       if (subEl) subEl.textContent = sub || '';
+      if (avEl) {
+        const pIdx = game.players.findIndex(p => p && (p.name === sub || sub && sub.includes(p.name)));
+        if (pIdx >= 0) {
+          avEl.style.display = 'flex';
+          avEl.textContent = PLAYER_AVATARS[pIdx] || '';
+          renderAvatar(avEl, pIdx);
+        } else {
+          avEl.style.display = 'none';
+        }
+      }
       overlay.className = 'callout-overlay callout-' + (kind || 'call');
       void overlay.offsetWidth; // リフローでアニメーションをリスタート
       overlay.classList.add('callout-show');
@@ -702,7 +713,12 @@
       diceOverlay: document.getElementById('diceOverlay'),
       diceFace1: document.getElementById('diceFace1'),
       diceFace2: document.getElementById('diceFace2'),
+      diceThrowerBadge: document.getElementById('diceThrowerBadge'),
       taapaiStage: document.getElementById('taapaiStage'),
+      riichiStickFlyLayer: document.getElementById('riichiStickFlyLayer'),
+      discardPop1: document.getElementById('discardPop1'),
+      discardPop2: document.getElementById('discardPop2'),
+      discardPop3: document.getElementById('discardPop3'),
       diceRoundLabel: document.getElementById('diceRoundLabel'),
       diceSumLabel: document.getElementById('diceSumLabel'),
       diceStandingsLabel: document.getElementById('diceStandingsLabel'), // M13: オーラス時の順位・点差
@@ -1507,7 +1523,7 @@
       });
       syncFullscreenBtn();
     }
-    // 6.3b CPU対局からメニューへ戻る
+    // 6.3b CPU対局からホーム画面へ戻る
     if (DOM.btnExitGame) {
       DOM.btnExitGame.addEventListener('click', () => {
         if (fsCurrentElement()) {
@@ -1516,11 +1532,10 @@
             else if (typeof document.webkitExitFullscreen === 'function') document.webkitExitFullscreen();
           } catch (e) { /* ignore */ }
         }
-        if (typeof window.switchAppTab === 'function') {
+        if (typeof window.showHomeScreen === 'function') {
+          window.showHomeScreen();
+        } else if (typeof window.switchAppTab === 'function') {
           window.switchAppTab('score');
-        } else {
-          const scoreTab = document.querySelector('.nav-tab[data-tab="score"]');
-          if (scoreTab) scoreTab.click();
         }
       });
     }
@@ -1807,50 +1822,80 @@
    */
   const DICE_FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
-  // 局開始のサイコロ・ター牌演出 (見た目のみ・対局進行は妨げない)
+  // 局開始の卓上サイコロ投擲・開門・ター牌演出
   function showDiceRoll() {
     if (!DOM.diceOverlay || !DOM.diceFace1 || !DOM.diceFace2) return;
     const roll1 = 1 + Math.floor(Math.random() * 6);
     const roll2 = 1 + Math.floor(Math.random() * 6);
     const sum = roll1 + roll2;
+    const dealerIdx = game.dealerIdx || 0;
+    const shortNames = ['あなた', 'CPU 葵', 'CPU 蓮', 'CPU 龍馬'];
     const pip1 = DOM.diceFace1.querySelector('.dice-pip') || DOM.diceFace1;
     const pip2 = DOM.diceFace2.querySelector('.dice-pip') || DOM.diceFace2;
-    // M13: オーラスの局開始はサイコロ札を金色にして「オーラス」と順位・点差を出す
     const isFinal = isFinalRound(game);
+
     if (DOM.diceRoundLabel) DOM.diceRoundLabel.textContent = isFinal ? `🏆 オーラス（${getCurrentRoundLabel()}）` : getCurrentRoundLabel();
-    if (DOM.diceSumLabel) DOM.diceSumLabel.textContent = 'サイコロ振り中...';
+    if (DOM.diceThrowerBadge) DOM.diceThrowerBadge.textContent = `🎲 親: ${shortNames[dealerIdx] || PLAYER_NAMES[dealerIdx]} がサイコロを振ります`;
+    if (DOM.diceSumLabel) DOM.diceSumLabel.textContent = '';
     if (DOM.diceStandingsLabel) DOM.diceStandingsLabel.textContent = isFinal ? myStandingText(game.players) : '';
-    if (DOM.diceOverlay) DOM.diceOverlay.classList.toggle('dice-final', isFinal);
-    DOM.diceFace1.classList.remove('landed');
-    DOM.diceFace2.classList.remove('landed');
-    DOM.diceFace1.classList.add('rolling');
-    DOM.diceFace2.classList.add('rolling');
+
+    // 親席を金色ハイライト
+    const seatEls = [
+      document.querySelector('.seat-jibun'),
+      DOM.seatShimocha,
+      DOM.seatToimen,
+      DOM.seatKamicha
+    ];
+    seatEls.forEach(el => { if (el) el.classList.remove('seat-rolling-dice'); });
+    if (seatEls[dealerIdx]) seatEls[dealerIdx].classList.add('seat-rolling-dice');
+
+    DOM.diceOverlay.classList.remove('dice-from-0', 'dice-from-1', 'dice-from-2', 'dice-from-3', 'dice-done');
+    DOM.diceOverlay.classList.add(`dice-from-${dealerIdx}`);
+    DOM.diceOverlay.classList.toggle('dice-final', isFinal);
+
+    DOM.diceFace1.classList.remove('landed', 'throwing');
+    DOM.diceFace2.classList.remove('landed', 'throwing');
     if (DOM.taapaiStage) DOM.taapaiStage.classList.remove('taapai-active');
     DOM.diceOverlay.style.display = 'flex';
-    DOM.diceOverlay.classList.remove('dice-done');
+    void DOM.diceOverlay.offsetWidth;
+    DOM.diceFace1.classList.add('throwing');
+    DOM.diceFace2.classList.add('throwing');
+
     let ticks = 0;
     const timer = setInterval(() => {
       ticks += 1;
       pip1.textContent = DICE_FACES[Math.floor(Math.random() * 6)];
       pip2.textContent = DICE_FACES[Math.floor(Math.random() * 6)];
-      if (ticks >= 10) {
+      if (ticks >= 11) {
         clearInterval(timer);
         pip1.textContent = DICE_FACES[roll1 - 1];
         pip2.textContent = DICE_FACES[roll2 - 1];
-        DOM.diceFace1.classList.remove('rolling');
-        DOM.diceFace2.classList.remove('rolling');
+        DOM.diceFace1.classList.remove('throwing');
+        DOM.diceFace2.classList.remove('throwing');
         DOM.diceFace1.classList.add('landed');
         DOM.diceFace2.classList.add('landed');
-        if (DOM.taapaiStage) DOM.taapaiStage.classList.add('taapai-active');
-        const gateOffset = (sum - 1) % game.playerCount;
+
+        const gateOffset = (dealerIdx + sum - 1) % game.playerCount;
         const gateSeat = ['自山', '下家山', '対面山', '上家山'][gateOffset] || '山';
         if (DOM.diceSumLabel) {
-          DOM.diceSumLabel.textContent = `出目 ${sum}（${gateSeat}開門） ・ 親: ${PLAYER_NAMES[game.dealerIdx]}`;
+          DOM.diceSumLabel.textContent = `出目 ${sum}（${gateSeat}から開門）`;
         }
+        // 開門対象の山をフラッシュ
+        const wallBySeat = [DOM.wallToimen, DOM.wallShimocha, DOM.wallToimen, DOM.wallKamicha];
+        const gateWall = wallBySeat[gateOffset];
+        if (gateWall) {
+          gateWall.classList.remove('wall-gate-flash');
+          void gateWall.offsetWidth;
+          gateWall.classList.add('wall-gate-flash');
+          setTimeout(() => { if (gateWall) gateWall.classList.remove('wall-gate-flash'); }, 900);
+        }
+        if (DOM.taapaiStage) DOM.taapaiStage.classList.add('taapai-active');
+
         setTimeout(() => {
           if (DOM.diceOverlay) DOM.diceOverlay.classList.add('dice-done');
-          setTimeout(() => { if (DOM.diceOverlay) DOM.diceOverlay.style.display = 'none'; }, 550);
-        }, 700);
+          seatEls.forEach(el => { if (el) el.classList.remove('seat-rolling-dice'); });
+          setTimeout(() => { if (DOM.diceOverlay) DOM.diceOverlay.style.display = 'none'; }, 500);
+        }, 750);
       }
     }, 65);
   }
@@ -2615,6 +2660,7 @@
     if (playerIdx === 0) bumpStats(s => { s.riichi += 1; });
 
     sfx('riichi');
+    playRiichiStickFly(playerIdx);
     showGameToast(`${player.name} が立直（リーチ）！`, 'gold');
     showCallout(player.isDoubleRiichi ? 'ダブルリーチ！' : 'リーチ！', 'riichi', player.name);
     if (playerIdx !== 0) showSpeech(playerIdx, 'riichi');
@@ -2678,11 +2724,21 @@
     game.lastDiscardedTile = tile;
     game.lastDiscarder = playerIdx;
 
-    // 演出: 河の最新牌に登場アニメを付けるための印 + 打牌音
+    // 演出: 河の最新牌に登場アニメを付けるための印 + 打牌音 + CPU打牌ポップ
     game.justDiscarded = { playerIdx, seq: game.discardSeq, rendered: false, tile, isTsumogiri: !!isTsumogiri };
     sfx('discard');
+    if (playerIdx > 0) showSeatDiscardPop(playerIdx, tile, isTsumogiri);
 
     renderBoard();
+    // 切ったプレイヤーの河エリアを一瞬ハイライト
+    const kawaEls = [DOM.kawaJibun, DOM.kawaShimocha, DOM.kawaToimen, DOM.kawaKamicha];
+    const activeKawa = kawaEls[playerIdx];
+    if (activeKawa) {
+      activeKawa.classList.remove('kawa-just-active');
+      void activeKawa.offsetWidth;
+      activeKawa.classList.add('kawa-just-active');
+      setTimeout(() => { if (activeKawa) activeKawa.classList.remove('kawa-just-active'); }, 650);
+    }
     if (playerIdx === 0) updatePlayerAssist();
 
     checkOtherPlayersResponses(playerIdx, tile);
@@ -2985,7 +3041,8 @@
         if (targetEl.classList.contains('kawa-chunk') && targetEl.lastElementChild) {
           targetEl = targetEl.lastElementChild;
         }
-        targetEl.classList.add('kawa-call-target');
+        const innerTile = targetEl.querySelector ? targetEl.querySelector('.mj-tile') : null;
+        (innerTile || targetEl).classList.add('kawa-call-target');
       }
       if (DOM.actionBarContext) {
         DOM.actionBarContext.innerHTML = '';
@@ -4511,10 +4568,16 @@
           container.appendChild(chunkEl);
           inChunk = 0;
         }
-        chunkEl.appendChild(tileEl);
+        const slot = document.createElement('div');
+        slot.className = 'kawa-tile-slot side-slot' + (item.isRiichi ? ' is-riichi-slot' : '');
+        slot.appendChild(tileEl);
+        chunkEl.appendChild(slot);
         inChunk++;
       } else {
-        container.appendChild(tileEl);
+        const slot = document.createElement('div');
+        slot.className = 'kawa-tile-slot flat-slot' + (item.isRiichi ? ' is-riichi-slot' : '');
+        slot.appendChild(tileEl);
+        container.appendChild(slot);
       }
     });
   }
@@ -4879,6 +4942,38 @@
     const on = !!fsCurrentElement();
     DOM.btnFullscreen.textContent = on ? '⛶ OS全画面: ON' : '⛶ OS全画面';
     DOM.btnFullscreen.classList.toggle('active', on);
+  }
+
+  const discardPopTimers = {};
+  function showSeatDiscardPop(playerIdx, tile, isTsumogiri) {
+    const map = { 1: DOM.discardPop1, 2: DOM.discardPop2, 3: DOM.discardPop3 };
+    const el = map[playerIdx];
+    if (!el) return;
+    const shortNames = ['あなた', '葵', '蓮', '龍馬'];
+    el.innerHTML = '';
+    const tileEl = createTileDom(tile, false);
+    tileEl.classList.add('pop-tile-lg');
+    const meta = document.createElement('div');
+    meta.className = 'pop-tile-meta';
+    meta.innerHTML = `<span class="pop-who">${shortNames[playerIdx] || ''}</span><span class="pop-kind ${isTsumogiri ? 'is-tsumogiri' : 'is-tedashi'}">${isTsumogiri ? 'ツモ切' : '手出'}</span>`;
+    el.appendChild(tileEl);
+    el.appendChild(meta);
+    el.classList.remove('pop-show');
+    void el.offsetWidth;
+    el.classList.add('pop-show');
+    if (discardPopTimers[playerIdx]) clearTimeout(discardPopTimers[playerIdx]);
+    discardPopTimers[playerIdx] = setTimeout(() => {
+      el.classList.remove('pop-show');
+    }, 950);
+  }
+
+  function playRiichiStickFly(playerIdx) {
+    const layer = DOM.riichiStickFlyLayer;
+    if (!layer) return;
+    const stick = document.createElement('div');
+    stick.className = `flying-riichi-stick fly-from-${playerIdx}`;
+    layer.appendChild(stick);
+    setTimeout(() => { try { stick.remove(); } catch (e) {} }, 850);
   }
 
   function renderTableWalls() {
