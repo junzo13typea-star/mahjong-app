@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v55'; // MOB4: 雀魂風3Dグリーン卓UI全面刷新（牌山・中央コンパス・左上ドラHUD・縦クイックバー・緑▼マーカー）
+const CACHE_NAME = 'mahjong-ai-v56'; // MOB5: マルチトラックBGM・市販アプリ級アニメーション・デザイン質感強化
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
