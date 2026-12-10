@@ -6,6 +6,7 @@
 body.is-home .app-container {
   display: none !important;
 }
+
 body:not(.is-home) .home-screen {
   display: none !important;
 }
@@ -19,10 +20,7 @@ body:not(.is-home) .home-screen {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: max(14px, env(safe-area-inset-top))
-           max(18px, env(safe-area-inset-right))
-           max(14px, env(safe-area-inset-bottom))
-           max(18px, env(safe-area-inset-left));
+  padding: max(14px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
   background:
     radial-gradient(ellipse 75% 65% at 30% 40%, rgba(16, 185, 129, 0.24) 0%, transparent 70%),
     radial-gradient(ellipse 60% 60% at 80% 70%, rgba(245, 158, 11, 0.14) 0%, transparent 65%),
@@ -92,6 +90,7 @@ body:not(.is-home) .home-screen {
   gap: 10px;
   margin-top: 2px;
 }
+
 .home-cast-chip {
   display: flex;
   align-items: center;
@@ -104,6 +103,7 @@ body:not(.is-home) .home-screen {
   font-weight: 700;
   color: #fef3c7;
 }
+
 .home-cast-chip .cast-av {
   width: 28px;
   height: 28px;
@@ -115,6 +115,7 @@ body:not(.is-home) .home-screen {
   overflow: hidden;
   font-size: 1rem;
 }
+
 .home-cast-chip .cast-av img {
   width: 100%;
   height: 100%;
@@ -128,6 +129,7 @@ body:not(.is-home) .home-screen {
   justify-content: center;
   margin-top: 4px;
 }
+
 .btn-home-pill {
   background: rgba(6, 36, 27, 0.85);
   border: 1px solid rgba(251, 191, 36, 0.45);
@@ -139,7 +141,10 @@ body:not(.is-home) .home-screen {
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
-.btn-home-pill:hover { transform: translateY(-1px); }
+
+.btn-home-pill:hover {
+  transform: translateY(-1px);
+}
 
 .home-menu-col {
   display: flex;
@@ -162,10 +167,12 @@ body:not(.is-home) .home-screen {
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), 0 0 22px rgba(251, 191, 36, 0.28);
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
 }
+
 .btn-home-primary:hover {
   transform: translateY(-2px) scale(1.01);
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.75), 0 0 28px rgba(251, 191, 36, 0.45);
 }
+
 .btn-home-secondary {
   display: flex;
   align-items: center;
@@ -180,20 +187,35 @@ body:not(.is-home) .home-screen {
   cursor: pointer;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
 }
-.home-btn-icon { font-size: 1.9rem; line-height: 1; }
+
+.home-btn-icon {
+  font-size: 1.9rem;
+  line-height: 1;
+}
+
 .home-btn-text {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-.home-btn-text strong { font-size: 1.12rem; font-weight: 900; }
-.home-btn-text small { font-size: 0.76rem; color: #d1fae5; opacity: 0.9; }
+
+.home-btn-text strong {
+  font-size: 1.12rem;
+  font-weight: 900;
+}
+
+.home-btn-text small {
+  font-size: 0.76rem;
+  color: #d1fae5;
+  opacity: 0.9;
+}
 
 .home-menu-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
 }
+
 .btn-home-card {
   display: flex;
   flex-direction: column;
@@ -210,13 +232,25 @@ body:not(.is-home) .home-screen {
   backdrop-filter: blur(8px);
   transition: transform 0.15s ease, border-color 0.15s ease;
 }
+
 .btn-home-card:hover {
   transform: translateY(-2px);
   border-color: #fbbf24;
 }
-.btn-home-card span { font-size: 1.35rem; }
-.btn-home-card strong { font-size: 0.9rem; font-weight: 800; }
-.btn-home-card small { font-size: 0.68rem; color: #94a3b8; }
+
+.btn-home-card span {
+  font-size: 1.35rem;
+}
+
+.btn-home-card strong {
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.btn-home-card small {
+  font-size: 0.68rem;
+  color: #94a3b8;
+}
 
 @media (max-width: 720px) and (orientation: portrait) {
   .home-shell {
@@ -224,10 +258,19 @@ body:not(.is-home) .home-screen {
     gap: 16px;
   }
 }
+
 @media (orientation: landscape) and (max-height: 500px) {
-  .home-shell { gap: 18px; }
-  .btn-home-primary { padding: 10px 14px; }
-  .btn-home-card { padding: 8px; }
+  .home-shell {
+    gap: 18px;
+  }
+
+  .btn-home-primary {
+    padding: 10px 14px;
+  }
+
+  .btn-home-card {
+    padding: 8px;
+  }
 }
 
 /* ツール画面の「🏠 ホーム」ボタン */
@@ -250,11 +293,13 @@ body:not(.is-home) .home-screen {
   padding: 24px;
   text-align: center;
 }
+
 @media (orientation: portrait) and (max-width: 900px) {
   body.fs-mode .rotate-overlay {
     display: flex;
   }
 }
+
 .rotate-card {
   max-width: 340px;
   background: rgba(4, 28, 21, 0.92);
@@ -267,21 +312,32 @@ body:not(.is-home) .home-screen {
   align-items: center;
   gap: 12px;
 }
+
 @keyframes rotateHintTilt {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-90deg); }
+
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  50% {
+    transform: rotate(-90deg);
+  }
 }
+
 .rotate-phone-icon {
   font-size: 2.8rem;
   display: inline-block;
   animation: rotateHintTilt 1.8s ease-in-out infinite;
 }
+
 .rotate-card h2 {
   margin: 0;
   font-size: 1.15rem;
   color: #fde68a;
   font-weight: 900;
 }
+
 .rotate-card p {
   margin: 0;
   font-size: 0.84rem;
@@ -297,6 +353,7 @@ body:not(.is-home) .home-screen {
   position: relative;
   z-index: 30 !important;
 }
+
 .mj-tile.tv-focused {
   transform: translateY(-14px) scale(1.08) !important;
 }
@@ -306,12 +363,14 @@ body:not(.is-home) .home-screen {
   body.fs-mode #tab-game {
     padding: 18px 28px 14px !important;
   }
+
   .hud-top-left {
     top: 20px;
     left: 28px;
     padding: 8px 12px;
     max-width: 240px;
   }
+
   .hud-dora-row .mj-tile.tile-sm,
   .hud-dora-row .mahjong-tile.tile-sm,
   .dora-slot-back {
@@ -319,36 +378,112 @@ body:not(.is-home) .home-screen {
     height: 38px !important;
     min-width: 28px !important;
   }
-  .hud-sticks-row { font-size: 0.85rem; gap: 8px; }
-  .hud-top-right { top: 20px; right: 28px; gap: 8px; }
-  .btn-hud-icon { min-width: 44px; height: 44px; font-size: 1rem; padding: 0 12px; }
-  .hud-left-rail { left: 26px; bottom: 130px; gap: 8px; }
-  .btn-rail-toggle { width: 48px; padding: 8px 4px; }
-  .btn-rail-toggle .rail-char { font-size: 1.05rem; }
-  .btn-rail-toggle .rail-sub { font-size: 0.65rem; }
-  .center-compass-box { min-width: 165px; padding: 8px 10px; }
-  .compass-edge .player-points { font-size: 0.95rem; }
-  .compass-core .center-round-text { font-size: 1rem; }
-  .compass-rem { font-size: 0.85rem; }
-  .kawa-tile-slot.flat-slot { width: 32px; height: 44px; }
-  .kawa-tile-slot.flat-slot.is-riichi-slot { width: 44px; height: 44px; }
-  .kawa-tile-slot.side-slot { width: 44px; height: 32px; }
-  .kawa-tile-slot.side-slot.is-riichi-slot { width: 44px; height: 44px; }
+
+  .hud-sticks-row {
+    font-size: 0.85rem;
+    gap: 8px;
+  }
+
+  .hud-top-right {
+    top: 20px;
+    right: 28px;
+    gap: 8px;
+  }
+
+  .btn-hud-icon {
+    min-width: 44px;
+    height: 44px;
+    font-size: 1rem;
+    padding: 0 12px;
+  }
+
+  .hud-left-rail {
+    left: 26px;
+    bottom: 130px;
+    gap: 8px;
+  }
+
+  .btn-rail-toggle {
+    width: 48px;
+    padding: 8px 4px;
+  }
+
+  .btn-rail-toggle .rail-char {
+    font-size: 1.05rem;
+  }
+
+  .btn-rail-toggle .rail-sub {
+    font-size: 0.65rem;
+  }
+
+  .center-compass-box {
+    min-width: 165px;
+    padding: 8px 10px;
+  }
+
+  .compass-edge .player-points {
+    font-size: 0.95rem;
+  }
+
+  .compass-core .center-round-text {
+    font-size: 1rem;
+  }
+
+  .compass-rem {
+    font-size: 0.85rem;
+  }
+
+  .kawa-tile-slot.flat-slot {
+    width: 32px;
+    height: 44px;
+  }
+
+  .kawa-tile-slot.flat-slot.is-riichi-slot {
+    width: 44px;
+    height: 44px;
+  }
+
+  .kawa-tile-slot.side-slot {
+    width: 44px;
+    height: 32px;
+  }
+
+  .kawa-tile-slot.side-slot.is-riichi-slot {
+    width: 44px;
+    height: 44px;
+  }
+
   .kawa-tile-slot .mj-tile,
   .kawa-tile-slot .mahjong-tile {
     width: 31px !important;
     height: 43px !important;
     min-width: 31px !important;
   }
-  .kawa-row { max-width: 215px !important; min-height: 52px !important; }
-  .kawa-col { min-width: 52px !important; }
+
+  .kawa-row {
+    max-width: 215px !important;
+    min-height: 52px !important;
+  }
+
+  .kawa-col {
+    min-width: 52px !important;
+  }
+
   #jibunHandTiles .mj-tile,
   #jibunTsumoTile .mj-tile {
     width: 52px !important;
     height: 72px !important;
   }
-  .player-info-card.compact-avatar .player-avatar { width: 40px; height: 40px; font-size: 1.5rem; }
-  .player-info-card.compact-avatar .player-name { font-size: 0.9rem; }
+
+  .player-info-card.compact-avatar .player-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 1.5rem;
+  }
+
+  .player-info-card.compact-avatar .player-name {
+    font-size: 0.9rem;
+  }
 }
 
 /* --- 5. フェルト盤面の細密織目SVGオーバーレイ --- */
@@ -383,9 +518,11 @@ body:not(.is-home) .home-screen {
   align-items: center;
   justify-content: center;
 }
+
 #tab-game .game-settings-drawer.collapsed {
   display: none !important;
 }
+
 .settings-panel-card {
   width: 100%;
   max-width: 640px;
@@ -398,6 +535,7 @@ body:not(.is-home) .home-screen {
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
   overflow: hidden;
 }
+
 .settings-panel-header {
   display: flex;
   align-items: center;
@@ -407,12 +545,14 @@ body:not(.is-home) .home-screen {
   border-bottom: 1px solid rgba(251, 191, 36, 0.25);
   flex-shrink: 0;
 }
+
 .settings-panel-title {
   margin: 0;
   font-size: 1rem;
   font-weight: 900;
   color: #fde68a;
 }
+
 .settings-panel-body {
   padding: 14px 16px;
   overflow-y: auto;
@@ -421,11 +561,13 @@ body:not(.is-home) .home-screen {
   gap: 14px;
   overscroll-behavior: contain;
 }
+
 .settings-group {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
+
 .settings-group-title {
   font-size: 0.78rem;
   font-weight: 800;
@@ -434,11 +576,13 @@ body:not(.is-home) .home-screen {
   border-left: 3px solid #fbbf24;
   padding-left: 8px;
 }
+
 .settings-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 8px;
 }
+
 .settings-grid .rule-seg-group {
   display: flex;
   width: 100%;
@@ -447,6 +591,7 @@ body:not(.is-home) .home-screen {
   padding: 3px;
   border: 1px solid rgba(255, 255, 255, 0.14);
 }
+
 .settings-grid .rule-seg-btn {
   flex: 1;
   min-height: 36px;
@@ -454,6 +599,7 @@ body:not(.is-home) .home-screen {
   font-weight: 800;
   border-radius: 7px;
 }
+
 .settings-grid .btn-3d-toggle {
   min-height: 40px;
   width: 100%;
@@ -477,6 +623,7 @@ body.fs-mode .mahjong-toast {
   color: #e0f2fe;
   box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
 }
+
 .clear-mode-badge {
   background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
   color: #e0f2fe;
@@ -487,17 +634,18 @@ body.fs-mode .mahjong-toast {
   font-weight: 900;
 }
 
-/* ガラス質の透明牌 */
+/* ガラス質の透明牌（水色ガラス縁＋高コントラストな半透明白で図柄をくっきり見せる） */
 .mj-tile.tile-clear,
 .mahjong-tile.tile-clear {
-  background: linear-gradient(155deg, rgba(224, 242, 254, 0.72) 0%, rgba(186, 230, 253, 0.48) 55%, rgba(125, 211, 252, 0.38) 100%) !important;
-  border-color: rgba(125, 211, 252, 0.85) !important;
+  background: linear-gradient(155deg, rgba(240, 249, 255, 0.88) 0%, rgba(224, 242, 254, 0.78) 60%, rgba(186, 230, 253, 0.72) 100%) !important;
+  border-color: #38bdf8 !important;
   backdrop-filter: blur(2px);
   box-shadow:
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.85),
-    inset 0 -2px 6px rgba(56, 189, 248, 0.25),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 5px rgba(56, 189, 248, 0.35),
     0 4px 10px rgba(0, 0, 0, 0.45) !important;
 }
+
 #jibunHandTiles .mj-tile.tile-clear,
 #jibunTsumoTile .mj-tile.tile-clear {
   border-top: 5px solid rgba(56, 189, 248, 0.85) !important;
@@ -513,29 +661,142 @@ body.fs-mode .mahjong-toast {
     0 0 0 1.5px #1e293b,
     0 6px 14px rgba(0, 0, 0, 0.65) !important;
 }
+
 .mj-tile.tile-back.tile-opaque-back {
   background: linear-gradient(165deg, #334155 0%, #0f172a 70%, #020617 100%) !important;
   border: 1.5px solid #64748b !important;
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 3px 6px rgba(0, 0, 0, 0.65) !important;
 }
 
-/* 他家の公開透明牌のサイズ・向き調整 */
-.enemy-hand-wrap .mj-tile.enemy-clear-tile {
-  width: 17px !important;
-  height: 24px !important;
-  min-width: 17px !important;
+/* 他家の公開透明牌・不透明伏せ牌のサイズ＆整然とした横1列配置 */
+#tab-game .mahjong-table-mat.clear-mode-active .seat-kamicha,
+#tab-game .mahjong-table-mat.clear-mode-active .seat-shimocha {
+  width: clamp(190px, 27vw, 355px) !important;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 0 2px !important;
+}
+
+#tab-game .mahjong-table-mat.clear-mode-active .seat-kamicha .enemy-hand-wrap.vertical,
+#tab-game .mahjong-table-mat.clear-mode-active .seat-shimocha .enemy-hand-wrap.vertical {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  justify-content: center;
+  gap: 1px !important;
+  width: 100%;
+  max-width: 100%;
+  margin-top: 2px;
+}
+
+#tab-game .mahjong-table-mat.clear-mode-active .seat-toimen .enemy-hand-wrap {
+  gap: 2px !important;
+}
+
+/* 透明牌モードでは左右の牌山は非表示にして左右手牌・アバターと重ならないようにする */
+#tab-game .mahjong-table-mat.clear-mode-active .table-wall.wall-kamicha,
+#tab-game .mahjong-table-mat.clear-mode-active .table-wall.wall-shimocha {
+  display: none !important;
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  #tab-game .mahjong-table-viewport {
+    padding: 34px 36px 2px !important;
+  }
+}
+
+/* 対面の透明牌＆黒伏せ牌 */
+.seat-toimen .enemy-hand-wrap .mj-tile.enemy-clear-tile,
+.seat-toimen .enemy-hand-wrap .mj-tile.tile-opaque-back {
+  width: 24px !important;
+  height: 34px !important;
+  min-width: 24px !important;
   border-bottom-width: 2px !important;
 }
-.enemy-hand-wrap .mj-tile.enemy-clear-tile .man-num { font-size: 0.48rem !important; }
-.enemy-hand-wrap .mj-tile.enemy-clear-tile .man-kanji { font-size: 0.42rem !important; }
-.enemy-hand-wrap .mj-tile.enemy-clear-tile .ji-text { font-size: 0.62rem !important; }
-.enemy-hand-wrap.vertical .mj-tile.enemy-clear-tile.back-seat-1 {
-  transform: rotate(90deg);
-  margin: -3px 0;
+
+.seat-toimen .enemy-hand-wrap .mj-tile.enemy-clear-tile .man-num {
+  font-size: 0.68rem !important;
 }
-.enemy-hand-wrap.vertical .mj-tile.enemy-clear-tile.back-seat-3 {
-  transform: rotate(-90deg);
-  margin: -3px 0;
+
+.seat-toimen .enemy-hand-wrap .mj-tile.enemy-clear-tile .man-kanji {
+  font-size: 0.56rem !important;
+}
+
+.seat-toimen .enemy-hand-wrap .mj-tile.enemy-clear-tile .ji-text {
+  font-size: 0.9rem !important;
+}
+
+/* 左右の透明牌＆黒伏せ牌（折り返しなしの横1列正立表示） */
+.enemy-hand-wrap.vertical .mj-tile.enemy-clear-tile,
+.enemy-hand-wrap.vertical .mj-tile.tile-opaque-back {
+  width: clamp(13px, 1.78vw, 24px) !important;
+  height: clamp(19px, 2.5vw, 34px) !important;
+  min-width: 0 !important;
+  flex-shrink: 1;
+  margin: 0 !important;
+  transform: none !important;
+  border-bottom-width: 2px !important;
+}
+
+.enemy-hand-wrap.vertical .mj-tile.enemy-clear-tile .man-num {
+  font-size: clamp(0.44rem, 0.72vw, 0.68rem) !important;
+}
+
+.enemy-hand-wrap.vertical .mj-tile.enemy-clear-tile .man-kanji {
+  font-size: clamp(0.38rem, 0.6vw, 0.56rem) !important;
+}
+
+.enemy-hand-wrap.vertical .mj-tile.enemy-clear-tile .ji-text {
+  font-size: clamp(0.58rem, 0.95vw, 0.9rem) !important;
+}
+
+/* 大画面（Fire TV 等）ではさらに大きく表示 */
+@media (min-width: 1024px) and (min-height: 560px) {
+
+  #tab-game .mahjong-table-mat.clear-mode-active .seat-kamicha,
+  #tab-game .mahjong-table-mat.clear-mode-active .seat-shimocha {
+    width: clamp(290px, 27vw, 380px) !important;
+  }
+
+  .seat-toimen .enemy-hand-wrap .mj-tile.enemy-clear-tile,
+  .seat-toimen .enemy-hand-wrap .mj-tile.tile-opaque-back {
+    width: 34px !important;
+    height: 47px !important;
+    min-width: 34px !important;
+  }
+
+  .seat-toimen .enemy-hand-wrap .mj-tile.enemy-clear-tile .man-num {
+    font-size: 0.92rem !important;
+  }
+
+  .seat-toimen .enemy-hand-wrap .mj-tile.enemy-clear-tile .man-kanji {
+    font-size: 0.76rem !important;
+  }
+
+  .seat-toimen .enemy-hand-wrap .mj-tile.enemy-clear-tile .ji-text {
+    font-size: 1.24rem !important;
+  }
+
+  .enemy-hand-wrap.vertical .mj-tile.enemy-clear-tile,
+  .enemy-hand-wrap.vertical .mj-tile.tile-opaque-back {
+    width: clamp(19px, 1.8vw, 25px) !important;
+    height: clamp(27px, 2.55vw, 35px) !important;
+  }
+
+  .enemy-hand-wrap.vertical .mj-tile.enemy-clear-tile .man-num {
+    font-size: 0.66rem !important;
+  }
+
+  .enemy-hand-wrap.vertical .mj-tile.enemy-clear-tile .man-kanji {
+    font-size: 0.56rem !important;
+  }
+
+  .enemy-hand-wrap.vertical .mj-tile.enemy-clear-tile .ji-text {
+    font-size: 0.88rem !important;
+  }
 }
 
 /* 透明牌モード時の牌山（ミステリーブラインドケース調） */

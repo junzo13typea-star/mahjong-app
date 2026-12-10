@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v61'; // FEAT: 透明牌モード（3/4ガラス透視・1/4不透明黒牌・オリジナルルール）追加
+const CACHE_NAME = 'mahjong-ai-v65'; // UI: 透明牌の左右CPU手牌を横1列表示に統一
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
