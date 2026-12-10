@@ -718,35 +718,53 @@
           <button id="btnToggleGameSettings" class="btn-hud-icon" aria-expanded="false" title="設定を開く">⚙️</button>
         </div>
 
-        <!-- 設定ドロワー (フローティング) -->
-        <div id="gameSettingsDrawer" class="game-settings-drawer collapsed">
-          <div class="game-settings-bar">
-            <div class="rule-seg-group" id="segPlayerCount">
-              <button class="rule-seg-btn active" data-players="4">四人</button>
-              <button class="rule-seg-btn" data-players="3">三人(サンマ)</button>
+        <!-- 設定モーダルパネル (カテゴリ別グリッドUI) -->
+        <div id="gameSettingsDrawer" class="game-settings-drawer collapsed" role="dialog" aria-label="対局設定">
+          <div class="settings-panel-card">
+            <div class="settings-panel-header">
+              <h3 class="settings-panel-title">⚙️ 対局・サウンド設定</h3>
+              <button id="btnCloseGameSettings" class="btn-close" aria-label="設定を閉じる">×</button>
             </div>
-            <div class="rule-seg-group" id="segMatchLength">
-              <button class="rule-seg-btn active" data-length="tonpuu">東風戦</button>
-              <button class="rule-seg-btn" data-length="hanchan">半荘戦</button>
+            <div class="settings-panel-body">
+              <div class="settings-group">
+                <div class="settings-group-title">🀄️ 対局ルール</div>
+                <div class="settings-grid">
+                  <div class="rule-seg-group" id="segPlayerCount">
+                    <button class="rule-seg-btn active" data-players="4">四人麻雀</button>
+                    <button class="rule-seg-btn" data-players="3">三人(サンマ)</button>
+                  </div>
+                  <div class="rule-seg-group" id="segMatchLength">
+                    <button class="rule-seg-btn active" data-length="tonpuu">東風戦</button>
+                    <button class="rule-seg-btn" data-length="hanchan">半荘戦</button>
+                  </div>
+                  <button id="btnRuleAkadora" class="btn-3d-toggle active">赤ドラ: ON</button>
+                  <button id="btnRuleKuitan" class="btn-3d-toggle active">食いタン: ON</button>
+                  <button id="btnRuleKuikae" class="btn-3d-toggle active">喰い替え禁止: ON</button>
+                </div>
+              </div>
+
+              <div class="settings-group">
+                <div class="settings-group-title">🎮 操作・CPU AI</div>
+                <div class="settings-grid">
+                  <button id="btnDifficulty" class="btn-3d-toggle">難易度: ふつう</button>
+                  <button id="btnTempo" class="btn-3d-toggle">テンポ: ふつう</button>
+                  <button id="btnTwoTapDiscard" class="btn-3d-toggle active">2タップ打牌: ON</button>
+                  <button id="btnAutoRiichiDiscard" class="btn-3d-toggle">リーチ後オート打牌: OFF</button>
+                </div>
+              </div>
+
+              <div class="settings-group">
+                <div class="settings-group-title">🔊 表示・サウンド</div>
+                <div class="settings-grid">
+                  <button id="btnToggle3D" class="btn-3d-toggle active">🎮 3D立体視: ON</button>
+                  <button id="btnSfxToggle" class="btn-3d-toggle active">🔊 サウンド: ON</button>
+                  <button id="btnBgmToggle" class="btn-3d-toggle active">🎵 BGM: ON</button>
+                  <button id="btnBgmVolume" class="btn-3d-toggle">BGM音量: 中</button>
+                  <button id="btnVoiceToggle" class="btn-3d-toggle active">🗣️ ボイス: ON</button>
+                  <button id="btnFullscreen" class="btn-3d-toggle">⛶ OS全画面</button>
+                </div>
+              </div>
             </div>
-            <button id="btnToggle3D" class="btn-3d-toggle active" title="3D立体視切替 (ON/OFF)">
-              <span class="icon-3d">🎮</span> 3D立体視: ON
-            </button>
-          </div>
-          <div class="game-settings-bar game-rules-bar">
-            <span class="rules-bar-label">ルール</span>
-            <button id="btnRuleAkadora" class="btn-3d-toggle active">赤ドラ: ON</button>
-            <button id="btnRuleKuitan" class="btn-3d-toggle active">食いタン: ON</button>
-            <button id="btnRuleKuikae" class="btn-3d-toggle active">喰い替え禁止: ON</button>
-            <button id="btnTempo" class="btn-3d-toggle">テンポ: ふつう</button>
-            <button id="btnDifficulty" class="btn-3d-toggle">難易度: ふつう</button>
-            <button id="btnAutoRiichiDiscard" class="btn-3d-toggle">リーチ後オート打牌: OFF</button>
-            <button id="btnTwoTapDiscard" class="btn-3d-toggle active">2タップ打牌: ON</button>
-            <button id="btnFullscreen" class="btn-3d-toggle">⛶ OS全画面</button>
-            <button id="btnSfxToggle" class="btn-3d-toggle active">🔊 サウンド: ON</button>
-            <button id="btnBgmToggle" class="btn-3d-toggle active">🎵 BGM: ON</button>
-            <button id="btnBgmVolume" class="btn-3d-toggle">BGM音量: 中</button>
-            <button id="btnVoiceToggle" class="btn-3d-toggle active">🗣️ ボイス: ON</button>
           </div>
         </div>
 

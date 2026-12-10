@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v58'; // MOB7: ゲームホーム画面・横画面専用ロック・Fire TVリモコン対応・新デザインCSS
+const CACHE_NAME = 'mahjong-ai-v59'; // MOB8: 横向き待機開始・カテゴリ別設定パネル・404抑止
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

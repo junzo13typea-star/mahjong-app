@@ -309,20 +309,18 @@
   function avatarEmojiFor(playerIdx) {
     return PLAYER_AVATARS[playerIdx] || '🧑';
   }
-  // 画像の存在確認 (初回だけ。Image が無い環境では何もしない)。
+  // 画像の存在確認 (初回だけ。実在する基本アバターのみ確認して不要な404を防ぐ)。
   function probeAvatarImages() {
     try {
       if (typeof Image === 'undefined') return;
       Object.keys(AVATAR_IMAGES).forEach((key) => {
         const cfg = AVATAR_IMAGES[key];
-        const files = [cfg.file].concat(AVATAR_FACE_KINDS.map((k) => AVATAR_BASE_PATH + cfg.id + '_' + k + '.png'));
-        files.forEach((file) => {
-          if (file in avatarAvailability) return;
-          const img = new Image();
-          img.onload = () => { avatarAvailability[file] = true; };
-          img.onerror = () => { avatarAvailability[file] = false; };
-          img.src = file;
-        });
+        const file = cfg.file;
+        if (!file || (file in avatarAvailability)) return;
+        const img = new Image();
+        img.onload = () => { avatarAvailability[file] = true; };
+        img.onerror = () => { avatarAvailability[file] = false; };
+        img.src = file;
       });
     } catch (e) { /* 演出の失敗で対局を止めない */ }
   }
@@ -1539,13 +1537,37 @@
         }
       });
     }
-    // 6.3c ルール・音声・表示設定ドロワーの開閉
+    // 6.3c ルール・音声・表示設定モーダルの開閉
+    const closeSettingsDrawer = () => {
+      if (!DOM.gameSettingsDrawer) return;
+      DOM.gameSettingsDrawer.classList.add('collapsed');
+      if (DOM.btnToggleGameSettings) {
+        DOM.btnToggleGameSettings.setAttribute('aria-expanded', 'false');
+        DOM.btnToggleGameSettings.classList.remove('active');
+      }
+    };
     if (DOM.btnToggleGameSettings && DOM.gameSettingsDrawer) {
       DOM.btnToggleGameSettings.addEventListener('click', () => {
         const isCollapsed = DOM.gameSettingsDrawer.classList.toggle('collapsed');
         DOM.btnToggleGameSettings.setAttribute('aria-expanded', String(!isCollapsed));
         DOM.btnToggleGameSettings.classList.toggle('active', !isCollapsed);
       });
+      const closeBtn = document.getElementById('btnCloseGameSettings');
+      if (closeBtn) closeBtn.addEventListener('click', closeSettingsDrawer);
+      DOM.gameSettingsDrawer.addEventListener('click', (ev) => {
+        if (ev.target === DOM.gameSettingsDrawer) closeSettingsDrawer();
+      });
+    }
+    // 6.3e 縦向きから横向きへ回転した瞬間に保留中の対局開始（サイコロ・配牌）を発火する
+    const onOrientationCheck = () => {
+      if (game.waitingForLandscape && !isPortraitBlocked()) {
+        game.waitingForLandscape = false;
+        startRound();
+      }
+    };
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('resize', onOrientationCheck, { passive: true });
+      window.addEventListener('orientationchange', () => setTimeout(onOrientationCheck, 120), { passive: true });
     }
     // 6.3d モーダル表示中の背景スクロールをロックする
     setupModalScrollLock();
@@ -1900,11 +1922,24 @@
     }, 65);
   }
 
+  function isPortraitBlocked() {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return false;
+    if (!document.body || !document.body.classList.contains('fs-mode')) return false;
+    return window.innerWidth <= 900 && window.innerHeight > window.innerWidth;
+  }
+
   function startRound() {
     clearTimeout(game.turnTimer);
     clearTileSelection();
     hideActionBar();
     closeResultModal();
+
+    // スマホ縦向き中は横向きにするまでサイコロ・配牌を待機する
+    if (isPortraitBlocked()) {
+      game.waitingForLandscape = true;
+      return;
+    }
+    game.waitingForLandscape = false;
 
     // 自風の設定
     for (let i = 0; i < game.playerCount; i++) {
@@ -1952,14 +1987,23 @@
       sortHand(game.players[i].hand);
     }
 
-    // 親の第1ツモ
+    // 親の第1ツモ（サイコロ演出がある環境では着地後に配牌＆第1ツモ開始）
     game.currentTurn = game.dealerIdx;
     const firstTsumo = game.wall.shift();
 
     renderBoard();
     updatePlayerAssist();
 
-    executeTurn(game.dealerIdx, firstTsumo);
+    const hasDiceStage = !!(DOM.diceOverlay && DOM.diceFace1 && DOM.diceFace2);
+    if (hasDiceStage) {
+      game.turnTimer = setTimeout(() => {
+        if (!game.roundOver && !isPortraitBlocked()) {
+          executeTurn(game.dealerIdx, firstTsumo);
+        }
+      }, 950);
+    } else {
+      executeTurn(game.dealerIdx, firstTsumo);
+    }
   }
 
   /**

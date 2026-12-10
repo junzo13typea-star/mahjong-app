@@ -278,7 +278,8 @@
     probed = true;
     try {
       if (typeof fetch !== 'function') return;
-      Object.keys(VOICE_SCRIPT).forEach(function(charKey) {
+      // 実在する音声ファイルが配置されているキャラのみプローブして不要な404を抑止
+      ['レン'].forEach(function(charKey) {
         VOICE_SCENES.forEach(function(scene) {
           var list = VOICE_SCRIPT[charKey][scene] || [];
           list.forEach(function(entry) {
