@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v59'; // MOB8: 横向き待機開始・カテゴリ別設定パネル・404抑止
+const CACHE_NAME = 'mahjong-ai-v61'; // FEAT: 透明牌モード（3/4ガラス透視・1/4不透明黒牌・オリジナルルール）追加
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

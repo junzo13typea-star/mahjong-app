@@ -186,11 +186,17 @@
     }
     const playersBtn = document.getElementById('btnHomePlayers');
     const lengthBtn = document.getElementById('btnHomeLength');
+    const clearBtn = document.getElementById('btnHomeClearMode');
     try {
       const raw = localStorage.getItem('mahjong_game_settings_v1');
       const s = raw ? JSON.parse(raw) : {};
       if (playersBtn) playersBtn.textContent = (s.playerCount === 3) ? '👥 三人麻雀(サンマ)' : '👥 四人麻雀';
       if (lengthBtn) lengthBtn.textContent = (s.matchLength === 'hanchan') ? '⏱️ 半荘戦' : '⏱️ 東風戦';
+      if (clearBtn) {
+        const on = !!s.clearMode;
+        clearBtn.textContent = on ? '💎 透明牌: ON' : '💎 透明牌: OFF';
+        clearBtn.classList.toggle('active', on);
+      }
     } catch (e) { /* noop */ }
   }
 
@@ -263,6 +269,19 @@
         if (window.MahjongGame && window.MahjongGame.isInitialized) {
           const seg = document.querySelector(`#segMatchLength [data-length="${s.matchLength}"]`);
           if (seg) seg.click();
+        }
+      } catch (e) { /* noop */ }
+    });
+    bind('btnHomeClearMode', () => {
+      try {
+        const raw = localStorage.getItem('mahjong_game_settings_v1');
+        const s = raw ? JSON.parse(raw) : {};
+        s.clearMode = !s.clearMode;
+        localStorage.setItem('mahjong_game_settings_v1', JSON.stringify(s));
+        syncHomeScreenState();
+        if (window.MahjongGame && window.MahjongGame.isInitialized) {
+          const btn = document.getElementById('btnRuleClearMode');
+          if (btn) btn.click();
         }
       } catch (e) { /* noop */ }
     });

@@ -15,6 +15,7 @@
     isInitialized: false,
     isActive: false,
     roundOver: false,    // 局終了が確定済みか (終了処理の二重発火ガード)
+    matchOver: false,    // 対局全体が終了(終局モーダル表示中)か
 
     // ルール設定
     playerCount: 4,      // 4: 四人麻雀, 3: 三人麻雀 (サンマ)
@@ -23,7 +24,8 @@
     rules: {
       akadora: true,     // 赤ドラ (赤5萬・赤5筒・赤5索) あり
       kuitan: true,      // 食いタン (喰い断) あり
-      kuikae: true       // 喰い替え禁止 あり (true = 禁止する)
+      kuikae: true,      // 喰い替え禁止 あり (true = 禁止する)
+      clearMode: false   // 透明牌モード (各4枚中3枚が透明・1枚が不透明)
     },
 
     roundWind: '1z',     // '1z': 東場, '2z': 南場
@@ -34,7 +36,9 @@
     discardSeq: 0,       // この局の通算打牌数 (天和・地和・ダブルリーチ判定用)
     kanCount: 0,         // この局のカン回数 (槓ドラ表示牌の参照用)
     wall: [],            // 牌山
+    wallClear: [],       // 牌山の透明/不透明フラグ (true=透明, false=不透明黒牌)
     deadWall: [],        // 王牌 (14枚)
+    deadWallClear: [],   // 王牌の透明フラグ
     doraIndicators: [],  // 表ドラ表示牌
     uraDoraIndicators: [], // 裏ドラ表示牌
     players: [],         // プレイヤーリスト
@@ -627,6 +631,8 @@
       btnRuleAkadora: document.getElementById('btnRuleAkadora'),
       btnRuleKuitan: document.getElementById('btnRuleKuitan'),
       btnRuleKuikae: document.getElementById('btnRuleKuikae'),
+      btnRuleClearMode: document.getElementById('btnRuleClearMode'),
+      clearModeHudBadge: document.getElementById('clearModeHudBadge'),
       btnTempo: document.getElementById('btnTempo'),
       btnDifficulty: document.getElementById('btnDifficulty'),
       btnAutoRiichiDiscard: document.getElementById('btnAutoRiichiDiscard'),
@@ -799,6 +805,7 @@
           akadora: game.rules.akadora,
           kuitan: game.rules.kuitan,
           kuikae: game.rules.kuikae,
+          clearMode: game.rules.clearMode,
           is3D: game.is3D,
           playerCount: game.playerCount,
           matchLength: game.matchLength,
@@ -818,6 +825,7 @@
     if (typeof s.akadora === 'boolean') game.rules.akadora = s.akadora;
     if (typeof s.kuitan === 'boolean') game.rules.kuitan = s.kuitan;
     if (typeof s.kuikae === 'boolean') game.rules.kuikae = s.kuikae;
+    if (typeof s.clearMode === 'boolean') game.rules.clearMode = s.clearMode;
     if (typeof s.is3D === 'boolean') game.is3D = s.is3D;
     if (s.playerCount === 3 || s.playerCount === 4) game.playerCount = s.playerCount;
     if (s.matchLength === 'tonpuu' || s.matchLength === 'hanchan') game.matchLength = s.matchLength;
@@ -851,6 +859,13 @@
     if (DOM.btnRuleKuikae) {
       DOM.btnRuleKuikae.textContent = `喰い替え禁止: ${game.rules.kuikae ? 'ON' : 'OFF'}`;
       DOM.btnRuleKuikae.classList.toggle('active', game.rules.kuikae);
+    }
+    if (DOM.btnRuleClearMode) {
+      DOM.btnRuleClearMode.textContent = `💎 透明牌: ${game.rules.clearMode ? 'ON' : 'OFF'}`;
+      DOM.btnRuleClearMode.classList.toggle('active', game.rules.clearMode);
+    }
+    if (DOM.clearModeHudBadge) {
+      DOM.clearModeHudBadge.style.display = game.rules.clearMode ? 'inline-block' : 'none';
     }
     if (DOM.btnTempo) {
       DOM.btnTempo.textContent = `テンポ: ${TEMPO_LABELS[game.tempo] || 'ふつう'}`;
@@ -1444,6 +1459,20 @@
       });
     }
 
+    // 6.1 透明牌モード ON/OFF (山を作り直すため新規対局で反映)
+    if (DOM.btnRuleClearMode) {
+      DOM.btnRuleClearMode.addEventListener('click', () => {
+        game.rules.clearMode = !game.rules.clearMode;
+        syncSettingsUi();
+        saveSettings();
+        if (typeof window.syncHomeScreenState === 'function') window.syncHomeScreenState();
+        startNewGame();
+        showGameToast(game.rules.clearMode
+          ? '💎 透明牌モード ON（各3/4が透けて見える特殊対局）'
+          : '透明牌モード OFF（通常麻雀）', 'gold');
+      });
+    }
+
     // 6.2 対局テンポ (ゆっくり→ふつう→高速 の循環。即時反映・新規対局は不要)
     if (DOM.btnTempo) {
       DOM.btnTempo.addEventListener('click', () => {
@@ -1741,11 +1770,16 @@
     if (DOM.btnActionKita) DOM.btnActionKita.addEventListener('click', () => handlePlayerAction('kita'));
     if (DOM.btnActionRyukyoku) DOM.btnActionRyukyoku.addEventListener('click', () => handlePlayerAction('ryukyoku'));
 
-    // 次の局へ
+    // 次の局へ（終局モーダル表示中は新規対局を開始）
     if (DOM.btnNextRound) {
       DOM.btnNextRound.addEventListener('click', () => {
+        const isMatchEnd = !!game.matchOver;
         closeResultModal();
-        advanceRound(game.lastRoundRenchan);
+        if (isMatchEnd) {
+          startNewGame();
+        } else {
+          advanceRound(game.lastRoundRenchan);
+        }
       });
     }
   }
@@ -1770,6 +1804,7 @@
    */
   function startNewGame() {
     clearTimeout(game.turnTimer);
+    game.matchOver = false;
     game._dispScores = {}; // v33: スコア増減ポップの基準をリセット
     // 新規対局では前対局の途中セーブと成績ガードをリセットする
     clearGameSave();
@@ -1821,7 +1856,9 @@
       score,
       seatWind: '1z',
       hand: [],
+      handClear: [],
       tsumoTile: null,
+      tsumoClear: true,
       kawa: [],
       melds: [],
       kitaCount: 0,            // 北抜きした枚数 (サンマのみ。各1枚がドラ扱い)
@@ -1946,7 +1983,9 @@
       const windOffset = (i - game.dealerIdx + game.playerCount) % game.playerCount;
       game.players[i].seatWind = KAZE_TILES[windOffset];
       game.players[i].hand = [];
+      game.players[i].handClear = [];
       game.players[i].tsumoTile = null;
+      game.players[i].tsumoClear = true;
       game.players[i].kawa = [];
       game.players[i].melds = [];
       game.players[i].isRiichi = false;
@@ -1978,18 +2017,21 @@
 
     // 王牌 14枚
     game.deadWall = game.wall.splice(game.wall.length - 14, 14);
+    game.deadWallClear = game.wallClear.splice(game.wallClear.length - 14, 14);
     game.doraIndicators = [game.deadWall[4]];
     game.uraDoraIndicators = [game.deadWall[9]];
 
     // 配牌 (各13枚)
     for (let i = 0; i < game.playerCount; i++) {
       game.players[i].hand = game.wall.splice(0, 13);
-      sortHand(game.players[i].hand);
+      game.players[i].handClear = game.wallClear.splice(0, 13);
+      sortPlayerHand(game.players[i]);
     }
 
     // 親の第1ツモ（サイコロ演出がある環境では着地後に配牌＆第1ツモ開始）
     game.currentTurn = game.dealerIdx;
     const firstTsumo = game.wall.shift();
+    const firstTsumoClear = game.wallClear.shift();
 
     renderBoard();
     updatePlayerAssist();
@@ -1998,11 +2040,11 @@
     if (hasDiceStage) {
       game.turnTimer = setTimeout(() => {
         if (!game.roundOver && !isPortraitBlocked()) {
-          executeTurn(game.dealerIdx, firstTsumo);
+          executeTurn(game.dealerIdx, firstTsumo, firstTsumoClear);
         }
       }, 950);
     } else {
-      executeTurn(game.dealerIdx, firstTsumo);
+      executeTurn(game.dealerIdx, firstTsumo, firstTsumoClear);
     }
   }
 
@@ -2025,22 +2067,53 @@
       baseTiles.push('2m','3m','4m','5m','6m','7m','8m');
     }
 
+    const wallClear = [];
     baseTiles.forEach(tile => {
       for (let i = 0; i < 4; i++) {
         if (game.rules.akadora && !isSanma && tile === '5m' && i === 0) wall.push('5mr');
         else if (game.rules.akadora && tile === '5p' && i === 0) wall.push('5pr');
         else if (game.rules.akadora && tile === '5s' && i === 0) wall.push('5sr');
         else wall.push(tile);
+        // 透明牌モード用: 4枚のうち3枚(i < 3)が透明、1枚(i === 3)が不透明黒牌
+        wallClear.push(i < 3);
       }
     });
 
-    // シャッフル
+    // シャッフル（牌と透明フラグを同期して入れ替える）
     for (let i = wall.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [wall[i], wall[j]] = [wall[j], wall[i]];
+      [wallClear[i], wallClear[j]] = [wallClear[j], wallClear[i]];
     }
 
     game.wall = wall;
+    game.wallClear = wallClear;
+  }
+
+  function sortPlayerHand(player) {
+    if (!player || !Array.isArray(player.hand)) return;
+    if (!Array.isArray(player.handClear) || player.handClear.length !== player.hand.length) {
+      sortHand(player.hand);
+      return;
+    }
+    const suitOrder = { 'm': 0, 'p': 1, 's': 2, 'z': 3 };
+    const paired = player.hand.map((t, i) => ({ t, c: player.handClear[i] }));
+    paired.sort((a, b) => {
+      const sa = a.t[1], sb = b.t[1];
+      if (suitOrder[sa] !== suitOrder[sb]) return suitOrder[sa] - suitOrder[sb];
+      return parseInt(a.t[0], 10) - parseInt(b.t[0], 10);
+    });
+    player.hand = paired.map(x => x.t);
+    player.handClear = paired.map(x => x.c);
+  }
+
+  function splicePlayerHandAt(player, idx) {
+    if (!player || idx < 0 || idx >= player.hand.length) return { tile: null, isClear: true };
+    const tile = player.hand.splice(idx, 1)[0];
+    const isClear = (Array.isArray(player.handClear) && player.handClear.length > idx)
+      ? player.handClear.splice(idx, 1)[0]
+      : true;
+    return { tile, isClear };
   }
 
   function sortHand(hand) {
@@ -2058,7 +2131,7 @@
   /**
    * 手番の実行
    */
-  function executeTurn(playerIdx, drawnTile) {
+  function executeTurn(playerIdx, drawnTile, drawnClear) {
     clearTimeout(game.turnTimer);
     game.currentTurn = playerIdx;
     game.lastDrawnTile = drawnTile;
@@ -2067,6 +2140,7 @@
     const player = game.players[playerIdx];
     player.lastDrawSeq = game.drawSeq;
     player.tsumoTile = drawnTile;
+    player.tsumoClear = (drawnClear !== undefined) ? drawnClear : true;
     player.lastDrawWasRinshan = false;
     player.tempFuriten = false; // 同巡内見逃しフリテンは自分のツモで解除
 
@@ -2231,8 +2305,10 @@
   function drawRinshanTile() {
     if (game.deadWall.length === 0) return null;
     const tile = game.deadWall.pop();
+    game.lastRinshanClear = (game.deadWallClear && game.deadWallClear.length) ? game.deadWallClear.pop() : true;
     if (game.wall.length > 0) {
       game.deadWall.push(game.wall.pop());
+      if (game.wallClear && game.wallClear.length) game.deadWallClear.push(game.wallClear.pop());
     }
     return tile;
   }
@@ -2351,7 +2427,7 @@
 
     for (let i = player.hand.length - 1; i >= 0 && removed.length < 3; i--) {
       if (normTileCode(player.hand[i]) === raw) {
-        removed.push(player.hand.splice(i, 1)[0]);
+        removed.push(splicePlayerHandAt(player, i).tile);
       }
     }
     if (removed.length < 3) return; // 安全策 (通常は到達しない)
@@ -2728,24 +2804,32 @@
     hideActionBar();
     if (window.MahjongKifu) window.MahjongKifu.event({ t: 'discard', p: playerIdx, tile, tsumogiri: !!isTsumogiri });
 
+    let discardClear = true;
     if (isTsumogiri && player.tsumoTile === tile) {
+      discardClear = (player.tsumoClear !== undefined) ? player.tsumoClear : true;
       player.tsumoTile = null;
+      player.tsumoClear = true;
     } else {
       const idx = player.hand.indexOf(tile);
       if (idx !== -1) {
-        player.hand.splice(idx, 1);
+        discardClear = splicePlayerHandAt(player, idx).isClear;
         if (player.tsumoTile) {
           player.hand.push(player.tsumoTile);
+          if (Array.isArray(player.handClear)) {
+            player.handClear.push(player.tsumoClear !== undefined ? player.tsumoClear : true);
+          }
           player.tsumoTile = null;
+          player.tsumoClear = true;
         }
       }
     }
-    sortHand(player.hand);
+    sortPlayerHand(player);
 
     player.kawa.push({
       tile,
       isRiichi: player.isRiichi && player.kawa.length === 0,
-      isTsumogiri
+      isTsumogiri,
+      isClear: discardClear
     });
 
     player.discardCount += 1;
@@ -3168,7 +3252,8 @@
 
     const nextPlayer = (game.lastDiscarder + 1) % game.playerCount;
     const nextTile = game.wall.shift();
-    executeTurn(nextPlayer, nextTile);
+    const nextClear = game.wallClear.shift();
+    executeTurn(nextPlayer, nextTile, nextClear);
   }
 
   function handlePlayerAction(action) {
@@ -3441,8 +3526,10 @@
     }
 
     if (pair) {
-      player.hand.splice(player.hand.indexOf(pair[0]), 1);
-      player.hand.splice(player.hand.indexOf(pair[1]), 1);
+      const i0 = player.hand.indexOf(pair[0]);
+      if (i0 !== -1) splicePlayerHandAt(player, i0);
+      const i1 = player.hand.indexOf(pair[1]);
+      if (i1 !== -1) splicePlayerHandAt(player, i1);
 
       player.melds.push({ type: 'chi', tiles: [pair[0], tile, pair[1]] });
       if (window.MahjongKifu) window.MahjongKifu.event({ t: 'chi', p: 0, tile, from: game.lastDiscarder, handTiles: [pair[0], pair[1]] });
@@ -3578,7 +3665,7 @@
     if (type === 'pon') {
       const removed = [];
       for (let i = cpu.hand.length - 1; i >= 0 && removed.length < 2; i--) {
-        if (normTileCode(cpu.hand[i]) === raw) removed.push(cpu.hand.splice(i, 1)[0]);
+        if (normTileCode(cpu.hand[i]) === raw) removed.push(splicePlayerHandAt(cpu, i).tile);
       }
       if (removed.length < 2) { proceedToNextTurn(); return; }
       cpu.melds.push({ type: 'pon', tiles: [...removed, tile], from: game.lastDiscarder }); // M5: パオ判定用に捨て牌の主を記録
@@ -3593,7 +3680,8 @@
       if (!choice) { proceedToNextTurn(); return; }
       const t1 = cpu.hand[choice.ia];
       const t2 = cpu.hand[choice.ib];
-      cpu.hand = cpu.hand.filter((_, i) => i !== choice.ia && i !== choice.ib);
+      const indices = [choice.ia, choice.ib].sort((a, b) => b - a);
+      indices.forEach(idx => splicePlayerHandAt(cpu, idx));
       cpu.melds.push({ type: 'chi', tiles: [t1, tile, t2] });
       if (window.MahjongKifu) window.MahjongKifu.event({ t: 'chi', p: playerIdx, tile, from: game.lastDiscarder, handTiles: [t1, t2] });
       if (game.rules.kuikae) {
@@ -3612,7 +3700,7 @@
     } else if (type === 'kan') {
       const removed = [];
       for (let i = cpu.hand.length - 1; i >= 0 && removed.length < 3; i--) {
-        if (normTileCode(cpu.hand[i]) === raw) removed.push(cpu.hand.splice(i, 1)[0]);
+        if (normTileCode(cpu.hand[i]) === raw) removed.push(splicePlayerHandAt(cpu, i).tile);
       }
       if (removed.length < 3) { proceedToNextTurn(); return; }
       cpu.melds.push({ type: 'kan', tiles: [...removed, tile], from: game.lastDiscarder }); // M5: パオ判定用に捨て牌の主を記録
@@ -4247,6 +4335,7 @@
       }
     }
 
+    game.matchOver = true;
     DOM.btnNextRound.textContent = '新規対局を開始する';
     DOM.gameResultModal.classList.remove('hidden');
   }
@@ -4374,6 +4463,11 @@
     // M9: リーチ中はBGMを緊張版に、解けたら対局用に戻す
     updateBgmMode();
 
+    // 透明牌モードの卓クラス反映
+    if (DOM.mahjongTableMat) {
+      DOM.mahjongTableMat.classList.toggle('clear-mode-active', !!game.rules.clearMode);
+    }
+
     // 河の描画
     renderKawa(0, DOM.kawaJibun);
     if (game.playerCount > 1) renderKawa(1, DOM.kawaShimocha);
@@ -4411,6 +4505,10 @@
 
     player.hand.forEach((tile, idx) => {
       const tileEl = createTileDom(tile, false);
+      if (game.rules.clearMode) {
+        const isClr = (Array.isArray(player.handClear) && player.handClear.length > idx) ? player.handClear[idx] : true;
+        tileEl.classList.add(isClr ? 'tile-clear' : 'tile-opaque');
+      }
       // 配牌モーション: 局の最初だけ1枚ずつ順に配られる
       if (game.dealPending) {
         tileEl.classList.add('deal-in');
@@ -4430,6 +4528,9 @@
 
     if (player.tsumoTile) {
       const tsumoEl = createTileDom(player.tsumoTile, false);
+      if (game.rules.clearMode) {
+        tsumoEl.classList.add(player.tsumoClear !== false ? 'tile-clear' : 'tile-opaque');
+      }
       tsumoEl.classList.add('tsumo-highlight');
       if (game.selectedTile && game.selectedTile.source === 'tsumo') {
         tsumoEl.classList.add('tile-selected');
@@ -4515,22 +4616,36 @@
       return;
     }
 
+    const isClearMode = !!game.rules.clearMode;
     for (let i = 0; i < totalCount; i++) {
-      const backTile = document.createElement('div');
-      backTile.className = 'mj-tile tile-back';
-      // 左右の家の伏せ牌は本人の方を向く (右の家=+90° / 左の家=-90°)
-      if (playerIdx === 1 || playerIdx === 3) backTile.classList.add(`back-seat-${playerIdx}`);
+      let el;
+      const isTsumoSlot = (player.tsumoTile && i === totalCount - 1);
+      const tileCode = isTsumoSlot ? player.tsumoTile : player.hand[i];
+      const isClr = isTsumoSlot
+        ? (player.tsumoClear !== false)
+        : ((Array.isArray(player.handClear) && player.handClear.length > i) ? player.handClear[i] : true);
+
+      if (isClearMode && isClr && tileCode) {
+        // 透明牌モード: 透明な牌は相手からも表向きに透けて見える
+        el = createTileDom(tileCode, true);
+        el.classList.add('tile-clear', 'enemy-clear-tile');
+      } else {
+        el = document.createElement('div');
+        el.className = 'mj-tile tile-back' + (isClearMode ? ' tile-opaque-back' : '');
+      }
+      // 左右の家の牌は本人の方を向く (右の家=+90° / 左の家=-90°)
+      if (playerIdx === 1 || playerIdx === 3) el.classList.add(`back-seat-${playerIdx}`);
       // 配牌モーション
       if (game.dealPending) {
-        backTile.classList.add('deal-in');
-        backTile.style.animationDelay = `${i * 45}ms`;
+        el.classList.add('deal-in');
+        el.style.animationDelay = `${i * 45}ms`;
       }
       // ツモモーション: その家が引いた直後だけ最後の1枚が滑り込む
       if (i === totalCount - 1 && player.lastDrawSeq && player.lastDrawSeq !== player.drawSeqRendered) {
-        backTile.classList.add('back-slide-in');
+        el.classList.add('back-slide-in');
         player.drawSeqRendered = player.lastDrawSeq;
       }
-      container.appendChild(backTile);
+      container.appendChild(el);
     }
 
     // M12: 流局時のノーテン者は伏せたまま「ノーテン」札だけ付ける
@@ -4582,6 +4697,9 @@
 
     player.kawa.forEach((item, i) => {
       const tileEl = createTileDom(item.tile, true);
+      if (game.rules.clearMode) {
+        tileEl.classList.add(item.isClear !== false ? 'tile-clear' : 'tile-opaque');
+      }
       // 捨て牌は打った本人の方を向く (下家=右向き90° / 対面=180° / 上家=-90°)
       if (playerIdx > 0) tileEl.classList.add(`kawa-seat-${playerIdx}`);
       if (item.isRiichi) tileEl.classList.add('is-riichi-tile');
@@ -4679,7 +4797,14 @@
       p0.hand.forEach(t => { if (normTileCode(t) === normCode) used++; });
       if (p0.tsumoTile && normTileCode(p0.tsumoTile) === normCode) used++;
     }
-    game.players.forEach(p => {
+    game.players.forEach((p, idx) => {
+      if (game.rules.clearMode && idx !== 0) {
+        p.hand.forEach((t, hi) => {
+          const isClr = (Array.isArray(p.handClear) && p.handClear.length > hi) ? p.handClear[hi] : true;
+          if (isClr && normTileCode(t) === normCode) used++;
+        });
+        if (p.tsumoTile && p.tsumoClear !== false && normTileCode(p.tsumoTile) === normCode) used++;
+      }
       p.kawa.forEach(item => { if (normTileCode(item.tile) === normCode) used++; });
       p.melds.forEach(m => m.tiles.forEach(t => { if (normTileCode(t) === normCode) used++; }));
       if (p.kitaCount && normCode === '4z') used += p.kitaCount;
