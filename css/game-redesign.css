@@ -2,9 +2,17 @@
    雀聖AI - ゲームホーム画面 / 横画面専用ロック / Fire TV 10ft UI / リッチ卓スタイル
    ========================================================================= */
 
-/* --- 画面切り替え制御 --- */
-body.is-home .app-container {
+/* --- 画面切り替え制御（モーダルはホーム画面上でも表示できるよう個別要素のみ非表示） --- */
+body.is-home .app-header,
+body.is-home .mode-nav,
+body.is-home .main-content,
+body.is-home .palette-dock,
+body.is-home footer {
   display: none !important;
+}
+body.is-home .app-container {
+  padding: 0 !important;
+  min-height: 0 !important;
 }
 
 body:not(.is-home) .home-screen {
@@ -668,35 +676,55 @@ body.fs-mode .mahjong-toast {
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 3px 6px rgba(0, 0, 0, 0.65) !important;
 }
 
-/* 他家の公開透明牌・不透明伏せ牌のサイズ＆整然とした横1列配置 */
+/* 他家の公開透明牌・不透明伏せ牌：天鳳スタイルの4辺沿い1列配置 */
+#tab-game .mahjong-table-mat.clear-mode-active .table-middle-row {
+  position: relative;
+  align-items: stretch !important;
+}
+
 #tab-game .mahjong-table-mat.clear-mode-active .seat-kamicha,
 #tab-game .mahjong-table-mat.clear-mode-active .seat-shimocha {
-  width: clamp(190px, 27vw, 355px) !important;
+  width: 34px !important;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  padding: 0 2px !important;
+  justify-content: center;
+  padding: 0 !important;
+  position: static;
+}
+
+/* 左右CPUのアバターは手牌の列に割り込ませず卓の内側上隅に配置 */
+#tab-game .mahjong-table-mat.clear-mode-active .seat-kamicha .player-info-card.compact-avatar {
+  position: absolute;
+  top: 4px;
+  left: 38px;
+  z-index: 20;
+}
+#tab-game .mahjong-table-mat.clear-mode-active .seat-shimocha .player-info-card.compact-avatar {
+  position: absolute;
+  top: 4px;
+  right: 38px;
+  z-index: 20;
 }
 
 #tab-game .mahjong-table-mat.clear-mode-active .seat-kamicha .enemy-hand-wrap.vertical,
 #tab-game .mahjong-table-mat.clear-mode-active .seat-shimocha .enemy-hand-wrap.vertical {
   display: flex !important;
-  flex-direction: row !important;
+  flex-direction: column !important;
   flex-wrap: nowrap !important;
+  align-items: center;
   justify-content: center;
-  gap: 1px !important;
+  gap: 0px !important;
   width: 100%;
-  max-width: 100%;
-  margin-top: 2px;
+  margin-top: 0;
 }
 
 #tab-game .mahjong-table-mat.clear-mode-active .seat-toimen .enemy-hand-wrap {
   gap: 2px !important;
 }
 
-/* 透明牌モードでは左右の牌山は非表示にして左右手牌・アバターと重ならないようにする */
+/* 透明牌モードでは左右の牌山は非表示にして左右手牌と重ならないようにする */
 #tab-game .mahjong-table-mat.clear-mode-active .table-wall.wall-kamicha,
 #tab-game .mahjong-table-mat.clear-mode-active .table-wall.wall-shimocha {
   display: none !important;
@@ -729,28 +757,33 @@ body.fs-mode .mahjong-toast {
   font-size: 0.9rem !important;
 }
 
-/* 左右の透明牌＆黒伏せ牌（折り返しなしの横1列正立表示） */
+/* 左右の透明牌＆黒伏せ牌（卓の左右の縁に沿って縦1列・回転90°） */
 .enemy-hand-wrap.vertical .mj-tile.enemy-clear-tile,
 .enemy-hand-wrap.vertical .mj-tile.tile-opaque-back {
-  width: clamp(13px, 1.78vw, 24px) !important;
-  height: clamp(19px, 2.5vw, 34px) !important;
-  min-width: 0 !important;
-  flex-shrink: 1;
-  margin: 0 !important;
-  transform: none !important;
-  border-bottom-width: 2px !important;
+  width: 16px !important;
+  height: 23px !important;
+  min-width: 16px !important;
+  margin: -3px 0 !important;
+  border-bottom-width: 1px !important;
+  flex-shrink: 0;
+}
+.enemy-hand-wrap.vertical .mj-tile.back-seat-1 {
+  transform: rotate(90deg) !important;
+}
+.enemy-hand-wrap.vertical .mj-tile.back-seat-3 {
+  transform: rotate(-90deg) !important;
 }
 
 .enemy-hand-wrap.vertical .mj-tile.enemy-clear-tile .man-num {
-  font-size: clamp(0.44rem, 0.72vw, 0.68rem) !important;
+  font-size: 0.48rem !important;
 }
 
 .enemy-hand-wrap.vertical .mj-tile.enemy-clear-tile .man-kanji {
-  font-size: clamp(0.38rem, 0.6vw, 0.56rem) !important;
+  font-size: 0.42rem !important;
 }
 
 .enemy-hand-wrap.vertical .mj-tile.enemy-clear-tile .ji-text {
-  font-size: clamp(0.58rem, 0.95vw, 0.9rem) !important;
+  font-size: 0.66rem !important;
 }
 
 /* 大画面（Fire TV 等）ではさらに大きく表示 */
@@ -758,7 +791,15 @@ body.fs-mode .mahjong-toast {
 
   #tab-game .mahjong-table-mat.clear-mode-active .seat-kamicha,
   #tab-game .mahjong-table-mat.clear-mode-active .seat-shimocha {
-    width: clamp(290px, 27vw, 380px) !important;
+    width: 48px !important;
+  }
+  #tab-game .mahjong-table-mat.clear-mode-active .seat-kamicha .player-info-card.compact-avatar {
+    left: 56px;
+    top: 8px;
+  }
+  #tab-game .mahjong-table-mat.clear-mode-active .seat-shimocha .player-info-card.compact-avatar {
+    right: 56px;
+    top: 8px;
   }
 
   .seat-toimen .enemy-hand-wrap .mj-tile.enemy-clear-tile,
@@ -782,12 +823,14 @@ body.fs-mode .mahjong-toast {
 
   .enemy-hand-wrap.vertical .mj-tile.enemy-clear-tile,
   .enemy-hand-wrap.vertical .mj-tile.tile-opaque-back {
-    width: clamp(19px, 1.8vw, 25px) !important;
-    height: clamp(27px, 2.55vw, 35px) !important;
+    width: 24px !important;
+    height: 34px !important;
+    min-width: 24px !important;
+    margin: -4.5px 0 !important;
   }
 
   .enemy-hand-wrap.vertical .mj-tile.enemy-clear-tile .man-num {
-    font-size: 0.66rem !important;
+    font-size: 0.68rem !important;
   }
 
   .enemy-hand-wrap.vertical .mj-tile.enemy-clear-tile .man-kanji {
@@ -795,7 +838,7 @@ body.fs-mode .mahjong-toast {
   }
 
   .enemy-hand-wrap.vertical .mj-tile.enemy-clear-tile .ji-text {
-    font-size: 0.88rem !important;
+    font-size: 0.92rem !important;
   }
 }
 
@@ -804,4 +847,99 @@ body.fs-mode .mahjong-toast {
   background: linear-gradient(180deg, #38bdf8 0%, #0284c7 45%, #0f172a 55%, #020617 100%) !important;
   border-color: #7dd3fc !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 3px 0 #0c4a6e, 0 5px 5px rgba(0, 0, 0, 0.65) !important;
+}
+
+/* --- 9. 対局画面の徹底シンプル化（順位・スタイル・アシスト非表示 & 鳴和切の下部移動） --- */
+#tab-game .rank-gap,
+#tab-game .cpu-style-tag,
+#tab-game #gameAssistBar {
+  display: none !important;
+}
+
+/* アバターカードを名前＋アイコンのみの超スリム表示にする */
+#tab-game .player-info-card.compact-avatar {
+  padding: 2px 7px 2px 3px;
+  gap: 5px;
+  border-radius: 999px;
+}
+#tab-game .player-info-card.compact-avatar .player-details {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 左端縦バー廃止に伴い、卓左右の不要な余白を回収して卓を広々と見せる */
+@media (orientation: landscape) and (max-height: 540px) {
+  #tab-game .mahjong-table-viewport {
+    padding: 32px 6px 2px !important;
+  }
+}
+
+/* 左上ドラHUDをよりスリムに */
+#tab-game .hud-top-left {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  max-width: none;
+  padding: 3px 8px;
+}
+#tab-game .hud-sticks-row {
+  gap: 6px;
+}
+
+/* 下部：アバターの横（上）に「鳴無し / 自動和 / ツモ切」をコンパクト横並び */
+.jibun-left-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.jibun-inline-quick {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.btn-inline-quick {
+  background: rgba(6, 28, 21, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #cbd5e1;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 0.64rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  min-height: 22px;
+}
+.btn-inline-quick.active {
+  background: rgba(245, 158, 11, 0.3);
+  border-color: #fbbf24;
+  color: #fef3c7;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.5);
+}
+.btn-inline-tsumogiri:not(:disabled) {
+  border-color: rgba(52, 211, 153, 0.6);
+  color: #a7f3d0;
+}
+.btn-inline-tsumogiri:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* --- 10. 卓の無駄な横余白を削り、天鳳のような凝縮された理想比率にする --- */
+#tab-game .mahjong-table-viewport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#tab-game .mahjong-table-mat {
+  width: min(94vw, 142dvh) !important;
+  max-width: 920px;
+  margin: 0 auto;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #tab-game .mahjong-table-mat {
+    width: min(94vw, 148dvh) !important;
+  }
 }

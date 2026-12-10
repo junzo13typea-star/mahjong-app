@@ -227,14 +227,15 @@
       }, 60);
     });
     bind('btnHomeStats', () => {
-      const btn = document.getElementById('btnShowStats');
       if (window.MahjongGame && !window.MahjongGame.isInitialized) window.MahjongGame.init();
-      if (btn) btn.click();
+      if (window.MahjongGame && typeof window.MahjongGame.openStatsModal === 'function') {
+        window.MahjongGame.openStatsModal();
+      }
     });
     bind('btnHomeKifu', () => {
-      const btn = document.getElementById('btnShowKifu');
-      if (window.MahjongGame && !window.MahjongGame.isInitialized) window.MahjongGame.init();
-      if (btn) btn.click();
+      if (window.MahjongKifu && typeof window.MahjongKifu.openViewer === 'function') {
+        window.MahjongKifu.openViewer();
+      }
     });
     bind('btnHomeTools', () => {
       document.body.classList.remove('is-home');

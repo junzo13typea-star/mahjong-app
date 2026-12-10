@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v65'; // UI: 透明牌の左右CPU手牌を横1列表示に統一
+const CACHE_NAME = 'mahjong-ai-v69'; // UI: 卓の横幅比率を引き締めて無駄な空きスペースを解消
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

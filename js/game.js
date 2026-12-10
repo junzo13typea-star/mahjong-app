@@ -48,7 +48,7 @@
     lastDiscarder: -1,   // 直前の打牌者
     pendingActions: null,// アクション待ち状態
     pendingCpuRons: [],  // 打牌に対してロンできるCPU一覧 (ダブロン解決用)
-    isAssisting: true,   // 待ち牌アシスト表示
+    isAssisting: false,  // 待ち牌アシスト表示（スッキリ画面のため既定OFF）
     tempo: 'normal',     // 対局テンポ: 'slow' | 'normal' | 'fast' (CPU思考時間の倍率)
     difficulty: 'normal', // CPUの強さ: 'easy' | 'normal' | 'hard' (判断ミス率と守備精度)
     autoRiichiDiscard: false, // M6: リーチ後の打牌を自動ツモ切りにする (ON/OFF・既定OFF)
@@ -5268,6 +5268,7 @@
     toggleFullscreen,
     isFullscreenActive,
     syncFullscreenBtn,
+    openStatsModal,
     isInitialized: false
   };
 

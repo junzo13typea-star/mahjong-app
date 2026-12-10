@@ -709,14 +709,9 @@
           <div id="tableSticks" class="table-sticks" aria-hidden="true"></div>
         </div>
 
-        <!-- 右上HUD: コンパクトアイコン操作 -->
+        <!-- 右上HUD: 戻る・設定の2ボタンのみ -->
         <div class="hud-top-right">
-          <button id="btnExitGame" class="btn-hud-icon btn-exit-game" title="メニューに戻る">← 戻る</button>
-          <button id="btnNewGame" class="btn-hud-icon" title="新規対局">🔄</button>
-          <button id="btnResumeGame" class="btn-hud-icon" style="display: none;" title="つづきから">⏯️</button>
-          <button id="btnShowStats" class="btn-hud-icon" title="対局成績">📊</button>
-          <button id="btnShowKifu" class="btn-hud-icon" title="牌譜">📼</button>
-          <button id="btnToggleAssist" class="btn-hud-icon" title="アシスト切替">💡</button>
+          <button id="btnExitGame" class="btn-hud-icon btn-exit-game" title="ホームに戻る">← 戻る</button>
           <button id="btnToggleGameSettings" class="btn-hud-icon" aria-expanded="false" title="設定を開く">⚙️</button>
         </div>
 
@@ -757,7 +752,7 @@
               </div>
 
               <div class="settings-group">
-                <div class="settings-group-title">🔊 表示・サウンド</div>
+                <div class="settings-group-title">🔊 表示・サウンド・対局操作</div>
                 <div class="settings-grid">
                   <button id="btnToggle3D" class="btn-3d-toggle active">🎮 3D立体視: ON</button>
                   <button id="btnSfxToggle" class="btn-3d-toggle active">🔊 サウンド: ON</button>
@@ -765,23 +760,12 @@
                   <button id="btnBgmVolume" class="btn-3d-toggle">BGM音量: 中</button>
                   <button id="btnVoiceToggle" class="btn-3d-toggle active">🗣️ ボイス: ON</button>
                   <button id="btnFullscreen" class="btn-3d-toggle">⛶ OS全画面</button>
+                  <button id="btnNewGame" class="btn-3d-toggle">🔄 新規対局やり直し</button>
+                  <button id="btnResumeGame" class="btn-3d-toggle" style="display: none;">⏯️ つづきから再開</button>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-
-        <!-- 左端縦型クイック操作バー（鳴き無し・自動和了・ツモ切り） -->
-        <div class="hud-left-rail" id="jibunQuickBar">
-          <button id="btnToggleNoCall" class="btn-rail-toggle" title="鳴き無し（ポン・チー・カンをスキップ）">
-            <span class="rail-char">鳴</span><span class="rail-sub">無し</span>
-          </button>
-          <button id="btnToggleAutoWin" class="btn-rail-toggle" title="自動和了（ツモ・ロン可能時に即和了）">
-            <span class="rail-char">和</span><span class="rail-sub">自動</span>
-          </button>
-          <button id="btnQuickTsumogiri" class="btn-rail-toggle btn-rail-tsumogiri" disabled title="ツモ切り">
-            <span class="rail-char">切</span><span class="rail-sub">ツモ</span>
-          </button>
         </div>
 
         <!-- 3D視点コンテナ -->
@@ -938,19 +922,25 @@
             <div class="tile-wait-popover" id="tileWaitPopover" style="display:none;"></div>
           </div>
 
-          <!-- 初心者向けアシストバー -->
-          <div class="game-assist-bar" id="gameAssistBar">
-            <span class="assist-badge" id="gameAssistShanten">向聴数: 計算中...</span>
-            <span class="assist-waits" id="gameAssistWaits">手牌をタップして打牌してください</span>
+          <!-- 初心者向けアシストバー (非表示・シンプル化) -->
+          <div class="game-assist-bar" id="gameAssistBar" style="display:none;">
+            <span class="assist-badge" id="gameAssistShanten"></span>
+            <span class="assist-waits" id="gameAssistWaits"></span>
           </div>
 
           <div class="jibun-hand-container">
-            <div class="player-info-card compact-avatar jibun-avatar-card">
-              <span class="player-avatar" data-avatar-for="0">🧑</span>
-              <div class="player-details">
-                <span class="player-name">あなた</span>
-                <span class="rank-gap" id="rankGapJibun"></span>
-                <span class="riichi-flag" id="riichiFlagJibun" style="display:none;">🚩立直</span>
+            <div class="jibun-left-controls">
+              <div class="player-info-card compact-avatar jibun-avatar-card">
+                <span class="player-avatar" data-avatar-for="0">🧑</span>
+                <div class="player-details">
+                  <span class="player-name">あなた</span>
+                  <span class="riichi-flag" id="riichiFlagJibun" style="display:none;">🚩立直</span>
+                </div>
+              </div>
+              <div class="jibun-inline-quick" id="jibunQuickBar">
+                <button id="btnToggleNoCall" class="btn-inline-quick" title="鳴き無し">鳴無し</button>
+                <button id="btnToggleAutoWin" class="btn-inline-quick" title="自動和了">自動和</button>
+                <button id="btnQuickTsumogiri" class="btn-inline-quick btn-inline-tsumogiri" disabled title="ツモ切り">ツモ切</button>
               </div>
             </div>
 

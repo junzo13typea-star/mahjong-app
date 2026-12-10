@@ -155,7 +155,7 @@
     if (document.body.classList.contains('fs-mode') && key === 'ArrowUp' &&
         currentFocusEl.classList.contains('mj-tile')) {
       var hudBtns = Array.prototype.slice.call(
-        document.querySelectorAll('.hud-left-rail button, .hud-top-right button')
+        document.querySelectorAll('.jibun-inline-quick button, .hud-top-right button')
       ).filter(isVisible);
       if (hudBtns.length > 0) {
         setFocusEl(hudBtns[0]);
