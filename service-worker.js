@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v71'; // FIX: Three.js 3D透明牌の表向き方向と中央コンパスの位置合わせ修正
+const CACHE_NAME = 'mahjong-ai-v72'; // UI: 3D牌丸角ベベル＋高精細テクスチャ・物理配置修正・関節付き3D手モデル
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
