@@ -943,3 +943,58 @@ body.fs-mode .mahjong-toast {
     width: min(94vw, 148dvh) !important;
   }
 }
+
+/* --- 11. Three.js WebGL 3D卓オーバーレイ制御 --- */
+.table-3d-canvas {
+  display: none;
+}
+body.webgl-3d-active #tab-game .mahjong-table-viewport {
+  position: relative;
+}
+body.webgl-3d-active .table-3d-canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+body.webgl-3d-active #tab-game .mahjong-table-mat {
+  position: relative;
+  z-index: 5;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+  pointer-events: none;
+}
+body.webgl-3d-active #tab-game .mahjong-table-mat::before,
+body.webgl-3d-active #tab-game .mahjong-table-mat::after {
+  display: none !important;
+}
+/* 3D Canvas側が描画する要素はHTML側を非表示にして二重表示を防ぐ */
+body.webgl-3d-active #tab-game .table-wall,
+body.webgl-3d-active #tab-game .kawa-row,
+body.webgl-3d-active #tab-game .kawa-col,
+body.webgl-3d-active #tab-game .enemy-hand-wrap {
+  visibility: hidden !important;
+}
+/* 3D空間上のサイコロを主役にするためHTMLの2Dサイコロ箱は隠す */
+body.webgl-3d-active .dice-throw-stage {
+  visibility: hidden;
+}
+body.webgl-3d-active .dice-overlay.dice-table-stage {
+  background: transparent !important;
+}
+body.webgl-3d-active #tab-game .center-compass-box {
+  pointer-events: auto;
+  position: fixed;
+  top: 39%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.74);
+  z-index: 15;
+}
+body.webgl-3d-active #tab-game .player-info-card.compact-avatar {
+  pointer-events: auto;
+}

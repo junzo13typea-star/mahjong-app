@@ -1359,6 +1359,9 @@
 
   function init() {
     cacheDom();
+    if (window.Mahjong3D && typeof window.Mahjong3D.init === 'function') {
+      window.Mahjong3D.init('table3dCanvas');
+    }
     setSeatAvatars(); // M11: 席カードのアバター画像を描画 (無ければ絵文字)
     probeAvatarImages(); // M11: 表情差分ファイルの存在確認
     applyStoredSettings();
@@ -1589,6 +1592,9 @@
     }
     // 6.3e 縦向きから横向きへ回転した瞬間に保留中の対局開始（サイコロ・配牌）を発火する
     const onOrientationCheck = () => {
+      if (window.Mahjong3D && typeof window.Mahjong3D.resize === 'function') {
+        window.Mahjong3D.resize();
+      }
       if (game.waitingForLandscape && !isPortraitBlocked()) {
         game.waitingForLandscape = false;
         startRound();
@@ -1791,11 +1797,16 @@
       DOM.mahjongTableMat.classList.remove('mode-2d');
       DOM.btnToggle3D.classList.add('active');
       DOM.btnToggle3D.innerHTML = '<span class="icon-3d">🎮</span> 3D立体視: ON';
+      if (window.Mahjong3D && window.Mahjong3D.isSupported()) {
+        document.body.classList.add('webgl-3d-active');
+        window.Mahjong3D.resize();
+      }
     } else {
       DOM.mahjongTableMat.classList.remove('mode-3d');
       DOM.mahjongTableMat.classList.add('mode-2d');
       DOM.btnToggle3D.classList.remove('active');
       DOM.btnToggle3D.innerHTML = '<span class="icon-3d">📐</span> 2Dフラット: OFF';
+      document.body.classList.remove('webgl-3d-active');
     }
   }
 
@@ -1919,6 +1930,11 @@
     void DOM.diceOverlay.offsetWidth;
     DOM.diceFace1.classList.add('throwing');
     DOM.diceFace2.classList.add('throwing');
+
+    // Three.js 3D空間でも親の手が3Dサイコロを振る
+    if (window.Mahjong3D && typeof window.Mahjong3D.playDiceRoll === 'function') {
+      window.Mahjong3D.playDiceRoll(dealerIdx, roll1, roll2);
+    }
 
     let ticks = 0;
     const timer = setInterval(() => {
@@ -2143,6 +2159,11 @@
     player.tsumoClear = (drawnClear !== undefined) ? drawnClear : true;
     player.lastDrawWasRinshan = false;
     player.tempFuriten = false; // 同巡内見逃しフリテンは自分のツモで解除
+
+    // 3D手が山から牌を取ってくる仕草
+    if (window.Mahjong3D && typeof window.Mahjong3D.playTsumoGesture === 'function') {
+      window.Mahjong3D.playTsumoGesture(playerIdx);
+    }
 
     renderBoard();
 
@@ -2852,7 +2873,11 @@
     game.lastDiscardedTile = tile;
     game.lastDiscarder = playerIdx;
 
-    // 演出: 河の最新牌に登場アニメを付けるための印 + 打牌音 + CPU打牌ポップ
+    // 演出: 河の最新牌に登場アニメを付けるための印 + 打牌音 + CPU打牌ポップ + 3D手打牌仕草
+    const isRiichiDecl = !!(player.ippatsuDeclarationPending || (player.isRiichi && player.kawa.length === 1));
+    if (window.Mahjong3D && typeof window.Mahjong3D.playDiscardGesture === 'function') {
+      window.Mahjong3D.playDiscardGesture(playerIdx, isRiichiDecl);
+    }
     game.justDiscarded = { playerIdx, seq: game.discardSeq, rendered: false, tile, isTsumogiri: !!isTsumogiri };
     sfx('discard');
     if (playerIdx > 0) showSeatDiscardPop(playerIdx, tile, isTsumogiri);
@@ -4494,6 +4519,19 @@
 
     // 配牌モーションは最初の描画だけ
     game.dealPending = false;
+
+    // Three.js 3D卓の状態同期
+    if (window.Mahjong3D && typeof window.Mahjong3D.syncState === 'function') {
+      window.Mahjong3D.syncState({
+        playerCount: game.playerCount,
+        wallCount: game.wall ? game.wall.length : 0,
+        riichiSticks: game.riichiSticks,
+        clearMode: !!(game.rules && game.rules.clearMode),
+        ryukyokuReveal: game.ryukyokuReveal,
+        justDiscarded: game.justDiscarded,
+        players: game.players
+      });
+    }
   }
 
   function renderPlayerHand() {

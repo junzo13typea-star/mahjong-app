@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v69'; // UI: 卓の横幅比率を引き締めて無駄な空きスペースを解消
+const CACHE_NAME = 'mahjong-ai-v71'; // FIX: Three.js 3D透明牌の表向き方向と中央コンパスの位置合わせ修正
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -15,6 +15,8 @@ const ASSETS_TO_CACHE = [
   './js/bgm.js',
   './js/voices.js', // M10: ボイス再生基盤 (音声ファイル自体はキャッシュ対象外。置かれてから実行時キャッシュで拾う)
   './js/kifu.js',
+  './js/vendor/three.min.js',
+  './js/table3d.js',
   './js/game.js',
   './js/app.js',
   './js/tv-remote.js',
