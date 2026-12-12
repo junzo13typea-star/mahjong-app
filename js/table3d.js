@@ -1,12 +1,12 @@
 /**
- * 雀聖AI - Three.js 本格3D麻雀卓エンジン (WebGL) v2
+ * 雀聖AI - Three.js 本格3D麻雀卓エンジン (WebGL) v3
  *
  * - 角丸ベベル付き3D牌ジオメトリ＋高精細256x352象牙彫り込みテクスチャ
  * - 正しい物理配置: 外側(木枠沿い)=4家の手牌 → その内側=4辺の2段牌山 → 中央=河＆コンパス
- * - 有機的な関節付き3D「手・腕」モデル（白手袋・指の開閉・手首スナップ）による
- *   サイフリ／山からのツモ／河への打牌の臨場感ある仕草アニメーション
+ * - 雀魂・天鳳スタイルの牌モーション＆衝撃波エフェクト
+ *   （3D手モデルは使わず、サイコロ投擲・山からのツモ飛翔・打牌バウンド＆衝撃波で臨場感を演出）
  */
-(function(window) {
+(function (window) {
   'use strict';
 
   var THREE = window.THREE;
@@ -25,9 +25,10 @@
   var sticksGroup = null;
   var fxGroup = null;
 
-  // 有機的3D手モデル＆アニメーション
-  var handRig = null;
-  var activeHandAnim = null;
+  // 牌モーション＆衝撃波エフェクト
+  var flyingTileMesh = null;
+  var activeTileAnim = null;
+  var impactRings = [];
   var diceMeshes = [];
   var activeDiceAnim = null;
   var cameraKick = 0;
@@ -257,7 +258,7 @@
       9: [[68, 76, blue], [128, 76, blue], [188, 76, blue], [68, 176, red], [128, 176, red], [188, 176, red], [68, 276, green], [128, 276, green], [188, 276, green]]
     };
     var r = num >= 6 ? 25 : 31;
-    (map[num] || []).forEach(function(d) { drawPinDot(ctx, d[0], d[1], r, d[2]); });
+    (map[num] || []).forEach(function (d) { drawPinDot(ctx, d[0], d[1], r, d[2]); });
   }
 
   function drawSouStick(ctx, x, y, w, h, color, rot) {
@@ -287,7 +288,7 @@
     var r = '#dc2626';
     if (num === 1) {
       // 華やかな孔雀一索
-      [[-42, -70], [-14, -84], [14, -84], [42, -70]].forEach(function(pt) {
+      [[-42, -70], [-14, -84], [14, -84], [42, -70]].forEach(function (pt) {
         ctx.fillStyle = g;
         ctx.beginPath();
         ctx.moveTo(128, 200);
@@ -325,7 +326,7 @@
     };
     var sw = num >= 6 ? 24 : 30;
     var sh = num >= 7 ? 76 : 96;
-    (map[num] || []).forEach(function(s) {
+    (map[num] || []).forEach(function (s) {
       drawSouStick(ctx, s[0], s[1], sw, sh, s[2], s[3] || 0);
     });
   }
@@ -376,7 +377,7 @@
   function initSharedMaterials() {
     if (sideMatNormal) return;
     createRoundedTileGeos();
-    sideMatNormal = new THREE.MeshStandardMaterial({ color: 0xf5f2eb, roughness: 0.3, metalness: 0.04 });
+    sideMatNormal = new THREE.MeshStandardMaterial({ color: 0xf5f2eb, roughness: 0.55, metalness: 0.02 });
     backMatNormal = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.28, metalness: 0.05 });
     backMatOpaque = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.22, metalness: 0.35 });
     clearSideMat = new THREE.MeshStandardMaterial({
@@ -419,7 +420,8 @@
         map: tex,
         transparent: true,
         opacity: isClear ? 0.94 : 1.0,
-        roughness: isClear ? 0.14 : 0.24
+        roughness: isClear ? 0.35 : 0.78,
+        metalness: 0.0
       });
       var faceMesh = new THREE.Mesh(sharedFacePlaneGeo, faceMat);
       faceMesh.position.y = TILE_D / 2 + 0.025;
@@ -451,7 +453,7 @@
     };
     ctx.fillStyle = num === 1 ? '#dc2626' : '#0f172a';
     var r = num === 1 ? 18 : 11;
-    (pips[num] || []).forEach(function(p) {
+    (pips[num] || []).forEach(function (p) {
       ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI * 2); ctx.fill();
     });
     var tex = new THREE.CanvasTexture(c);
@@ -460,14 +462,14 @@
   }
 
   function createDieMesh() {
-    var geo = new THREE.BoxGeometry(0.40, 0.40, 0.40);
+    var geo = new THREE.BoxGeometry(0.48, 0.48, 0.48);
     var mats = [
-      new THREE.MeshStandardMaterial({ map: getDiceTexture(3), roughness: 0.22 }),
-      new THREE.MeshStandardMaterial({ map: getDiceTexture(4), roughness: 0.22 }),
-      new THREE.MeshStandardMaterial({ map: getDiceTexture(1), roughness: 0.22 }),
-      new THREE.MeshStandardMaterial({ map: getDiceTexture(6), roughness: 0.22 }),
-      new THREE.MeshStandardMaterial({ map: getDiceTexture(2), roughness: 0.22 }),
-      new THREE.MeshStandardMaterial({ map: getDiceTexture(5), roughness: 0.22 })
+      new THREE.MeshStandardMaterial({ map: getDiceTexture(3), roughness: 0.45 }),
+      new THREE.MeshStandardMaterial({ map: getDiceTexture(4), roughness: 0.45 }),
+      new THREE.MeshStandardMaterial({ map: getDiceTexture(1), roughness: 0.45 }),
+      new THREE.MeshStandardMaterial({ map: getDiceTexture(6), roughness: 0.45 }),
+      new THREE.MeshStandardMaterial({ map: getDiceTexture(2), roughness: 0.45 }),
+      new THREE.MeshStandardMaterial({ map: getDiceTexture(5), roughness: 0.45 })
     ];
     var m = new THREE.Mesh(geo, mats);
     m.castShadow = true;
@@ -486,107 +488,26 @@
     }
   }
 
-  // ---------- 有機的関節付き 3D「手・腕」モデル (白手袋＋丸みのある指節) ----------
-  function createFinger(len, rad, mat) {
-    var fg = new THREE.Group();
-    var seg1 = new THREE.Mesh(new THREE.CylinderGeometry(rad * 0.9, rad, len * 0.55, 10), mat);
-    seg1.rotation.x = Math.PI / 2;
-    seg1.position.z = -len * 0.27;
-    seg1.castShadow = true;
-    fg.add(seg1);
-
-    var joint = new THREE.Mesh(new THREE.SphereGeometry(rad * 0.92, 10, 8), mat);
-    joint.position.z = -len * 0.55;
-    fg.add(joint);
-
-    var tipGroup = new THREE.Group();
-    tipGroup.position.z = -len * 0.55;
-    var seg2 = new THREE.Mesh(new THREE.CylinderGeometry(rad * 0.72, rad * 0.9, len * 0.45, 10), mat);
-    seg2.rotation.x = Math.PI / 2;
-    seg2.position.z = -len * 0.22;
-    seg2.castShadow = true;
-    tipGroup.add(seg2);
-
-    var tipCap = new THREE.Mesh(new THREE.SphereGeometry(rad * 0.72, 10, 8), mat);
-    tipCap.position.z = -len * 0.45;
-    tipGroup.add(tipCap);
-
-    tipGroup.rotation.x = 0.45;
-    fg.add(tipGroup);
-    return { root: fg, tip: tipGroup };
-  }
-
-  function createHandRig() {
-    var root = new THREE.Group();
-    // 上品な白手袋（プロ雀士/高級カジノディーラー風）＋ダークスーツ袖
-    var gloveMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.42, metalness: 0.05 });
-    var cuffMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 });
-    var goldBtnMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.25, metalness: 0.8 });
-
-    // 前腕・袖
-    var arm = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 1.35, 14), cuffMat);
-    arm.rotation.x = Math.PI / 2;
-    arm.position.set(0, 0.08, 0.95);
-    arm.castShadow = true;
-    root.add(arm);
-
-    // カフスボタン
-    var cuff = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), goldBtnMat);
-    cuff.position.set(0.24, 0.08, 0.45);
-    root.add(cuff);
-
-    // 手首ジョイントグループ
-    var wrist = new THREE.Group();
-    wrist.position.set(0, 0.05, 0.28);
-    root.add(wrist);
-
-    // 丸みのある手のひら
-    var palm = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 12), gloveMat);
-    palm.scale.set(1.05, 0.46, 1.25);
-    palm.position.set(0, 0, -0.18);
-    palm.castShadow = true;
-    wrist.add(palm);
-
-    // 4本の指 + 親指
-    var fIndex = createFinger(0.46, 0.055, gloveMat);
-    fIndex.root.position.set(-0.15, 0.02, -0.42);
-    wrist.add(fIndex.root);
-
-    var fMiddle = createFinger(0.50, 0.058, gloveMat);
-    fMiddle.root.position.set(-0.04, 0.03, -0.44);
-    wrist.add(fMiddle.root);
-
-    var fRing = createFinger(0.46, 0.054, gloveMat);
-    fRing.root.position.set(0.07, 0.02, -0.42);
-    wrist.add(fRing.root);
-
-    var fPinky = createFinger(0.38, 0.046, gloveMat);
-    fPinky.root.position.set(0.17, 0.0, -0.38);
-    wrist.add(fPinky.root);
-
-    var fThumb = createFinger(0.38, 0.06, gloveMat);
-    fThumb.root.position.set(-0.22, -0.02, -0.16);
-    fThumb.root.rotation.y = 0.55;
-    wrist.add(fThumb.root);
-
-    root.visible = false;
-    return {
-      root: root,
-      wrist: wrist,
-      fingers: [fIndex, fMiddle, fRing, fPinky],
-      thumb: fThumb
-    };
-  }
-
-  function setHandPose(rig, curl, spread) {
-    if (!rig) return;
-    rig.fingers.forEach(function(f, i) {
-      f.root.rotation.x = curl * 0.7;
-      f.tip.rotation.x = 0.35 + curl * 0.75;
-      f.root.rotation.y = (i - 1.5) * spread;
+  // ---------- 衝撃波エフェクト (雀魂・天鳳風着卓リング) ----------
+  function spawnImpactRing(x, z, colorHex, maxScale, duration) {
+    if (!fxGroup) return;
+    var geo = new THREE.RingGeometry(0.28, 0.42, 28);
+    var mat = new THREE.MeshBasicMaterial({
+      color: colorHex,
+      transparent: true,
+      opacity: 0.9,
+      side: THREE.DoubleSide
     });
-    rig.thumb.root.rotation.x = curl * 0.5;
-    rig.thumb.tip.rotation.x = 0.25 + curl * 0.5;
+    var mesh = new THREE.Mesh(geo, mat);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.set(x, 0.04, z);
+    fxGroup.add(mesh);
+    impactRings.push({
+      mesh: mesh,
+      startTime: performance.now(),
+      duration: duration || 420,
+      maxScale: maxScale || 2.4
+    });
   }
 
   // ---------- 卓の構築 ----------
@@ -612,7 +533,7 @@
       [-7.05, 0.22, 0, 0.55, 0.44, 13.6],
       [7.05, 0.22, 0, 0.55, 0.44, 13.6]
     ];
-    frameBars.forEach(function(b) {
+    frameBars.forEach(function (b) {
       var m = new THREE.Mesh(new THREE.BoxGeometry(b[3], b[4], b[5]), woodMat);
       m.position.set(b[0], b[1], b[2]);
       m.receiveShadow = true;
@@ -641,8 +562,9 @@
     scene.add(sticksGroup);
     scene.add(fxGroup);
 
-    handRig = createHandRig();
-    scene.add(handRig.root);
+    flyingTileMesh = createTileMesh(null, { isBackOnly: true });
+    flyingTileMesh.visible = false;
+    fxGroup.add(flyingTileMesh);
 
     for (var i = 0; i < 2; i++) {
       var d = createDieMesh();
@@ -689,7 +611,7 @@
       { x: 4.05, z: 0, dx: 0, dz: -0.52, rotY: -Math.PI / 2, count: 12 }   // 下家山
     ];
     var drawnIdx = 0;
-    sides.forEach(function(s) {
+    sides.forEach(function (s) {
       for (var i = 0; i < s.count; i++) {
         for (var layer = 1; layer >= 0; layer--) {
           if (drawnIdx >= activeTiles) continue;
@@ -717,15 +639,15 @@
     if (latestArrowMesh) latestArrowMesh.visible = false;
 
     var kawaBases = [
-      { x: -1.35, z: 1.95, dx: 0.54, dz: 0, rx: 0, rz: 0.74, rotY: 0 },
-      { x: 1.95, z: 1.35, dx: 0, dz: -0.54, rx: 0.74, rz: 0, rotY: Math.PI / 2 },
-      { x: 1.35, z: -1.95, dx: -0.54, dz: 0, rx: 0, rz: -0.74, rotY: Math.PI },
-      { x: -1.95, z: -1.35, dx: 0, dz: 0.54, rx: -0.74, rz: 0, rotY: -Math.PI / 2 }
+      { x: -1.35, z: 2.08, dx: 0.54, dz: 0, rx: 0, rz: 0.74, rotY: 0 },
+      { x: 2.08, z: 1.35, dx: 0, dz: -0.54, rx: 0.74, rz: 0, rotY: Math.PI / 2 },
+      { x: 1.35, z: -2.08, dx: -0.54, dz: 0, rx: 0, rz: -0.74, rotY: Math.PI },
+      { x: -2.08, z: -1.35, dx: 0, dz: 0.54, rx: -0.74, rz: 0, rotY: -Math.PI / 2 }
     ];
-    (state.players || []).forEach(function(p, pIdx) {
+    (state.players || []).forEach(function (p, pIdx) {
       var b = kawaBases[pIdx];
       if (!b || !p.kawa) return;
-      p.kawa.forEach(function(item, kIdx) {
+      p.kawa.forEach(function (item, kIdx) {
         var col = kIdx % 6;
         var row = Math.floor(kIdx / 6);
         var m = createTileMesh(item.tile, {
@@ -758,7 +680,7 @@
       2: { x: 0, z: -5.55, dx: -0.54, dz: 0, rotY: 0 },
       3: { x: -5.65, z: 0, dx: 0, dz: 0.54, rotY: Math.PI / 2 }
     };
-    (state.players || []).forEach(function(p, pIdx) {
+    (state.players || []).forEach(function (p, pIdx) {
       if (pIdx === 0) return;
       var eb = enemyBases[pIdx];
       if (!eb) return;
@@ -812,53 +734,50 @@
   function playDiceRoll(dealerIdx, r1, r2) {
     if (!initialized || !webglSupported) return;
     var o = SEAT_ORIGINS[dealerIdx] || SEAT_ORIGINS[0];
-    cameraKick = 0.55;
-
-    activeHandAnim = {
-      kind: 'dice',
-      startTime: performance.now(),
-      duration: 720,
-      fromX: o.x * 1.0, fromY: 1.8, fromZ: o.z * 1.0,
-      toX: o.x * 0.32, toY: 1.25, toZ: o.z * 0.32,
-      rotY: o.rotY
-    };
+    cameraKick = 0.45;
 
     activeDiceAnim = {
-      startTime: performance.now() + 200,
-      duration: 850,
-      fromX: o.x * 0.35, fromZ: o.z * 0.35,
+      startTime: performance.now(),
+      duration: 880,
+      fromX: o.x * 0.58, fromZ: o.z * 0.58,
+      ringFired: false,
       targets: [
-        { x: -0.45, z: 0.15, endRot: rotationForDieTop(r1) },
-        { x: 0.45, z: -0.15, endRot: rotationForDieTop(r2) }
+        { x: -0.52, z: 1.25, endRot: rotationForDieTop(r1) },
+        { x: 0.52, z: 1.18, endRot: rotationForDieTop(r2) }
       ]
     };
   }
 
-  // 牌山から牌をつまんで手元へ持ってくる仕草
+  // 山から手元へ牌が滑らかに飛翔するツモ演出（雀魂・天鳳型）
   function playTsumoGesture(playerIdx) {
     if (!initialized || !webglSupported) return;
     var o = SEAT_ORIGINS[playerIdx] || SEAT_ORIGINS[0];
-    activeHandAnim = {
+    activeTileAnim = {
       kind: 'tsumo',
       startTime: performance.now(),
-      duration: 420,
-      fromX: o.x * 0.92, fromY: 1.25, fromZ: o.z * 0.92,
-      toX: o.x * 0.64, toY: 0.85, toZ: o.z * 0.64,
-      rotY: o.rotY
+      duration: 340,
+      fromX: o.x * 0.65, fromY: 0.55, fromZ: o.z * 0.65,
+      toX: o.x * 0.92, toY: 0.35, toZ: o.z * 0.92,
+      rotY: o.rotY,
+      arcHeight: 0.55,
+      ringFired: false
     };
   }
 
-  // 手元から河へ牌を運んで手首スナップで切る仕草
+  // 手元から河へ放物線を描いて着卓し、衝撃波リングが広がる打牌演出
   function playDiscardGesture(playerIdx, isRiichi) {
     if (!initialized || !webglSupported) return;
     var o = SEAT_ORIGINS[playerIdx] || SEAT_ORIGINS[0];
-    activeHandAnim = {
+    if (isRiichi) cameraKick = 0.5;
+    activeTileAnim = {
       kind: isRiichi ? 'riichi' : 'discard',
       startTime: performance.now(),
-      duration: isRiichi ? 520 : 340,
-      fromX: o.x * 0.92, fromY: 1.15, fromZ: o.z * 0.92,
-      toX: o.x * 0.36, toY: 0.55, toZ: o.z * 0.36,
-      rotY: o.rotY
+      duration: isRiichi ? 420 : 280,
+      fromX: o.x * 0.90, fromY: 0.45, fromZ: o.z * 0.90,
+      toX: o.x * 0.36, toY: 0.18, toZ: o.z * 0.36,
+      rotY: o.rotY,
+      arcHeight: isRiichi ? 0.95 : 0.55,
+      ringFired: false
     };
   }
 
@@ -883,40 +802,53 @@
       camera.lookAt(0, 0, 0.3);
     }
 
-    // 有機的3D手・指関節・手首スナップアニメーション
-    if (handRig && activeHandAnim) {
-      var t = (now - activeHandAnim.startTime) / activeHandAnim.duration;
+    // 牌の放物線飛翔＆着卓バウンドアニメーション（雀魂・天鳳型）
+    if (flyingTileMesh && activeTileAnim) {
+      var t = (now - activeTileAnim.startTime) / activeTileAnim.duration;
       if (t >= 1) {
-        handRig.root.visible = false;
-        activeHandAnim = null;
-      } else if (t >= 0) {
-        handRig.root.visible = true;
-        var go = t < 0.55 ? Math.sin((t / 0.55) * (Math.PI / 2)) : Math.cos(((t - 0.55) / 0.45) * (Math.PI / 2));
-        var arc = Math.sin(t * Math.PI) * 0.42;
-        handRig.root.position.set(
-          activeHandAnim.fromX + (activeHandAnim.toX - activeHandAnim.fromX) * go,
-          activeHandAnim.fromY + (activeHandAnim.toY - activeHandAnim.fromY) * go + arc,
-          activeHandAnim.fromZ + (activeHandAnim.toZ - activeHandAnim.fromZ) * go
-        );
-        handRig.root.rotation.y = activeHandAnim.rotY;
-
-        if (activeHandAnim.kind === 'dice') {
-          // 握って振り放す（前半握り → 中盤で指をパッと開く）
-          var open = t > 0.38 ? Math.min(1, (t - 0.38) * 4) : 0;
-          setHandPose(handRig, 0.9 * (1 - open), 0.04 + open * 0.14);
-          handRig.wrist.rotation.x = Math.sin(t * Math.PI * 2) * 0.45;
-        } else if (activeHandAnim.kind === 'tsumo') {
-          // 山の位置で指を閉じてつまみ、戻ってくる
-          var pinch = t > 0.3 && t < 0.85 ? 0.65 : 0.2;
-          setHandPose(handRig, pinch, 0.04);
-          handRig.wrist.rotation.x = -0.25 * go;
-        } else {
-          // 打牌・リーチ: つまんで運び、着地で手首を下にスナップ＆指を開く
-          var snap = t > 0.45 && t < 0.7 ? (activeHandAnim.kind === 'riichi' ? -0.65 : -0.4) : -0.1;
-          var release = t > 0.55 ? 0.15 : 0.7;
-          setHandPose(handRig, release, t > 0.55 ? 0.1 : 0.02);
-          handRig.wrist.rotation.x = snap;
+        flyingTileMesh.visible = false;
+        if (!activeTileAnim.ringFired) {
+          activeTileAnim.ringFired = true;
+          if (activeTileAnim.kind === 'riichi') {
+            spawnImpactRing(activeTileAnim.toX, activeTileAnim.toZ, 0xef4444, 3.2, 520);
+            spawnImpactRing(activeTileAnim.toX, activeTileAnim.toZ, 0xfbbf24, 2.2, 420);
+          } else if (activeTileAnim.kind === 'discard') {
+            spawnImpactRing(activeTileAnim.toX, activeTileAnim.toZ, 0x4ade80, 1.8, 320);
+          } else {
+            spawnImpactRing(activeTileAnim.fromX, activeTileAnim.fromZ, 0xfde047, 1.4, 280);
+          }
         }
+        activeTileAnim = null;
+      } else if (t >= 0) {
+        flyingTileMesh.visible = true;
+        var ease = 1 - Math.pow(1 - t, 2.2);
+        var arc = Math.sin(t * Math.PI) * activeTileAnim.arcHeight;
+        flyingTileMesh.position.set(
+          activeTileAnim.fromX + (activeTileAnim.toX - activeTileAnim.fromX) * ease,
+          activeTileAnim.fromY + (activeTileAnim.toY - activeTileAnim.fromY) * ease + arc,
+          activeTileAnim.fromZ + (activeTileAnim.toZ - activeTileAnim.fromZ) * ease
+        );
+        flyingTileMesh.rotation.set(
+          activeTileAnim.kind === 'tsumo' ? -Math.sin(t * Math.PI) * 0.35 : Math.sin(t * Math.PI) * 0.45,
+          activeTileAnim.rotY + (activeTileAnim.kind === 'riichi' ? ease * (Math.PI / 2) : 0),
+          0
+        );
+      }
+    }
+
+    // 衝撃波リング更新
+    for (var ri = impactRings.length - 1; ri >= 0; ri--) {
+      var ir = impactRings[ri];
+      var rt = (now - ir.startTime) / ir.duration;
+      if (rt >= 1) {
+        fxGroup.remove(ir.mesh);
+        ir.mesh.geometry.dispose();
+        ir.mesh.material.dispose();
+        impactRings.splice(ri, 1);
+      } else {
+        var s = 0.6 + rt * ir.maxScale;
+        ir.mesh.scale.set(s, s, 1);
+        ir.mesh.material.opacity = (1 - rt) * 0.85;
       }
     }
 
@@ -924,7 +856,7 @@
       var dt = (now - activeDiceAnim.startTime) / activeDiceAnim.duration;
       if (dt >= 0 && dt < 1.8) {
         var prog = Math.min(1, dt);
-        diceMeshes.forEach(function(dm, idx) {
+        diceMeshes.forEach(function (dm, idx) {
           dm.visible = true;
           var tgt = activeDiceAnim.targets[idx];
           dm.position.x = activeDiceAnim.fromX + (tgt.x - activeDiceAnim.fromX) * prog;
@@ -939,7 +871,7 @@
           }
         });
       } else if (dt >= 1.8) {
-        diceMeshes.forEach(function(dm) { dm.visible = false; });
+        diceMeshes.forEach(function (dm) { dm.visible = false; });
         activeDiceAnim = null;
       }
     }
@@ -965,26 +897,30 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      if (THREE.ACESFilmicToneMapping) {
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 0.92;
+      }
 
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(39, 16 / 9, 0.1, 100);
       camera.position.set(0, 12.6, 11.2);
       camera.lookAt(0, 0, 0.3);
 
-      var amb = new THREE.AmbientLight(0xd1fae5, 0.66);
+      var amb = new THREE.AmbientLight(0xf8fafc, 0.58);
       scene.add(amb);
 
-      var spot = new THREE.SpotLight(0xfffbeb, 1.35);
-      spot.position.set(0, 15, 3);
-      spot.angle = Math.PI / 3.1;
-      spot.penumbra = 0.45;
+      var spot = new THREE.SpotLight(0xfffbeb, 0.62);
+      spot.position.set(-3.5, 14, -4);
+      spot.angle = Math.PI / 2.8;
+      spot.penumbra = 0.55;
       spot.castShadow = true;
       spot.shadow.mapSize.width = 1024;
       spot.shadow.mapSize.height = 1024;
       scene.add(spot);
 
-      var rim = new THREE.DirectionalLight(0xa7f3d0, 0.45);
-      rim.position.set(-7, 8, -6);
+      var rim = new THREE.DirectionalLight(0xa7f3d0, 0.28);
+      rim.position.set(6, 7, 5);
       scene.add(rim);
 
       buildTable();
@@ -1010,6 +946,6 @@
     playDiceRoll: playDiceRoll,
     playTsumoGesture: playTsumoGesture,
     playDiscardGesture: playDiscardGesture,
-    isSupported: function() { return webglSupported; }
+    isSupported: function () { return webglSupported; }
   };
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));

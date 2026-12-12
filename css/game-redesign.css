@@ -990,9 +990,9 @@ body.webgl-3d-active .dice-overlay.dice-table-stage {
 body.webgl-3d-active #tab-game .center-compass-box {
   pointer-events: auto;
   position: fixed;
-  top: 39%;
+  top: 41.5%;
   left: 50%;
-  transform: translate(-50%, -50%) scale(0.74);
+  transform: translate(-50%, -50%) scale(0.58);
   z-index: 15;
 }
 body.webgl-3d-active #tab-game .player-info-card.compact-avatar {

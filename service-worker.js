@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v72'; // UI: 3D牌丸角ベベル＋高精細テクスチャ・物理配置修正・関節付き3D手モデル
+const CACHE_NAME = 'mahjong-ai-v75'; // FIX: 中央点数表縮小＆位置調整でトイメン捨て牌の被り解消
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
