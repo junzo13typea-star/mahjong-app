@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v84'; // FIX: 3D鳴き牌の重なり・手牌衝突を実寸整列＆手牌シフトで解消
+const CACHE_NAME = 'mahjong-ai-v85'; // UI: 萬子・字牌を力強い筆文字(Yuji Boku)へ変更
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

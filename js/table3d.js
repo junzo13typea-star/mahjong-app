@@ -104,7 +104,7 @@
   }
 
   function getFaceTexture(tileCode, isClear) {
-    var key = tileCode + (isClear ? '_c5_gyo' : '_n5_gyo');
+    var key = tileCode + (isClear ? '_c6_boku' : '_n6_boku');
     if (faceTexCache[key]) return faceTexCache[key];
 
     var W = 256, H = 352;
@@ -163,20 +163,20 @@
     if (def.type === 'man') {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      // 伝統的な「伍萬」表記＋行書体（筆文字）の高コントラスト描画
+      // 伝統的な「伍萬」表記＋力強い筆文字（Yuji Boku）描画
       var manChar = def.num === 5 ? '伍' : (def.kanji || String(def.num));
       ctx.fillStyle = def.isRed ? '#b91c1c' : '#0f172a';
-      ctx.font = '900 130px "Yuji Syuku", "Yuji Mai", "Hiragino Gyosho ProN", "HG行書体", "Zen Old Mincho", serif';
+      ctx.font = '136px "Yuji Boku", "Yuji Mai", "Hiragino Gyosho ProN", "HG行書体", serif';
       ctx.fillText(manChar, 128, 102);
       ctx.fillStyle = '#991b1b';
-      ctx.font = '900 118px "Yuji Syuku", "Yuji Mai", "Hiragino Gyosho ProN", "HG行書体", "Zen Old Mincho", serif';
+      ctx.font = '124px "Yuji Boku", "Yuji Mai", "Hiragino Gyosho ProN", "HG行書体", serif';
       ctx.fillText('萬', 128, 246);
     } else if (def.type === 'honor') {
       if (def.num !== 5) {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = def.num >= 6 ? (def.num === 6 ? '#15803d' : '#b91c1c') : '#0f172a';
-        ctx.font = '900 184px "Yuji Syuku", "Yuji Mai", "Hiragino Gyosho ProN", "HG行書体", "Zen Old Mincho", serif';
+        ctx.font = '192px "Yuji Boku", "Yuji Mai", "Hiragino Gyosho ProN", "HG行書体", serif';
         ctx.fillText(def.kanji, 128, 180);
       } else {
         // 白は無地（外枠のみ）
