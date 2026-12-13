@@ -44,9 +44,26 @@
   var faceMatCache = {};
   var diceTexCache = {};
   var lastWallSignature = '';
+  var lastKawaSignature = '';
+  var lastEnemySignature = '';
+  var lastSticksSignature = '';
   var lastRenderMs = 0;
   var needsRender = true;
-  var isLowPowerDevice = (typeof navigator !== 'undefined') && /AFT|Silk|Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '');
+  var isLowPowerDevice = (typeof navigator !== 'undefined') && /AFT|Silk|Android|iPhone|iPad|Mobile|JanseiAI-FireTV/i.test(navigator.userAgent || '');
+
+  function makeMat(opts) {
+    if (isLowPowerDevice) {
+      var lOpts = {};
+      if (opts.color !== undefined) lOpts.color = opts.color;
+      if (opts.map !== undefined) lOpts.map = opts.map;
+      if (opts.transparent !== undefined) lOpts.transparent = opts.transparent;
+      if (opts.opacity !== undefined) lOpts.opacity = opts.opacity;
+      if (opts.depthWrite !== undefined) lOpts.depthWrite = opts.depthWrite;
+      if (opts.emissive !== undefined) lOpts.emissive = opts.emissive;
+      return new THREE.MeshLambertMaterial(lOpts);
+    }
+    return new THREE.MeshStandardMaterial(opts);
+  }
   var sharedTileBodyGeo = null;
   var sharedTileBackGeo = null;
   var sharedFacePlaneGeo = null;
@@ -476,13 +493,13 @@
   function initSharedMaterials() {
     if (sideMatNormal) return;
     createRoundedTileGeos();
-    sideMatNormal = new THREE.MeshStandardMaterial({ color: 0xf5f2eb, roughness: 0.55, metalness: 0.02 });
-    backMatNormal = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.28, metalness: 0.05 });
-    backMatOpaque = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.22, metalness: 0.35 });
-    clearSideMat = new THREE.MeshStandardMaterial({
+    sideMatNormal = makeMat({ color: 0xf5f2eb, roughness: 0.55, metalness: 0.02 });
+    backMatNormal = makeMat({ color: 0xd97706, roughness: 0.28, metalness: 0.05 });
+    backMatOpaque = makeMat({ color: 0x0f172a, roughness: 0.22, metalness: 0.35 });
+    clearSideMat = makeMat({
       color: 0xe0f2fe, transparent: true, opacity: 0.55, roughness: 0.12, depthWrite: false
     });
-    clearBackMat = new THREE.MeshStandardMaterial({
+    clearBackMat = makeMat({
       color: 0x38bdf8, transparent: true, opacity: 0.35, roughness: 0.12, depthWrite: false
     });
   }
@@ -515,7 +532,7 @@
       var faceMat = faceMatCache[matKey];
       if (!faceMat) {
         var tex = getFaceTexture(code, isClear);
-        faceMat = new THREE.MeshStandardMaterial({
+        faceMat = makeMat({
           map: tex,
           transparent: true,
           opacity: isClear ? 0.94 : 1.0,
@@ -616,18 +633,17 @@
     tableGroup = new THREE.Group();
 
     var feltGeo = new THREE.PlaneGeometry(16.6, 13.8);
-    var feltMat = new THREE.MeshStandardMaterial({
+    var feltMat = makeMat({
       map: createFeltTexture(),
       roughness: 0.85,
       metalness: 0.04
     });
     var felt = new THREE.Mesh(feltGeo, feltMat);
     felt.rotation.x = -Math.PI / 2;
-    felt.receiveShadow = true;
     tableGroup.add(felt);
 
     // マホガニー木枠（16:9画面の左右端まで広がるサイズ）
-    var woodMat = new THREE.MeshStandardMaterial({ color: 0x3b1f09, roughness: 0.38, metalness: 0.12 });
+    var woodMat = makeMat({ color: 0x3b1f09, roughness: 0.38, metalness: 0.12 });
     var frameBars = [
       [0, 0.22, -7.15, 17.7, 0.44, 0.55],
       [0, 0.22, 7.15, 17.7, 0.44, 0.55],
@@ -637,14 +653,13 @@
     frameBars.forEach(function (b) {
       var m = new THREE.Mesh(new THREE.BoxGeometry(b[3], b[4], b[5]), woodMat);
       m.position.set(b[0], b[1], b[2]);
-      m.receiveShadow = true;
       tableGroup.add(m);
     });
 
     // 中央控えめ台座
     var centerBase = new THREE.Mesh(
       new THREE.BoxGeometry(2.2, 0.04, 2.2),
-      new THREE.MeshStandardMaterial({ color: 0x064e3b, roughness: 0.7, metalness: 0.1 })
+      makeMat({ color: 0x064e3b, roughness: 0.7, metalness: 0.1 })
     );
     centerBase.position.set(0, 0.02, 0);
     centerBase.receiveShadow = true;
@@ -788,10 +803,21 @@
     }
     }
 
-    // 2. 3D河（カメラ接近＋1.18倍拡大で捨て牌をくっきり表示）
-    clearGroup(kawaGroup);
-    if (latestRingMesh) latestRingMesh.visible = false;
-    if (latestArrowMesh) latestArrowMesh.visible = false;
+    // 2. 3D河（変化がなければ再構築をスキップ）
+    var kawaSig = [
+      isClearMode ? 1 : 0,
+      state.justDiscarded ? (state.justDiscarded.playerIdx + ':' + state.justDiscarded.tile) : '',
+      (state.players || []).map(function (p) {
+        return (p.kawa || []).map(function (it) {
+          return it.tile + (it.isRiichi ? 'r' : '') + (it.isCalled ? 'c' : '') + (it.isClear === false ? 'o' : '');
+        }).join(',');
+      }).join(';')
+    ].join('|');
+    if (kawaSig !== lastKawaSignature) {
+      lastKawaSignature = kawaSig;
+      clearGroup(kawaGroup);
+      if (latestRingMesh) latestRingMesh.visible = false;
+      if (latestArrowMesh) latestArrowMesh.visible = false;
 
     var kawaBases = [
       { x: -1.55, z: 2.02, dx: 0.62, dz: 0, rx: 0, rz: 0.84, rotY: 0 },
@@ -838,9 +864,22 @@
         }
       });
     });
+    }
 
-    // 3. 3D相手手牌＆鳴き牌（副露）
-    clearGroup(enemyGroup);
+    // 3. 3D相手手牌＆鳴き牌（副露）— 変化がなければ再構築をスキップ
+    var enemySig = [
+      isClearMode ? 1 : 0,
+      state.ryukyokuReveal ? 1 : 0,
+      state.playerCount || 4,
+      (state.players || []).slice(1).map(function (p) {
+        var hKey = (isClearMode || state.ryukyokuReveal) ? (p.hand || []).join(',') : (p.hand || []).length;
+        var mKey = (p.melds || []).map(function (m) { return m.type + ':' + (m.from || 0) + ':' + (m.tiles || []).join(','); }).join('/');
+        return hKey + '|' + (p.tsumoTile || '') + '|' + mKey;
+      }).join(';')
+    ].join('#');
+    if (enemySig !== lastEnemySignature) {
+      lastEnemySignature = enemySig;
+      clearGroup(enemyGroup);
     var enemyBases = {
       1: { x: 5.95, z: 0, dx: 0, dz: -0.54, rotY: -Math.PI / 2, shiftX: 0, shiftZ: 1 },
       2: { x: 0, z: -5.45, dx: -0.54, dz: 0, rotY: 0, shiftX: 1, shiftZ: 0 },
@@ -927,9 +966,13 @@
         });
       }
     });
+    }
 
-    // 4. 3Dリーチ棒（リーチ宣言者の河の前に赤点入り1000点棒を配置）
-    clearGroup(sticksGroup);
+    // 4. 3Dリーチ棒（変化がなければ再構築をスキップ）
+    var sticksSig = (state.players || []).map(function (p) { return p && p.isRiichi ? '1' : '0'; }).join('');
+    if (sticksSig !== lastSticksSignature) {
+      lastSticksSignature = sticksSig;
+      clearGroup(sticksGroup);
     var stickPosByPlayer = [
       { x: 0, z: 1.50, rotY: 0 },
       { x: 1.65, z: 0, rotY: Math.PI / 2 },
@@ -956,6 +999,7 @@
       sg.rotation.y = sp.rotY;
       sticksGroup.add(sg);
     });
+    }
   }
 
   // ---------- 臨場感ある3D手仕草アニメーション ----------
@@ -1177,7 +1221,7 @@
       });
       renderer.setPixelRatio(isLowPowerDevice ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.shadowMap.enabled = false;
-      if (THREE.ACESFilmicToneMapping) {
+      if (!isLowPowerDevice && THREE.ACESFilmicToneMapping) {
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 0.78;
       }
@@ -1187,7 +1231,7 @@
       camera.position.set(0, 9.6, 8.8);
       camera.lookAt(0, 0, 0.45);
 
-      var amb = new THREE.AmbientLight(0xf1f5f9, 0.46);
+      var amb = new THREE.AmbientLight(0xf1f5f9, isLowPowerDevice ? 0.56 : 0.46);
       scene.add(amb);
 
       var spot = new THREE.SpotLight(0xfffbeb, 0.48);
@@ -1247,6 +1291,9 @@
           faceTexCache = {};
           faceMatCache = {};
           lastWallSignature = '';
+          lastKawaSignature = '';
+          lastEnemySignature = '';
+          lastSticksSignature = '';
           if (lastSyncedState) syncState(lastSyncedState);
         });
       }
