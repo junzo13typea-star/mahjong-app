@@ -547,7 +547,7 @@ body.mat-theme {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-family: 'Zen Old Mincho', 'Hiragino Mincho ProN', 'Hiragino Mincho Pro', 'YuMincho', 'Yu Mincho', 'Noto Serif JP', 'Songti SC', serif;
+  font-family: 'Yuji Syuku', 'Yuji Mai', 'Hiragino Gyosho ProN', 'HiraGyoshoProN-W6', 'HG行書体', 'DF行書体', 'Zen Old Mincho', 'Hiragino Mincho ProN', serif;
   font-weight: 900;
   line-height: 0.95;
   text-align: center;
@@ -578,7 +578,7 @@ body.mat-theme {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Zen Old Mincho', 'Hiragino Mincho ProN', 'Hiragino Mincho Pro', 'YuMincho', 'Yu Mincho', 'Noto Serif JP', 'Songti SC', serif;
+  font-family: 'Yuji Syuku', 'Yuji Mai', 'Hiragino Gyosho ProN', 'HiraGyoshoProN-W6', 'HG行書体', 'DF行書体', 'Zen Old Mincho', 'Hiragino Mincho ProN', serif;
   font-size: 1.55rem;
   font-weight: 900;
   text-align: center;

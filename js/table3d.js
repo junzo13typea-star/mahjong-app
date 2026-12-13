@@ -33,6 +33,7 @@
   var activeDiceAnim = null;
   var cameraKick = 0;
   var currentDrawWorldPos = { x: 0, y: 0.45, z: -4.15, rotY: 0 };
+  var lastSyncedState = null;
 
   var faceTexCache = {};
   var diceTexCache = {};
@@ -103,7 +104,7 @@
   }
 
   function getFaceTexture(tileCode, isClear) {
-    var key = tileCode + (isClear ? '_c3' : '_n3');
+    var key = tileCode + (isClear ? '_c5_gyo' : '_n5_gyo');
     if (faceTexCache[key]) return faceTexCache[key];
 
     var W = 256, H = 352;
@@ -162,19 +163,20 @@
     if (def.type === 'man') {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      // 実牌準拠: 上の漢数字は濃黒（赤5萬のみ赤）、下の「萬」は深紅＆特大サイズ
-      ctx.fillStyle = def.isRed ? '#dc2626' : '#0f172a';
-      ctx.font = '900 132px "Zen Old Mincho", serif';
-      ctx.fillText(def.kanji || String(def.num), 128, 102);
-      ctx.fillStyle = '#b91c1c';
-      ctx.font = '900 116px "Zen Old Mincho", serif';
+      // 伝統的な「伍萬」表記＋行書体（筆文字）の高コントラスト描画
+      var manChar = def.num === 5 ? '伍' : (def.kanji || String(def.num));
+      ctx.fillStyle = def.isRed ? '#b91c1c' : '#0f172a';
+      ctx.font = '900 130px "Yuji Syuku", "Yuji Mai", "Hiragino Gyosho ProN", "HG行書体", "Zen Old Mincho", serif';
+      ctx.fillText(manChar, 128, 102);
+      ctx.fillStyle = '#991b1b';
+      ctx.font = '900 118px "Yuji Syuku", "Yuji Mai", "Hiragino Gyosho ProN", "HG行書体", "Zen Old Mincho", serif';
       ctx.fillText('萬', 128, 246);
     } else if (def.type === 'honor') {
       if (def.num !== 5) {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = def.num >= 6 ? (def.num === 6 ? '#15803d' : '#b91c1c') : '#0f172a';
-        ctx.font = '900 184px "Zen Old Mincho", serif';
+        ctx.font = '900 184px "Yuji Syuku", "Yuji Mai", "Hiragino Gyosho ProN", "HG行書体", "Zen Old Mincho", serif';
         ctx.fillText(def.kanji, 128, 180);
       } else {
         // 白は無地（外枠のみ）
@@ -205,21 +207,43 @@
   }
 
   function drawPinDot(ctx, x, y, r, color) {
-    // 市販アプリ風: 太い濃色外輪＋白抜き花弁リング＋高コントラスト中心玉
-    ctx.fillStyle = color;
+    // 伝統6弁花紋ピンズ（濃色外輪＋色輪＋白抜き6花弁＋中心玉）
+    ctx.fillStyle = '#0f172a';
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.strokeStyle = '#f8fafc';
-    ctx.lineWidth = Math.max(4, r * 0.16);
+    ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.arc(x, y, r * 0.62, 0, Math.PI * 2);
+    ctx.arc(x, y, r * 0.86, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = Math.max(2.5, r * 0.11);
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.64, 0, Math.PI * 2);
     ctx.stroke();
 
+    // 6弁の放射花紋
+    ctx.fillStyle = '#f8fafc';
+    for (var p = 0; p < 6; p++) {
+      var a = (Math.PI * 2 * p) / 6;
+      ctx.save();
+      ctx.translate(x + Math.cos(a) * r * 0.34, y + Math.sin(a) * r * 0.34);
+      ctx.rotate(a);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * 0.20, r * 0.09, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.16, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = '#f8fafc';
     ctx.beginPath();
-    ctx.arc(x, y, r * 0.22, 0, Math.PI * 2);
+    ctx.arc(x, y, r * 0.08, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -228,25 +252,40 @@
     var red = '#b91c1c';
     var green = isRed ? '#b91c1c' : '#15803d';
     if (num === 1) {
+      // 緻密な伝統一筒（16玉外輪＋スカラップ花紋＋中心紅玉）
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(128, 176, 94, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#1e3a5f';
       ctx.beginPath(); ctx.arc(128, 176, 88, 0, Math.PI * 2); ctx.fill();
-      for (var i = 0; i < 12; i++) {
-        var a = (Math.PI * 2 * i) / 12;
-        ctx.fillStyle = i % 2 === 0 ? '#fde047' : '#ffffff';
+      for (var i = 0; i < 16; i++) {
+        var a = (Math.PI * 2 * i) / 16;
+        ctx.fillStyle = i % 2 === 0 ? '#fde047' : '#f8fafc';
         ctx.beginPath();
-        ctx.arc(128 + 76 * Math.cos(a), 176 + 76 * Math.sin(a), 4.5, 0, Math.PI * 2);
+        ctx.arc(128 + 77 * Math.cos(a), 176 + 77 * Math.sin(a), 4.2, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.arc(128, 176, 68, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.arc(128, 176, 66, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = green;
       ctx.beginPath(); ctx.arc(128, 176, 56, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.arc(128, 176, 36, 0, Math.PI * 2); ctx.fill();
+      // 8弁の白抜き花紋
+      ctx.fillStyle = '#f8fafc';
+      for (var j = 0; j < 8; j++) {
+        var ja = (Math.PI * 2 * j) / 8;
+        ctx.save();
+        ctx.translate(128 + 38 * Math.cos(ja), 176 + 38 * Math.sin(ja));
+        ctx.rotate(ja);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 12, 5.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.arc(128, 176, 27, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = red;
-      ctx.beginPath(); ctx.arc(128, 176, 24, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.75)';
-      ctx.beginPath(); ctx.arc(120, 168, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(128, 176, 20, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.arc(128, 176, 6, 0, Math.PI * 2); ctx.fill();
       return;
     }
     var map = {
@@ -267,21 +306,39 @@
     ctx.save();
     ctx.translate(x, y);
     if (rot) ctx.rotate(rot);
-    // 市販アプリ風の太くくっきりした竹節
+    // 伝統彫刻竹節シルエット（上下の張り出し・中央の節・くびれ・白抜き縦溝）
+    var hw = w * 0.44;
+    var cw = w * 0.62;
+    var hh = h * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(-cw, -hh);
+    ctx.lineTo(cw, -hh);
+    ctx.quadraticCurveTo(cw, -hh + 10, hw, -hh + 13);
+    ctx.lineTo(hw, -7);
+    ctx.quadraticCurveTo(cw, 0, hw, 7);
+    ctx.lineTo(hw, hh - 13);
+    ctx.quadraticCurveTo(cw, hh - 10, cw, hh);
+    ctx.lineTo(-cw, hh);
+    ctx.quadraticCurveTo(-cw, hh - 10, -hw, hh - 13);
+    ctx.lineTo(-hw, 7);
+    ctx.quadraticCurveTo(-cw, 0, -hw, -7);
+    ctx.lineTo(-hw, -hh + 13);
+    ctx.quadraticCurveTo(-cw, -hh + 10, -cw, -hh);
+    ctx.closePath();
+
     ctx.fillStyle = color;
-    roundRectPath(ctx, -w / 2, -h / 2, w, h, w * 0.36);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.6;
     ctx.stroke();
-    // 縦ハイライト
-    ctx.fillStyle = 'rgba(255,255,255,0.22)';
-    roundRectPath(ctx, -w * 0.24, -h * 0.40, w * 0.20, h * 0.80, w * 0.10);
-    ctx.fill();
-    // くっきりした白竹節
+
+    // 上下の白抜き縦溝＋中央の白節帯
     ctx.fillStyle = '#f8fafc';
-    roundRectPath(ctx, -w / 2 - 2, -4, w + 4, 8, 3);
-    ctx.fill();
+    ctx.fillRect(-2.5, -hh + 9, 5, hh - 16);
+    ctx.fillRect(-2.5, 7, 5, hh - 16);
+    ctx.fillRect(-cw * 0.85, -3, cw * 1.7, 6);
+    ctx.fillStyle = color;
+    ctx.fillRect(-hw * 0.8, -1.2, hw * 1.6, 2.4);
     ctx.restore();
   }
 
@@ -599,6 +656,7 @@
   // ---------- 状態同期 (正しい物理配置: 外側手牌 → 内側牌山 → 中央河) ----------
   function syncState(state) {
     if (!initialized || !webglSupported || !state) return;
+    lastSyncedState = state;
     var isClearMode = !!state.clearMode;
 
     // 1. 3D牌山（4辺×14幢=56幢=112枚、開門位置から時計回りに減り、王牌14枚＋ドラ表示牌を分離）
@@ -1028,6 +1086,12 @@
 
       if (typeof window.addEventListener === 'function') {
         window.addEventListener('resize', resize, { passive: true });
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+          faceTexCache = {};
+          if (lastSyncedState) syncState(lastSyncedState);
+        });
       }
       initialized = true;
       animFrameId = requestAnimationFrame(animate);

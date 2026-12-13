@@ -88,10 +88,11 @@ function renderTileHtml(tileCode, options = {}) {
 
   if (def.type === 'man') {
     const isRed = def.isRed;
+    const manKanji = def.num === 5 ? '伍' : def.kanji;
     innerGraphic = `
       <div class="man-text tile-man-graphic ${isRed ? 'is-red' : ''}">
-        <span class="man-num">${def.kanji}</span>
-        <span class="man-kanji">萬</span>
+        <span class="man-num" style="color:${isRed ? '#b91c1c' : '#0f172a'};">${manKanji}</span>
+        <span class="man-kanji" style="color:#991b1b;">萬</span>
       </div>
     `;
   } else if (def.type === 'pin') {
@@ -171,16 +172,22 @@ function renderPinGraphic(num, isRed) {
   };
 
   const currentCoords = coords[num] || [];
-  const svgCircles = currentCoords.map(d => `
+  const petalAngles = [0, 60, 120, 180, 240, 300];
+  const svgCircles = currentCoords.map(d => {
+    const petals = petalAngles.map(ang =>
+      `<ellipse cx="0" cy="-4.6" rx="1.25" ry="2.6" fill="#f8fafc" transform="rotate(${ang})" />`
+    ).join('');
+    return `
     <g transform="translate(${d.x}, ${d.y})">
-      <!-- 外枠リング -->
-      <circle cx="0" cy="0" r="12" fill="none" stroke="${d.c}" stroke-width="3.1" />
-      <!-- 中心丸（リングとの間の溝を広げ、小表示でも輪と玉が分離して見えるように） -->
-      <circle cx="0" cy="0" r="7.2" fill="${d.c}" />
-      <!-- 光沢ハイライト -->
-      <circle cx="-2.5" cy="-2.5" r="2" fill="#ffffff" opacity="0.75" />
+      <circle cx="0" cy="0" r="13.2" fill="#0f172a" />
+      <circle cx="0" cy="0" r="11.4" fill="${d.c}" />
+      <circle cx="0" cy="0" r="8.6" fill="none" stroke="#f8fafc" stroke-width="1.3" />
+      ${petals}
+      <circle cx="0" cy="0" r="2.1" fill="#0f172a" />
+      <circle cx="0" cy="0" r="1.0" fill="#f8fafc" />
     </g>
-  `).join('');
+  `;
+  }).join('');
 
   return `
     <div class="pin-grid pin-${num}">
@@ -264,14 +271,13 @@ function renderSouGraphic(num, isRed) {
   const list = stickMap[num] || [];
   const stickElements = list.map(s => `
     <g transform="translate(${s.x}, ${s.y})${s.r ? ` rotate(${s.r})` : ''}">
-      <!-- 竹の幹（厚みと丸みのあるバー） -->
-      <rect x="-5" y="-13" width="10" height="26" rx="3.5" fill="${s.c}" stroke="rgba(0,0,0,0.35)" stroke-width="1.2"/>
-      <!-- 円筒ハイライト（1本ごとの分離感を持たせる） -->
-      <rect x="-3.2" y="-10.5" width="2.6" height="21" rx="1.3" fill="#ffffff" opacity="0.20"/>
-      <!-- 竹の節（白帯: 本体からの張り出しを抑え、輪郭線で段差を明示） -->
-      <rect x="-5.5" y="-2.8" width="11" height="5.6" rx="1.6" fill="#ffffff" opacity="0.95" stroke="rgba(0,0,0,0.25)" stroke-width="0.8"/>
-      <!-- 節の中央ライン -->
-      <line x1="-4" y1="0" x2="4" y2="0" stroke="${s.c}" stroke-width="1.4"/>
+      <!-- 伝統彫刻竹節シルエット（張り出し・くびれ・白抜き縦溝） -->
+      <path d="M -6.2,-13.5 L 6.2,-13.5 Q 6.2,-10.5 4.4,-9.5 L 4.4,-2.5 Q 6.4,0 4.4,2.5 L 4.4,9.5 Q 6.2,10.5 6.2,13.5 L -6.2,13.5 Q -6.2,10.5 -4.4,9.5 L -4.4,2.5 Q -6.4,0 -4.4,-2.5 L -4.4,-9.5 Q -6.2,-10.5 -6.2,-13.5 Z"
+            fill="${s.c}" stroke="#0f172a" stroke-width="1.0" stroke-linejoin="round"/>
+      <rect x="-0.9" y="-11" width="1.8" height="8.5" fill="#f8fafc" />
+      <rect x="-0.9" y="2.5" width="1.8" height="8.5" fill="#f8fafc" />
+      <rect x="-5.2" y="-1.3" width="10.4" height="2.6" fill="#f8fafc" />
+      <line x1="-3.8" y1="0" x2="3.8" y2="0" stroke="${s.c}" stroke-width="1.0"/>
     </g>
   `).join('');
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v81'; // UI: 中央捨て牌非表示＆3D牌図柄を市販アプリ風の太く高コントラストなデザインへ刷新
+const CACHE_NAME = 'mahjong-ai-v83'; // UI: 萬子・字牌を行書体(Yuji Syuku / Yuji Mai)へ変更
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
