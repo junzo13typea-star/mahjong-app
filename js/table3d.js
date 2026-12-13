@@ -786,19 +786,21 @@
     // 3. 3D相手手牌＆鳴き牌（副露）
     clearGroup(enemyGroup);
     var enemyBases = {
-      1: { x: 5.95, z: 0, dx: 0, dz: -0.54, rotY: -Math.PI / 2 },
-      2: { x: 0, z: -5.45, dx: -0.54, dz: 0, rotY: 0 },
-      3: { x: -5.95, z: 0, dx: 0, dz: 0.54, rotY: Math.PI / 2 }
+      1: { x: 5.95, z: 0, dx: 0, dz: -0.54, rotY: -Math.PI / 2, shiftX: 0, shiftZ: 1 },
+      2: { x: 0, z: -5.45, dx: -0.54, dz: 0, rotY: 0, shiftX: 1, shiftZ: 0 },
+      3: { x: -5.95, z: 0, dx: 0, dz: 0.54, rotY: Math.PI / 2, shiftX: 0, shiftZ: -1 }
     };
     var meldBases = {
-      1: { x: 6.05, z: -4.45, dx: 0, dz: 0.54, rotY: Math.PI / 2 },
-      2: { x: -4.45, z: -5.45, dx: 0.54, dz: 0, rotY: Math.PI },
-      3: { x: -6.05, z: 4.45, dx: 0, dz: -0.54, rotY: -Math.PI / 2 }
+      1: { x: 6.18, z: -4.95, ux: 0, uz: 1, rotY: Math.PI / 2 },
+      2: { x: -4.95, z: -5.45, ux: 1, uz: 0, rotY: Math.PI },
+      3: { x: -6.18, z: 4.95, ux: 0, uz: -1, rotY: -Math.PI / 2 }
     };
     (state.players || []).forEach(function (p, pIdx) {
       if (pIdx === 0) return;
       var eb = enemyBases[pIdx];
       if (!eb) return;
+      var meldCount = (p.melds && p.melds.length) ? p.melds.length : 0;
+      var handShift = Math.min(2.2, meldCount * 0.95);
       var total = p.hand.length + (p.tsumoTile ? 1 : 0);
       for (var i = 0; i < total; i++) {
         var isTsumoSlot = (p.tsumoTile && i === total - 1);
@@ -814,9 +816,9 @@
         });
         var off = i - (total - 1) / 2 + (isTsumoSlot ? 0.35 : 0);
         tileMesh.position.set(
-          eb.x + off * eb.dx,
+          eb.x + eb.shiftX * handShift + off * eb.dx,
           revealed ? TILE_D / 2 : TILE_H / 2,
-          eb.z + off * eb.dz
+          eb.z + eb.shiftZ * handShift + off * eb.dz
         );
         tileMesh.rotation.order = 'YXZ';
         tileMesh.rotation.y = eb.rotY;
@@ -824,28 +826,32 @@
         enemyGroup.add(tileMesh);
       }
 
-      // 相手鳴き牌（ポン・チー・カン・抜北）
+      // 相手鳴き牌（ポン・チー・カン・抜北）— 実寸単位で重なりなく整列配置
       var mb = meldBases[pIdx];
-      if (mb && p.melds && p.melds.length) {
+      if (mb && meldCount > 0) {
         var mCursor = 0;
         p.melds.forEach(function (meld) {
           var tiles = meld.tiles || [];
           tiles.forEach(function (mt, mIdx) {
+            var isAnkanBack = (meld.type === 'ankan' && (mIdx === 0 || mIdx === 3));
             var mm = createTileMesh(mt, {
+              isBackOnly: isAnkanBack,
               isClear: isClearMode,
-              isOpaqueBack: false
+              isOpaqueBack: isClearMode && isAnkanBack
             });
             var isSideways = (mIdx === 0 && meld.type !== 'ankan');
+            var span = isSideways ? TILE_H : TILE_W;
+            mCursor += span / 2;
             mm.position.set(
-              mb.x + mCursor * mb.dx,
+              mb.x + mCursor * mb.ux,
               TILE_D / 2,
-              mb.z + mCursor * mb.dz
+              mb.z + mCursor * mb.uz
             );
-            mm.rotation.y = mb.rotY + (isSideways ? Math.PI / 2 : 0);
+            mm.rotation.set(isAnkanBack ? Math.PI : 0, mb.rotY + (isSideways ? Math.PI / 2 : 0), 0);
             enemyGroup.add(mm);
-            mCursor += isSideways ? 1.25 : 1.0;
+            mCursor += span / 2 + 0.04;
           });
-          mCursor += 0.35;
+          mCursor += 0.20;
         });
       }
     });
