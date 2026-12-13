@@ -10,6 +10,7 @@ body.is-home .palette-dock,
 body.is-home footer {
   display: none !important;
 }
+
 body.is-home .app-container {
   padding: 0 !important;
   min-height: 0 !important;
@@ -701,6 +702,7 @@ body.fs-mode .mahjong-toast {
   left: 38px;
   z-index: 20;
 }
+
 #tab-game .mahjong-table-mat.clear-mode-active .seat-shimocha .player-info-card.compact-avatar {
   position: absolute;
   top: 4px;
@@ -767,9 +769,11 @@ body.fs-mode .mahjong-toast {
   border-bottom-width: 1px !important;
   flex-shrink: 0;
 }
+
 .enemy-hand-wrap.vertical .mj-tile.back-seat-1 {
   transform: rotate(90deg) !important;
 }
+
 .enemy-hand-wrap.vertical .mj-tile.back-seat-3 {
   transform: rotate(-90deg) !important;
 }
@@ -793,10 +797,12 @@ body.fs-mode .mahjong-toast {
   #tab-game .mahjong-table-mat.clear-mode-active .seat-shimocha {
     width: 48px !important;
   }
+
   #tab-game .mahjong-table-mat.clear-mode-active .seat-kamicha .player-info-card.compact-avatar {
     left: 56px;
     top: 8px;
   }
+
   #tab-game .mahjong-table-mat.clear-mode-active .seat-shimocha .player-info-card.compact-avatar {
     right: 56px;
     top: 8px;
@@ -862,6 +868,7 @@ body.fs-mode .mahjong-toast {
   gap: 5px;
   border-radius: 999px;
 }
+
 #tab-game .player-info-card.compact-avatar .player-details {
   flex-direction: row;
   align-items: center;
@@ -883,6 +890,7 @@ body.fs-mode .mahjong-toast {
   max-width: none;
   padding: 3px 8px;
 }
+
 #tab-game .hud-sticks-row {
   gap: 6px;
 }
@@ -895,11 +903,13 @@ body.fs-mode .mahjong-toast {
   gap: 3px;
   flex-shrink: 0;
 }
+
 .jibun-inline-quick {
   display: flex;
   align-items: center;
   gap: 3px;
 }
+
 .btn-inline-quick {
   background: rgba(6, 28, 21, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.24);
@@ -912,16 +922,19 @@ body.fs-mode .mahjong-toast {
   white-space: nowrap;
   min-height: 22px;
 }
+
 .btn-inline-quick.active {
   background: rgba(245, 158, 11, 0.3);
   border-color: #fbbf24;
   color: #fef3c7;
   box-shadow: 0 0 8px rgba(251, 191, 36, 0.5);
 }
+
 .btn-inline-tsumogiri:not(:disabled) {
   border-color: rgba(52, 211, 153, 0.6);
   color: #a7f3d0;
 }
+
 .btn-inline-tsumogiri:disabled {
   opacity: 0.38;
   cursor: not-allowed;
@@ -933,11 +946,13 @@ body.fs-mode .mahjong-toast {
   align-items: center;
   justify-content: center;
 }
+
 #tab-game .mahjong-table-mat {
   width: min(94vw, 142dvh) !important;
   max-width: 920px;
   margin: 0 auto;
 }
+
 @media (orientation: landscape) and (max-height: 540px) {
   #tab-game .mahjong-table-mat {
     width: min(94vw, 148dvh) !important;
@@ -951,19 +966,23 @@ body.webgl-3d-active #tab-game .player-info-card {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
 body.webgl-3d-active #tab-game .table-3d-canvas,
 .table-3d-canvas {
   display: none;
 }
+
 body.webgl-3d-active #tab-game .mahjong-table-viewport {
   position: relative;
 }
+
 body.webgl-3d-active body.webgl-3d-active #tab-game .mj-tile.tile-clear,
 body.webgl-3d-active #tab-game .mahjong-tile.tile-clear,
 body.webgl-3d-active #tab-game .player-info-card {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
 body.webgl-3d-active #tab-game .table-3d-canvas,
 .table-3d-canvas {
   display: block;
@@ -974,6 +993,7 @@ body.webgl-3d-active #tab-game .table-3d-canvas,
   z-index: 2;
   pointer-events: none;
 }
+
 body.webgl-3d-active #tab-game .mahjong-table-mat {
   position: relative;
   z-index: 5;
@@ -985,10 +1005,12 @@ body.webgl-3d-active #tab-game .mahjong-table-mat {
   transform: none !important;
   pointer-events: none;
 }
+
 body.webgl-3d-active #tab-game .mahjong-table-mat::before,
 body.webgl-3d-active #tab-game .mahjong-table-mat::after {
   display: none !important;
 }
+
 /* 3D Canvas側が描画する要素はHTML側を非表示にして二重表示を防ぐ（透明牌モード時も同様） */
 body.webgl-3d-active #tab-game .table-wall,
 body.webgl-3d-active #tab-game .kawa-row,
@@ -999,6 +1021,7 @@ body.webgl-3d-active #tab-game .mahjong-table-mat.clear-mode-active .enemy-hand-
 body.webgl-3d-active #tab-game .enemy-melds-wrap {
   display: none !important;
 }
+
 body.webgl-3d-active #tab-game .mahjong-table-viewport,
 body.webgl-3d-active #tab-game .mahjong-table-mat,
 body.webgl-3d-active #tab-game .table-middle-row,
@@ -1007,13 +1030,16 @@ body.webgl-3d-active #tab-game .table-seat {
   transform: none !important;
   max-width: none !important;
 }
+
 /* 3D空間上のサイコロを主役にするためHTMLの2Dサイコロ箱は隠す */
 body.webgl-3d-active .dice-throw-stage {
   visibility: hidden;
 }
+
 body.webgl-3d-active .dice-overlay.dice-table-stage {
   background: transparent !important;
 }
+
 body.webgl-3d-active #tab-game .center-compass-box {
   pointer-events: auto;
   position: fixed;
@@ -1024,13 +1050,16 @@ body.webgl-3d-active #tab-game .center-compass-box {
   padding: 6px 12px;
   min-width: 0;
 }
+
 body.webgl-3d-active #tab-game .center-compass-box .compass-edge,
 body.webgl-3d-active #tab-game #centerLastDiscard {
   display: none !important;
 }
+
 body.webgl-3d-active #tab-game .center-compass-box .compass-middle-row {
   justify-content: center;
 }
+
 body.webgl-3d-active #tab-game .player-info-card.compact-avatar {
   pointer-events: auto;
   background: rgba(15, 23, 42, 0.90);
@@ -1039,6 +1068,7 @@ body.webgl-3d-active #tab-game .player-info-card.compact-avatar {
   padding: 5px 10px;
   white-space: nowrap;
 }
+
 body.webgl-3d-active #tab-game .seat-toimen .player-info-card.compact-avatar,
 body.webgl-3d-active #tab-game .mahjong-table-mat.clear-mode-active .seat-toimen .player-info-card.compact-avatar {
   position: fixed;
@@ -1047,6 +1077,7 @@ body.webgl-3d-active #tab-game .mahjong-table-mat.clear-mode-active .seat-toimen
   transform: none;
   z-index: 25;
 }
+
 body.webgl-3d-active #tab-game .seat-kamicha .player-info-card.compact-avatar,
 body.webgl-3d-active #tab-game .mahjong-table-mat.clear-mode-active .seat-kamicha .player-info-card.compact-avatar {
   position: fixed;
@@ -1056,6 +1087,7 @@ body.webgl-3d-active #tab-game .mahjong-table-mat.clear-mode-active .seat-kamich
   transform: translateY(-50%);
   z-index: 20;
 }
+
 body.webgl-3d-active #tab-game .seat-shimocha .player-info-card.compact-avatar,
 body.webgl-3d-active #tab-game .mahjong-table-mat.clear-mode-active .seat-shimocha .player-info-card.compact-avatar {
   position: fixed;
@@ -1065,17 +1097,20 @@ body.webgl-3d-active #tab-game .mahjong-table-mat.clear-mode-active .seat-shimoc
   transform: translateY(-50%);
   z-index: 20;
 }
+
 .hud-name-row {
   display: flex;
   align-items: center;
   gap: 5px;
 }
+
 .hud-score-row {
   display: flex;
   align-items: center;
   gap: 6px;
   margin-top: 2px;
 }
+
 .hud-seat-badge {
   display: inline-flex;
   align-items: center;
@@ -1090,11 +1125,13 @@ body.webgl-3d-active #tab-game .mahjong-table-mat.clear-mode-active .seat-shimoc
   border: 1px solid rgba(255, 255, 255, 0.25);
   flex-shrink: 0;
 }
+
 .hud-seat-badge.is-oya {
   background: linear-gradient(135deg, #dc2626, #b91c1c);
   color: #fef08a;
   border-color: #fbbf24;
 }
+
 .hud-seat-score {
   font-size: 14px;
   font-weight: 800;
@@ -1103,10 +1140,19 @@ body.webgl-3d-active #tab-game .mahjong-table-mat.clear-mode-active .seat-shimoc
   letter-spacing: 0.3px;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
+
 @media (max-height: 460px) {
-  .hud-seat-score { font-size: 12px; }
-  .hud-seat-badge { width: 16px; height: 16px; font-size: 10px; }
+  .hud-seat-score {
+    font-size: 12px;
+  }
+
+  .hud-seat-badge {
+    width: 16px;
+    height: 16px;
+    font-size: 10px;
+  }
 }
+
 body.webgl-3d-active #tab-game .player-info-card.compact-avatar {
   pointer-events: auto;
 }
@@ -1125,12 +1171,15 @@ body.webgl-3d-active #tab-game .player-info-card.compact-avatar {
   display: flex;
   flex-direction: column;
 }
+
 #gameResultModal .modal-header {
   padding: 8px 16px !important;
 }
+
 #gameResultModal .modal-title {
   font-size: 1.05rem !important;
 }
+
 #gameResultModal .modal-body {
   padding: 8px 16px !important;
   display: grid;
@@ -1139,49 +1188,60 @@ body.webgl-3d-active #tab-game .player-info-card.compact-avatar {
   align-items: start;
   overflow-y: auto;
 }
+
 #gameResultModal .result-winner-banner,
 #gameResultModal .result-hand-section,
 #gameResultModal .result-title-line,
 #gameResultModal .result-new-ach {
   grid-column: 1 / -1;
 }
+
 #gameResultModal .result-winner-banner {
   padding: 4px 10px !important;
   margin-bottom: 0 !important;
 }
+
 #gameResultModal .result-hand-section {
   margin-bottom: 0 !important;
 }
+
 #gameResultModal .result-tiles-row {
   gap: 2px !important;
   flex-wrap: wrap;
 }
+
 #gameResultModal .result-tiles-row .mj-tile {
   width: 30px !important;
   height: 42px !important;
   min-width: 30px !important;
 }
+
 #gameResultModal .result-dora-row .mj-tile {
   width: 24px !important;
   height: 34px !important;
   min-width: 24px !important;
 }
+
 #gameResultModal .result-yaku-section {
   margin-bottom: 0 !important;
 }
+
 #gameResultModal .result-yaku-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 3px 10px !important;
   font-size: 0.78rem !important;
 }
+
 #gameResultModal .result-score-box {
   padding: 8px 12px !important;
   margin-bottom: 0 !important;
 }
+
 #gameResultModal .result-score-main {
   font-size: 1.35rem !important;
 }
+
 #gameResultModal .modal-footer {
   padding: 8px 16px !important;
 }
@@ -1199,16 +1259,18 @@ body.firetv-mode .mode-nav {
 /* ドラ表示牌をテレビ・スマホでも大きくくっきり見せる */
 #tab-game .hud-dora-row .mj-tile.tile-sm,
 #tab-game .hud-dora-row .mahjong-tile.tile-sm {
-  width: 38px !important;
-  height: 52px !important;
-  min-width: 38px !important;
+  width: 42px !important;
+  height: 58px !important;
+  min-width: 42px !important;
   padding: 0 !important;
   border: 2px solid #fbbf24 !important;
   box-shadow: 0 0 8px rgba(251, 191, 36, 0.45) !important;
 }
+
 #tab-game .hud-dora-row .mj-tile.tile-sm .mj-tile-face {
   padding: 1px !important;
 }
+
 #tab-game .hud-dora-row .mj-tile.tile-sm .pin-grid,
 #tab-game .hud-dora-row .mj-tile.tile-sm .sou-grid,
 #tab-game .hud-dora-row .mj-tile.tile-sm .tile-man-graphic,
@@ -1217,31 +1279,35 @@ body.firetv-mode .mode-nav {
   height: 100% !important;
   transform: scale(1.12);
 }
+
 #tab-game .hud-dora-row .mj-tile.tile-sm svg {
   width: 100% !important;
   height: 100% !important;
 }
+
 #tab-game .hud-dora-row .dora-slot-back {
-  width: 28px !important;
-  height: 44px !important;
-  min-width: 28px !important;
+  width: 30px !important;
+  height: 48px !important;
+  min-width: 30px !important;
 }
-#tab-game .hud-dora-row .mj-tile.tile-sm .man-num { font-size: 1.05rem !important; }
-#tab-game .hud-dora-row .mj-tile.tile-sm .man-kanji { font-size: 0.92rem !important; }
-#tab-game .hud-dora-row .mj-tile.tile-sm .ji-text { font-size: 1.32rem !important; }
+#tab-game .hud-dora-row .mj-tile.tile-sm .man-num { font-size: 1.38rem !important; line-height: 0.9 !important; }
+#tab-game .hud-dora-row .mj-tile.tile-sm .man-kanji { font-size: 1.24rem !important; line-height: 0.9 !important; }
+#tab-game .hud-dora-row .mj-tile.tile-sm .ji-text { font-size: 1.65rem !important; }
 @media (max-height: 460px) {
+
   #tab-game .hud-dora-row .mj-tile.tile-sm,
   #tab-game .hud-dora-row .mahjong-tile.tile-sm {
-    width: 26px !important;
-    height: 36px !important;
-    min-width: 26px !important;
+    width: 32px !important;
+    height: 44px !important;
+    min-width: 32px !important;
   }
+
   #tab-game .hud-dora-row .dora-slot-back {
-    width: 22px !important;
-    height: 32px !important;
-    min-width: 22px !important;
+    width: 24px !important;
+    height: 36px !important;
+    min-width: 24px !important;
   }
-  #tab-game .hud-dora-row .mj-tile.tile-sm .man-num { font-size: 0.76rem !important; }
-  #tab-game .hud-dora-row .mj-tile.tile-sm .man-kanji { font-size: 0.68rem !important; }
-  #tab-game .hud-dora-row .mj-tile.tile-sm .ji-text { font-size: 0.92rem !important; }
+  #tab-game .hud-dora-row .mj-tile.tile-sm .man-num { font-size: 1.05rem !important; }
+  #tab-game .hud-dora-row .mj-tile.tile-sm .man-kanji { font-size: 0.94rem !important; }
+  #tab-game .hud-dora-row .mj-tile.tile-sm .ji-text { font-size: 1.25rem !important; }
 }
