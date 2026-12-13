@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v94'; // UI: ドラ表示牌のサイズ拡大・金枠強調＆3Dドラ牌1.18倍化
+const CACHE_NAME = 'mahjong-ai-v95'; // UI: ドラ表示牌イラストSVG・文字を牌面いっぱいに拡大
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
