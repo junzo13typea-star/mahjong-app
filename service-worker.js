@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v79'; // FIX: CSSキャッシュバスト(?v=79)＆3D時2D鳴き描画スキップ
+const CACHE_NAME = 'mahjong-ai-v80'; // UI: 中央点数/風重複削除・左右名札外側配置・捨て牌トーンダウン
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

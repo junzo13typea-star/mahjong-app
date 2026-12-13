@@ -963,6 +963,8 @@ body.webgl-3d-active .table-3d-canvas {
 body.webgl-3d-active #tab-game .mahjong-table-mat {
   position: relative;
   z-index: 5;
+  width: 100% !important;
+  max-width: none !important;
   background: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
@@ -1001,8 +1003,16 @@ body.webgl-3d-active #tab-game .center-compass-box {
   position: fixed;
   top: 42%;
   left: 50%;
-  transform: translate(-50%, -50%) scale(0.56);
+  transform: translate(-50%, -50%) scale(0.76);
   z-index: 15;
+  padding: 6px 12px;
+  min-width: 0;
+}
+body.webgl-3d-active #tab-game .center-compass-box .compass-edge {
+  display: none !important;
+}
+body.webgl-3d-active #tab-game .center-compass-box .compass-middle-row {
+  justify-content: center;
 }
 body.webgl-3d-active #tab-game .player-info-card.compact-avatar {
   pointer-events: auto;
@@ -1014,14 +1024,14 @@ body.webgl-3d-active #tab-game .player-info-card.compact-avatar {
 }
 body.webgl-3d-active #tab-game .seat-kamicha .player-info-card.compact-avatar {
   position: fixed;
-  left: 14px;
+  left: 16px;
   top: 44%;
   transform: translateY(-50%);
   z-index: 20;
 }
 body.webgl-3d-active #tab-game .seat-shimocha .player-info-card.compact-avatar {
   position: fixed;
-  right: 14px;
+  right: 16px;
   top: 44%;
   transform: translateY(-50%);
   z-index: 20;

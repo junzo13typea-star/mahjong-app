@@ -68,9 +68,9 @@
     c.width = 512; c.height = 512;
     var ctx = c.getContext('2d');
     var grad = ctx.createRadialGradient(256, 256, 20, 256, 256, 360);
-    grad.addColorStop(0, '#09815f');
-    grad.addColorStop(0.65, '#05513c');
-    grad.addColorStop(1, '#022c20');
+    grad.addColorStop(0, '#075c43');
+    grad.addColorStop(0.65, '#043d2d');
+    grad.addColorStop(1, '#022219');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 512, 512);
 
@@ -130,11 +130,11 @@
       ctx.moveTo(0, 0); ctx.lineTo(W * 0.75, 0); ctx.lineTo(0, H * 0.45);
       ctx.closePath(); ctx.fill();
     } else {
-      // 象牙・ユリア樹脂風の温かいグラデーション
+      // トーンを落とした落ち着いた象牙色（河の捨て牌の視認性・コントラスト向上）
       var gn = ctx.createLinearGradient(0, 0, W, H);
-      gn.addColorStop(0, '#ffffff');
-      gn.addColorStop(0.55, '#faf8f3');
-      gn.addColorStop(1, '#e8e4da');
+      gn.addColorStop(0, '#ebe5d8');
+      gn.addColorStop(0.55, '#e2dac8');
+      gn.addColorStop(1, '#d5ccb6');
       ctx.fillStyle = gn;
       ctx.fillRect(0, 0, W, H);
       // 内側彫り込みリム
@@ -997,7 +997,7 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       if (THREE.ACESFilmicToneMapping) {
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 0.92;
+        renderer.toneMappingExposure = 0.78;
       }
 
       scene = new THREE.Scene();
@@ -1005,10 +1005,10 @@
       camera.position.set(0, 9.6, 8.8);
       camera.lookAt(0, 0, 0.45);
 
-      var amb = new THREE.AmbientLight(0xf8fafc, 0.58);
+      var amb = new THREE.AmbientLight(0xf1f5f9, 0.42);
       scene.add(amb);
 
-      var spot = new THREE.SpotLight(0xfffbeb, 0.62);
+      var spot = new THREE.SpotLight(0xfffbeb, 0.44);
       spot.position.set(-3.5, 14, -4);
       spot.angle = Math.PI / 2.8;
       spot.penumbra = 0.55;
@@ -1017,7 +1017,7 @@
       spot.shadow.mapSize.height = 1024;
       scene.add(spot);
 
-      var rim = new THREE.DirectionalLight(0xa7f3d0, 0.28);
+      var rim = new THREE.DirectionalLight(0xa7f3d0, 0.18);
       rim.position.set(6, 7, 5);
       scene.add(rim);
 
