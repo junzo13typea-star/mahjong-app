@@ -1110,3 +1110,88 @@ body.webgl-3d-active #tab-game .mahjong-table-mat.clear-mode-active .seat-shimoc
 body.webgl-3d-active #tab-game .player-info-card.compact-avatar {
   pointer-events: auto;
 }
+
+/* --- 12. 鳴かれた捨て牌のグレーアウト＆和了モーダル1画面化＆Fire TV CPU特化 --- */
+.tile-called {
+  opacity: 0.42 !important;
+  filter: grayscale(0.8) !important;
+}
+
+/* 和了・流局モーダル: 横画面・Fire TVでもスクロール無しで1画面完結させる */
+#gameResultModal .game-result-card {
+  width: min(94vw, 920px) !important;
+  max-width: 920px !important;
+  max-height: 94dvh !important;
+  display: flex;
+  flex-direction: column;
+}
+#gameResultModal .modal-header {
+  padding: 8px 16px !important;
+}
+#gameResultModal .modal-title {
+  font-size: 1.05rem !important;
+}
+#gameResultModal .modal-body {
+  padding: 8px 16px !important;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 8px 14px;
+  align-items: start;
+  overflow-y: auto;
+}
+#gameResultModal .result-winner-banner,
+#gameResultModal .result-hand-section,
+#gameResultModal .result-title-line,
+#gameResultModal .result-new-ach {
+  grid-column: 1 / -1;
+}
+#gameResultModal .result-winner-banner {
+  padding: 4px 10px !important;
+  margin-bottom: 0 !important;
+}
+#gameResultModal .result-hand-section {
+  margin-bottom: 0 !important;
+}
+#gameResultModal .result-tiles-row {
+  gap: 2px !important;
+  flex-wrap: wrap;
+}
+#gameResultModal .result-tiles-row .mj-tile {
+  width: 30px !important;
+  height: 42px !important;
+  min-width: 30px !important;
+}
+#gameResultModal .result-dora-row .mj-tile {
+  width: 24px !important;
+  height: 34px !important;
+  min-width: 24px !important;
+}
+#gameResultModal .result-yaku-section {
+  margin-bottom: 0 !important;
+}
+#gameResultModal .result-yaku-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px 10px !important;
+  font-size: 0.78rem !important;
+}
+#gameResultModal .result-score-box {
+  padding: 8px 12px !important;
+  margin-bottom: 0 !important;
+}
+#gameResultModal .result-score-main {
+  font-size: 1.35rem !important;
+}
+#gameResultModal .modal-footer {
+  padding: 8px 16px !important;
+}
+
+/* Fire TV専用: OCR・点数計算・早見表を非表示にしてCPU対局に特化 */
+body.firetv-mode #btnHomeOcr,
+body.firetv-mode #btnHomeCalc,
+body.firetv-mode #btnHomeGuide,
+body.firetv-mode .home-tools-section,
+body.firetv-mode .home-tools-grid,
+body.firetv-mode .mode-nav {
+  display: none !important;
+}

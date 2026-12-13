@@ -133,13 +133,30 @@
     var list = getFocusableList();
     if (!list.length) return;
 
+    // 初期フォーカス先を決定（アクションバー時はスキップ、手牌時は一番右のツモ牌）
+    function getDefaultFocusEl() {
+      if (document.body.classList.contains('fs-mode')) {
+        var actionBar = document.getElementById('gameActionBar');
+        if (actionBar && isVisible(actionBar)) {
+          var passBtn = document.getElementById('btnActionPass');
+          if (passBtn && isVisible(passBtn)) return passBtn;
+        }
+        var tsumoTile = document.querySelector('#jibunTsumoTile .mj-tile');
+        if (tsumoTile && isVisible(tsumoTile)) return tsumoTile;
+        if (list.length > 0 && list[list.length - 1].classList.contains('mj-tile')) {
+          return list[list.length - 1];
+        }
+      }
+      return list[0];
+    }
+
     if (key === 'Enter' || key === ' ') {
       if (currentFocusEl && list.indexOf(currentFocusEl) !== -1) {
         ev.preventDefault();
         currentFocusEl.click();
       } else {
         ev.preventDefault();
-        setFocusEl(list[0]);
+        setFocusEl(getDefaultFocusEl());
       }
       return;
     }
@@ -147,7 +164,7 @@
     ev.preventDefault();
     var idx = currentFocusEl ? list.indexOf(currentFocusEl) : -1;
     if (idx === -1) {
-      setFocusEl(list[0]);
+      setFocusEl(getDefaultFocusEl());
       return;
     }
 
@@ -171,12 +188,17 @@
   // タッチ・マウス操作時はTVフォーカス枠を消す
   document.addEventListener('pointerdown', clearFocusRing, { passive: true });
 
-  // Fire TV / 非カメラ端末判定 (OCR表示制御用)
-  function isTvOrDesktopNoCamera() {
+  // Fire TV / 非カメラ端末判定 (OCR表示制御 & CPU対局特化モード)
+  function isFireTvDevice() {
     var ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
-    var isFireTv = /AFT|FireTV|Silk/i.test(ua);
+    return /AFT|FireTV|Silk|JanseiAI-FireTV/i.test(ua);
+  }
+  function isTvOrDesktopNoCamera() {
     var hasTouch = typeof window !== 'undefined' && ('ontouchstart' in window || (navigator && navigator.maxTouchPoints > 0));
-    return isFireTv || !hasTouch;
+    return isFireTvDevice() || !hasTouch;
+  }
+  if (typeof document !== 'undefined' && isFireTvDevice()) {
+    document.body.classList.add('firetv-mode');
   }
 
   window.MahjongTvRemote = {

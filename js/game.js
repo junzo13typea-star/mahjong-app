@@ -182,7 +182,7 @@
       void overlay.offsetWidth; // リフローでアニメーションをリスタート
       overlay.classList.add('callout-show');
       if (calloutTimer) clearTimeout(calloutTimer);
-      calloutTimer = setTimeout(() => { overlay.classList.remove('callout-show'); }, kind === 'agari' ? 1200 : 1000);
+      calloutTimer = setTimeout(() => { overlay.classList.remove('callout-show'); }, kind === 'agari' ? 950 : 520);
     } catch (e) { /* 演出の失敗で対局を止めない */ }
   }
 
@@ -416,40 +416,8 @@
   }
 
   function showSpeech(playerIdx, kind) {
-    try {
-      if (playerIdx === 0) return;
-      const seat = document.getElementById(SEAT_IDS[playerIdx]);
-      if (!seat) return;
-      const card = seat.querySelector('.player-info-card');
-      if (!card) return;
-      // v35/M1: player.name は 'CPU 葵 (アオイ)' のフル表記のため短名では引けない。
-      // 席順から個性表を引いて短名で参照する (従来は全員が汎用セリフに落ちていた)。
-      const persona = cpuPersona(playerIdx);
-      const table = (persona && CPU_LINES[persona.label]) || CPU_LINE_FALLBACK;
-      const lines = table[kind] || CPU_LINE_FALLBACK[kind];
-      if (!lines || !lines.length) return;
-      const old = card.querySelector('.speech-bubble');
-      if (old) old.remove();
-      const lineIdx = Math.floor(Math.random() * lines.length);
-      // M10: 吹き出しと同じ行番号のボイスを鳴らす (ファイルが無ければ無音のまま)
-      voice(persona.label, kind, lineIdx);
-      const bubble = document.createElement('div');
-      bubble.className = 'speech-bubble';
-      bubble.textContent = lines[lineIdx];
-      card.appendChild(bubble);
-      setTimeout(() => { try { bubble.remove(); } catch (e) {} }, 1950);
-      const avatar = card.querySelector('.player-avatar');
-      if (avatar && CPU_FACES[kind]) {
-        // M11: 画像アバターなら表情差分 or CSSアニメ、絵文字なら従来の顔文字切替。
-        // 切り替えが成立したときだけ復元タイマーを予約する (失敗時は従来どおり何もしない)。
-        if (setAvatarFace(avatar, playerIdx, kind)) {
-          clearTimeout(avatar._faceTimer);
-          avatar._faceTimer = setTimeout(() => {
-            try { clearAvatarFace(avatar); } catch (e) {}
-          }, 1950);
-        }
-      }
-    } catch (e) { /* 演出の失敗で対局を止めない */ }
+    // テンポ優先・視認性重視のため対局中の吹き出しポップアップは無効化
+    return;
   }
 
   // ===== v33: スコア増減ポップ =====
@@ -3445,8 +3413,16 @@
     }
   }
 
+  function markLastDiscardCalled() {
+    const dp = game.players[game.lastDiscarder];
+    if (dp && dp.kawa && dp.kawa.length > 0) {
+      dp.kawa[dp.kawa.length - 1].isCalled = true;
+    }
+  }
+
   function executePlayerPon(tile) {
     const player = game.players[0];
+    markLastDiscardCalled();
     const raw = window.normalizeTile ? window.normalizeTile(tile) : tile;
     const removed = [];
 
@@ -3558,7 +3534,8 @@
       const i1 = player.hand.indexOf(pair[1]);
       if (i1 !== -1) splicePlayerHandAt(player, i1);
 
-      player.melds.push({ type: 'chi', tiles: [pair[0], tile, pair[1]] });
+      markLastDiscardCalled();
+      player.melds.push({ type: 'chi', tiles: [tile, pair[0], pair[1]], from: game.lastDiscarder });
       if (window.MahjongKifu) window.MahjongKifu.event({ t: 'chi', p: 0, tile, from: game.lastDiscarder, handTiles: [pair[0], pair[1]] });
       player.isMenzen = false;
 
@@ -3690,6 +3667,7 @@
     game.justDiscarded = null;
 
     if (type === 'pon') {
+      markLastDiscardCalled();
       const removed = [];
       for (let i = cpu.hand.length - 1; i >= 0 && removed.length < 2; i--) {
         if (normTileCode(cpu.hand[i]) === raw) removed.push(splicePlayerHandAt(cpu, i).tile);
@@ -3703,13 +3681,14 @@
       showSpeech(playerIdx, 'pon');
       sfx('call');
     } else if (type === 'chi') {
+      markLastDiscardCalled();
       const choice = chiChoice || cpuDecideChi(cpu, tile);
       if (!choice) { proceedToNextTurn(); return; }
       const t1 = cpu.hand[choice.ia];
       const t2 = cpu.hand[choice.ib];
       const indices = [choice.ia, choice.ib].sort((a, b) => b - a);
       indices.forEach(idx => splicePlayerHandAt(cpu, idx));
-      cpu.melds.push({ type: 'chi', tiles: [t1, tile, t2] });
+      cpu.melds.push({ type: 'chi', tiles: [tile, t1, t2], from: game.lastDiscarder });
       if (window.MahjongKifu) window.MahjongKifu.event({ t: 'chi', p: playerIdx, tile, from: game.lastDiscarder, handTiles: [t1, t2] });
       if (game.rules.kuikae) {
         const num = parseInt(raw[0], 10);
@@ -3725,6 +3704,7 @@
       showSpeech(playerIdx, 'chi');
       sfx('call');
     } else if (type === 'kan') {
+      markLastDiscardCalled();
       const removed = [];
       for (let i = cpu.hand.length - 1; i >= 0 && removed.length < 3; i--) {
         if (normTileCode(cpu.hand[i]) === raw) removed.push(splicePlayerHandAt(cpu, i).tile);
@@ -4800,6 +4780,7 @@
       // 捨て牌は打った本人の方を向く (下家=右向き90° / 対面=180° / 上家=-90°)
       if (playerIdx > 0) tileEl.classList.add(`kawa-seat-${playerIdx}`);
       if (item.isRiichi) tileEl.classList.add('is-riichi-tile');
+      if (item.isCalled) tileEl.classList.add('tile-called');
       if (item.called) tileEl.classList.add('kawa-called');
       if (item.isTsumogiri) tileEl.classList.add('kawa-tsumogiri');
       tileEl.setAttribute('data-tile-code', normTileCode(item.tile));
@@ -5161,6 +5142,8 @@
   }
 
   function showGameToast(msg, color = 'green') {
+    // 対局中のポップアップ通知がテンポの妨げになるため、3D対局中は表示しない
+    if (document.body.classList.contains('fs-mode')) return;
     const toast = document.createElement('div');
     toast.className = `game-toast toast-${color}`;
     toast.textContent = msg;

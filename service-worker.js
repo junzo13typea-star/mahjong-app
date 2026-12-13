@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v91'; // PERF: Fire TV向け3D軽量化（影パス無効・マテリアル/牌山キャッシュ・ポリゴン削減・FPS制御）
+const CACHE_NAME = 'mahjong-ai-v92'; // UI: 鳴き河グレーアウト・3D鳴き方向修正・ポップアップ整理・和了モーダル1画面化・TVリモコン右端＆スキップ優先・FireTV CPU特化
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

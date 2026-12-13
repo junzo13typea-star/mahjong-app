@@ -809,6 +809,16 @@
           isClear: isClearMode && item.isClear !== false,
           isOpaqueBack: isClearMode && item.isClear === false
         });
+        if (item.isCalled) {
+          m.traverse(function (ch) {
+            if (ch.isMesh && ch.material) {
+              ch.material = ch.material.clone();
+              ch.material.transparent = true;
+              ch.material.opacity = 0.42;
+              if (ch.material.color) ch.material.color.multiplyScalar(0.65);
+            }
+          });
+        }
         m.scale.set(1.18, 1.0, 1.18);
         var px = b.x + col * b.dx + row * b.rx;
         var pz = b.z + col * b.dz + row * b.rz;
@@ -882,13 +892,16 @@
           var tiles = meld.tiles || [];
           var sideIdx = -1;
           if (meld.type !== 'ankan') {
+            // 3D鳴き座標は各席の右端→左端に向かって並ぶため、上家(diff=3)が末尾、下家(diff=1)が先頭
             if (meld.type === 'chi') {
-              sideIdx = 0;
+              sideIdx = tiles.length - 1;
             } else if (typeof meld.from === 'number') {
               var diff = (meld.from - pIdx + pCount) % pCount;
-              sideIdx = pCount === 3 ? (diff === 2 ? 0 : tiles.length - 1) : (diff === 3 ? 0 : (diff === 2 ? 1 : tiles.length - 1));
+              sideIdx = pCount === 3
+                ? (diff === 1 ? 0 : tiles.length - 1)
+                : (diff === 1 ? 0 : (diff === 2 ? 1 : tiles.length - 1));
             } else {
-              sideIdx = 0;
+              sideIdx = tiles.length - 1;
             }
           }
           tiles.forEach(function (mt, mIdx) {
