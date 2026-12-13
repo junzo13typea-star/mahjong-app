@@ -1195,3 +1195,37 @@ body.firetv-mode .home-tools-grid,
 body.firetv-mode .mode-nav {
   display: none !important;
 }
+
+/* ドラ表示牌をテレビ・スマホでも大きくくっきり見せる */
+#tab-game .hud-dora-row .mj-tile.tile-sm,
+#tab-game .hud-dora-row .mahjong-tile.tile-sm {
+  width: 34px !important;
+  height: 48px !important;
+  min-width: 34px !important;
+  border: 2px solid #fbbf24 !important;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.45) !important;
+}
+#tab-game .hud-dora-row .dora-slot-back {
+  width: 28px !important;
+  height: 42px !important;
+  min-width: 28px !important;
+}
+#tab-game .hud-dora-row .mj-tile.tile-sm .man-num { font-size: 0.96rem !important; }
+#tab-game .hud-dora-row .mj-tile.tile-sm .man-kanji { font-size: 0.84rem !important; }
+#tab-game .hud-dora-row .mj-tile.tile-sm .ji-text { font-size: 1.18rem !important; }
+@media (max-height: 460px) {
+  #tab-game .hud-dora-row .mj-tile.tile-sm,
+  #tab-game .hud-dora-row .mahjong-tile.tile-sm {
+    width: 26px !important;
+    height: 36px !important;
+    min-width: 26px !important;
+  }
+  #tab-game .hud-dora-row .dora-slot-back {
+    width: 22px !important;
+    height: 32px !important;
+    min-width: 22px !important;
+  }
+  #tab-game .hud-dora-row .mj-tile.tile-sm .man-num { font-size: 0.76rem !important; }
+  #tab-game .hud-dora-row .mj-tile.tile-sm .man-kanji { font-size: 0.68rem !important; }
+  #tab-game .hud-dora-row .mj-tile.tile-sm .ji-text { font-size: 0.92rem !important; }
+}

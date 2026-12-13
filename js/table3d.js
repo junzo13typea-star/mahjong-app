@@ -736,6 +736,7 @@
           });
           dm.position.set(wx, TILE_D / 2 + dLayer * (TILE_D + 0.02), wz);
           dm.rotation.set(isDoraFlip ? 0 : Math.PI, -Math.PI / 2, 0);
+          if (isDoraFlip) dm.scale.set(1.18, 1.0, 1.18);
           wallsGroup.add(dm);
         }
       }
@@ -771,6 +772,7 @@
           var dm2 = createTileMesh(dTileCode2, { isBackOnly: !isDoraFlip2 });
           dm2.position.set(dp.x, TILE_D / 2 + dLayer2 * (TILE_D + 0.02), dp.z);
           dm2.rotation.set(isDoraFlip2 ? 0 : Math.PI, dp.rotY, 0);
+          if (isDoraFlip2) dm2.scale.set(1.18, 1.0, 1.18);
           wallsGroup.add(dm2);
         }
       }

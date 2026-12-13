@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v93'; // PERF: MeshLambertMaterial＋河/他家手牌/リーチ棒の差分キャッシュ化
+const CACHE_NAME = 'mahjong-ai-v94'; // UI: ドラ表示牌のサイズ拡大・金枠強調＆3Dドラ牌1.18倍化
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
