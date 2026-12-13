@@ -123,7 +123,7 @@
   }
 
   function getFaceTexture(tileCode, isClear) {
-    var key = tileCode + (isClear ? '_c8_vec' : '_n8_vec');
+    var key = tileCode + (isClear ? '_c9_fine' : '_n9_fine');
     if (faceTexCache[key]) return faceTexCache[key];
 
     var W = 256, H = 352;
@@ -176,12 +176,23 @@
 
     if (def.type === 'man') {
       var numCol = def.isRed ? '#c41e1e' : '#111827';
-      drawCalligraphyCanvas(ctx, String(def.num), 128, 98, 164, 148, numCol);
-      drawCalligraphyCanvas(ctx, '萬', 128, 250, 174, 152, '#c41e1e');
+      var manChar = def.num === 5 ? '伍' : (def.kanji || String(def.num));
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = numCol;
+      ctx.font = '700 124px "HiraGyoshoProN-W6", "Hiragino Gyosho ProN", "Yuji Mai", "Shippori Mincho", "Zen Old Mincho", serif';
+      ctx.fillText(manChar, 128, 102);
+      ctx.fillStyle = '#c41e1e';
+      ctx.font = '700 112px "HiraGyoshoProN-W6", "Hiragino Gyosho ProN", "Yuji Mai", "Shippori Mincho", "Zen Old Mincho", serif';
+      ctx.fillText('萬', 128, 246);
     } else if (def.type === 'honor') {
       if (def.num !== 5) {
         var hCol = def.num === 6 ? '#1e4631' : (def.num === 7 ? '#c41e1e' : '#111827');
-        drawCalligraphyCanvas(ctx, def.kanji, 128, 176, 198, 240, hCol);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = hCol;
+        ctx.font = '700 182px "HiraGyoshoProN-W6", "Hiragino Gyosho ProN", "Yuji Mai", "Shippori Mincho", "Zen Old Mincho", serif';
+        ctx.fillText(def.kanji, 128, 180);
       } else {
         // 白は無地
       }
@@ -351,31 +362,42 @@
     var b = isRed ? '#c41e1e' : '#1e4631';
     var r = '#c41e1e';
     if (num === 1) {
-      // 華やかな孔雀一索
-      [[-42, -70], [-14, -84], [14, -84], [42, -70]].forEach(function (pt) {
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.moveTo(128, 200);
-        ctx.quadraticCurveTo(128 + pt[0] * 1.4, 176 + pt[1] * 0.6, 128 + pt[0], 176 + pt[1]);
-        ctx.quadraticCurveTo(128 + pt[0] * 0.3, 176 + pt[1] * 0.5, 128, 200);
-        ctx.fill();
-        ctx.fillStyle = r;
-        ctx.beginPath(); ctx.arc(128 + pt[0], 176 + pt[1], 10, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fef08a';
-        ctx.beginPath(); ctx.arc(128 + pt[0], 176 + pt[1], 4, 0, Math.PI * 2); ctx.fill();
-      });
+      // 古典牌準拠: 円形斑点尾羽＋白い優雅な胴体＋赤い嘴と脚の孔雀
       ctx.fillStyle = g;
-      ctx.beginPath(); ctx.ellipse(128, 210, 34, 42, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(128, 146, 22, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#eab308';
-      ctx.beginPath(); ctx.moveTo(106, 146); ctx.lineTo(82, 152); ctx.lineTo(106, 158); ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.arc(118, 142, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath(); ctx.arc(117, 142, 3, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#ca8a04';
-      roundRectPath(ctx, 64, 276, 128, 14, 7);
+      ctx.beginPath(); ctx.arc(128, 108, 62, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#111827'; ctx.lineWidth = 3.5; ctx.stroke();
+      [[128, 72], [96, 86], [160, 86], [82, 114], [112, 108], [144, 108], [174, 114], [98, 138], [128, 134], [158, 138]].forEach(function (ep) {
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(ep[0], ep[1], 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.arc(ep[0], ep[1], 5, 0, Math.PI * 2); ctx.fill();
+      });
+      // 白い胴体と首
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(78, 150);
+      ctx.bezierCurveTo(60, 152, 54, 172, 66, 188);
+      ctx.bezierCurveTo(78, 206, 88, 224, 98, 240);
+      ctx.bezierCurveTo(128, 256, 178, 254, 210, 240);
+      ctx.bezierCurveTo(188, 212, 166, 192, 134, 192);
+      ctx.bezierCurveTo(106, 192, 94, 172, 88, 156);
+      ctx.closePath();
       ctx.fill();
+      ctx.strokeStyle = '#111827'; ctx.lineWidth = 4; ctx.stroke();
+      // 翼
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(100, 204);
+      ctx.quadraticCurveTo(148, 196, 186, 228);
+      ctx.quadraticCurveTo(140, 236, 100, 222);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // 嘴・目・冠・赤脚
+      ctx.fillStyle = r;
+      ctx.beginPath(); ctx.moveTo(60, 158); ctx.lineTo(34, 166); ctx.lineTo(60, 172); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#111827';
+      ctx.beginPath(); ctx.arc(72, 160, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = r; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(114, 246); ctx.lineTo(106, 282); ctx.lineTo(94, 290); ctx.moveTo(106, 282); ctx.lineTo(114, 292); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(144, 248); ctx.lineTo(148, 282); ctx.lineTo(136, 292); ctx.moveTo(148, 282); ctx.lineTo(160, 290); ctx.stroke();
       return;
     }
     var map = {
@@ -663,26 +685,88 @@
     lastSyncedState = state;
     var isClearMode = !!state.clearMode;
 
-    // 1. 3D牌山: ドラ表示牌用の王牌（7幢=14枚）のみ右奥にすっきり配置し、他家の配牌を遮らない
+    // 1. 3D牌山: 透明牌モード時はドラ王牌(7幢)のみ表示し、通常モード時は4辺の牌山(開門から時計回り減少＋王牌ドラ)を表示
     clearGroup(wallsGroup);
     var doraIndicators = state.doraIndicators || [];
-    for (var dk = 0; dk < 7; dk++) {
-      var wx = 4.20;
-      var wz = -1.95 + dk * 0.50;
-      for (var dLayer = 1; dLayer >= 0; dLayer--) {
-        var isDoraFlip = (dLayer === 1 && dk >= 2 && (dk - 2) < doraIndicators.length);
-        var dTileCode = isDoraFlip ? doraIndicators[dk - 2] : null;
-        var dm = createTileMesh(dTileCode, {
-          isBackOnly: !isDoraFlip,
-          isClear: isClearMode,
-          isOpaqueBack: isClearMode && !isDoraFlip
-        });
-        dm.position.set(wx, TILE_D / 2 + dLayer * (TILE_D + 0.02), wz);
-        dm.rotation.set(isDoraFlip ? 0 : Math.PI, -Math.PI / 2, 0);
-        wallsGroup.add(dm);
+    if (isClearMode) {
+      for (var dk = 0; dk < 7; dk++) {
+        var wx = 4.20;
+        var wz = -1.95 + dk * 0.50;
+        for (var dLayer = 1; dLayer >= 0; dLayer--) {
+          var isDoraFlip = (dLayer === 1 && dk >= 2 && (dk - 2) < doraIndicators.length);
+          var dTileCode = isDoraFlip ? doraIndicators[dk - 2] : null;
+          var dm = createTileMesh(dTileCode, {
+            isBackOnly: !isDoraFlip,
+            isClear: true,
+            isOpaqueBack: !isDoraFlip
+          });
+          dm.position.set(wx, TILE_D / 2 + dLayer * (TILE_D + 0.02), wz);
+          dm.rotation.set(isDoraFlip ? 0 : Math.PI, -Math.PI / 2, 0);
+          wallsGroup.add(dm);
+        }
+      }
+      currentDrawWorldPos = { x: 4.20, y: 0.45, z: -2.25, rotY: -Math.PI / 2 };
+    } else {
+      var stacksPerSide = 14;
+      var totalStacks = stacksPerSide * 4;
+      var cwSides = [
+        { x: 0, z: 4.15, dx: -0.49, dz: 0, rotY: Math.PI },
+        { x: -4.35, z: 0, dx: 0, dz: -0.49, rotY: Math.PI / 2 },
+        { x: 0, z: -4.15, dx: 0.49, dz: 0, rotY: 0 },
+        { x: 4.35, z: 0, dx: 0, dz: 0.49, rotY: -Math.PI / 2 }
+      ];
+      var gateToCwSide = { 0: 0, 3: 1, 2: 2, 1: 3 };
+      var startSide = gateToCwSide[state.gateSeat] || 0;
+      var diceOffset = Math.min(13, Math.max(2, state.diceSum || 7));
+      var breakStackIdx = (startSide * stacksPerSide + diceOffset) % totalStacks;
+      function stackPos(gIdx) {
+        var sIdx = Math.floor(gIdx / stacksPerSide);
+        var inSide = gIdx % stacksPerSide;
+        var s = cwSides[sIdx];
+        var off = inSide - (stacksPerSide - 1) / 2;
+        return { x: s.x + off * s.dx, z: s.z + off * s.dz, rotY: s.rotY };
+      }
+      var deadStacks = {};
+      for (var dk2 = 0; dk2 < 7; dk2++) {
+        var dIdx = (breakStackIdx - 1 - dk2 + totalStacks) % totalStacks;
+        deadStacks[dIdx] = true;
+        var dp = stackPos(dIdx);
+        for (var dLayer2 = 1; dLayer2 >= 0; dLayer2--) {
+          var isDoraFlip2 = (dLayer2 === 1 && dk2 >= 2 && (dk2 - 2) < doraIndicators.length);
+          var dTileCode2 = isDoraFlip2 ? doraIndicators[dk2 - 2] : null;
+          var dm2 = createTileMesh(dTileCode2, { isBackOnly: !isDoraFlip2 });
+          dm2.position.set(dp.x, TILE_D / 2 + dLayer2 * (TILE_D + 0.02), dp.z);
+          dm2.rotation.set(isDoraFlip2 ? 0 : Math.PI, dp.rotY, 0);
+          wallsGroup.add(dm2);
+        }
+      }
+      var maxWall = state.playerCount === 3 ? 55 : 70;
+      var ratio = maxWall > 0 ? Math.max(0, Math.min(1, (state.wallCount || 0) / maxWall)) : 0;
+      var liveTotalTiles = 49 * 2;
+      var activeLiveTiles = Math.ceil(liveTotalTiles * ratio);
+      var drawnLiveTiles = liveTotalTiles - activeLiveTiles;
+      var nextDrawSet = false;
+      var liveSlot = 0;
+      for (var lk = 0; lk < totalStacks; lk++) {
+        var lIdx = (breakStackIdx + lk) % totalStacks;
+        if (deadStacks[lIdx]) continue;
+        var lp = stackPos(lIdx);
+        for (var lLayer = 1; lLayer >= 0; lLayer--) {
+          if (liveSlot >= drawnLiveTiles) {
+            var ly = TILE_D / 2 + lLayer * (TILE_D + 0.02);
+            if (!nextDrawSet) {
+              currentDrawWorldPos = { x: lp.x, y: ly, z: lp.z, rotY: lp.rotY };
+              nextDrawSet = true;
+            }
+            var lm = createTileMesh(null, { isBackOnly: true });
+            lm.position.set(lp.x, ly, lp.z);
+            lm.rotation.set(Math.PI, lp.rotY, 0);
+            wallsGroup.add(lm);
+          }
+          liveSlot++;
+        }
       }
     }
-    currentDrawWorldPos = { x: 4.20, y: 0.45, z: -2.25, rotY: -Math.PI / 2 };
 
     // 2. 3D河（カメラ接近＋1.18倍拡大で捨て牌をくっきり表示）
     clearGroup(kawaGroup);
@@ -769,12 +853,24 @@
         enemyGroup.add(tileMesh);
       }
 
-      // 相手鳴き牌（ポン・チー・カン・抜北）— 実寸単位で重なりなく整列配置
+      // 相手鳴き牌（ポン・チー・暗槓・明槓）— 誰から鳴いたかに応じて1枚だけ倒す（暗槓は両端裏向き）
       var mb = meldBases[pIdx];
       if (mb && meldCount > 0) {
         var mCursor = 0;
+        var pCount = state.playerCount || 4;
         p.melds.forEach(function (meld) {
           var tiles = meld.tiles || [];
+          var sideIdx = -1;
+          if (meld.type !== 'ankan') {
+            if (meld.type === 'chi') {
+              sideIdx = 0;
+            } else if (typeof meld.from === 'number') {
+              var diff = (meld.from - pIdx + pCount) % pCount;
+              sideIdx = pCount === 3 ? (diff === 2 ? 0 : tiles.length - 1) : (diff === 3 ? 0 : (diff === 2 ? 1 : tiles.length - 1));
+            } else {
+              sideIdx = 0;
+            }
+          }
           tiles.forEach(function (mt, mIdx) {
             var isAnkanBack = (meld.type === 'ankan' && (mIdx === 0 || mIdx === 3));
             var mm = createTileMesh(mt, {
@@ -782,7 +878,7 @@
               isClear: isClearMode,
               isOpaqueBack: isClearMode && isAnkanBack
             });
-            var isSideways = (mIdx === 0 && meld.type !== 'ankan');
+            var isSideways = (mIdx === sideIdx);
             var span = isSideways ? TILE_H : TILE_W;
             mCursor += span / 2;
             mm.position.set(

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v88'; // UI: 16文字専用毛筆ベクター造形(SVG/Path2D共通)＆古典濃墨緑・朱赤配色へ刷新
+const CACHE_NAME = 'mahjong-ai-v89'; // FIX: 孔雀1索・鳴き横向き＆暗槓/明槓区別・通常時4面山復活・端正毛筆書体
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

@@ -4616,7 +4616,31 @@
       player.melds.forEach(m => {
         const meldWrap = document.createElement('div');
         meldWrap.className = 'meld-group';
-        m.tiles.forEach(t => meldWrap.appendChild(createTileDom(t, true)));
+        if (m.type === 'ankan' && m.tiles.length === 4) {
+          const back1 = document.createElement('div');
+          back1.className = 'mj-tile tile-sm tile-back';
+          meldWrap.appendChild(back1);
+          meldWrap.appendChild(createTileDom(m.tiles[1], true));
+          meldWrap.appendChild(createTileDom(m.tiles[2], true));
+          const back2 = document.createElement('div');
+          back2.className = 'mj-tile tile-sm tile-back';
+          meldWrap.appendChild(back2);
+        } else {
+          let sideIdx = 0;
+          if (m.type !== 'chi' && typeof m.from === 'number') {
+            const diff = (m.from - 0 + game.playerCount) % game.playerCount;
+            if (game.playerCount === 3) {
+              sideIdx = diff === 2 ? 0 : m.tiles.length - 1;
+            } else {
+              sideIdx = diff === 3 ? 0 : (diff === 2 ? 1 : m.tiles.length - 1);
+            }
+          }
+          m.tiles.forEach((t, mIdx) => {
+            const tileEl = createTileDom(t, true);
+            if (mIdx === sideIdx) tileEl.classList.add('meld-sideways');
+            meldWrap.appendChild(tileEl);
+          });
+        }
         DOM.jibunMelds.appendChild(meldWrap);
       });
       appendKitaTiles(player, DOM.jibunMelds);
@@ -4729,15 +4753,28 @@
       meldWrap.className = 'meld-group';
       if (m.type === 'ankan' && m.tiles.length === 4) {
         const back1 = document.createElement('div');
-        back1.className = 'mj-tile tile-back';
+        back1.className = 'mj-tile tile-sm tile-back';
         meldWrap.appendChild(back1);
         meldWrap.appendChild(createTileDom(m.tiles[1], true));
         meldWrap.appendChild(createTileDom(m.tiles[2], true));
         const back2 = document.createElement('div');
-        back2.className = 'mj-tile tile-back';
+        back2.className = 'mj-tile tile-sm tile-back';
         meldWrap.appendChild(back2);
       } else {
-        m.tiles.forEach(t => meldWrap.appendChild(createTileDom(t, true)));
+        let sideIdx = 0;
+        if (m.type !== 'chi' && typeof m.from === 'number') {
+          const diff = (m.from - playerIdx + game.playerCount) % game.playerCount;
+          if (game.playerCount === 3) {
+            sideIdx = diff === 2 ? 0 : m.tiles.length - 1;
+          } else {
+            sideIdx = diff === 3 ? 0 : (diff === 2 ? 1 : m.tiles.length - 1);
+          }
+        }
+        m.tiles.forEach((t, mIdx) => {
+          const el = createTileDom(t, true);
+          if (mIdx === sideIdx) el.classList.add('meld-sideways');
+          meldWrap.appendChild(el);
+        });
       }
       container.appendChild(meldWrap);
     });

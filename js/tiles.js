@@ -72,13 +72,6 @@ function normalizeTile(tile) {
   return tile;
 }
 
-function renderCalligraphySvg(key, color, cls) {
-  const paths = (root.TILE_CALLIGRAPHY && root.TILE_CALLIGRAPHY[key]) || [];
-  if (!paths.length) return `<span>${key}</span>`;
-  const pathEls = paths.map(d => `<path d="${d}" fill="${color}" />`).join('');
-  return `<svg viewBox="0 0 100 100" class="${cls || 'callig-svg'}" aria-hidden="true">${pathEls}</svg>`;
-}
-
 /**
  * 美しい立体麻雀牌のHTMLを生成
  */
@@ -95,11 +88,11 @@ function renderTileHtml(tileCode, options = {}) {
 
   if (def.type === 'man') {
     const isRed = def.isRed;
-    const numColor = isRed ? '#c41e1e' : '#111827';
+    const manKanji = def.num === 5 ? '伍' : def.kanji;
     innerGraphic = `
       <div class="man-text tile-man-graphic ${isRed ? 'is-red' : ''}">
-        <span class="man-num">${renderCalligraphySvg(String(def.num), numColor, 'man-num-svg')}</span>
-        <span class="man-kanji">${renderCalligraphySvg('萬', '#c41e1e', 'man-kanji-svg')}</span>
+        <span class="man-num">${manKanji}</span>
+        <span class="man-kanji">萬</span>
       </div>
     `;
   } else if (def.type === 'pin') {
@@ -113,8 +106,8 @@ function renderTileHtml(tileCode, options = {}) {
     } else {
       const honorColor = def.num === 6 ? '#1e4631' : (def.num === 7 ? '#c41e1e' : '#111827');
       innerGraphic = `
-        <div class="ji-text tile-honor-graphic">
-          <span class="honor-char">${renderCalligraphySvg(def.kanji, honorColor, 'honor-svg')}</span>
+        <div class="ji-text tile-honor-graphic" style="color: ${honorColor};">
+          <span class="honor-char">${def.kanji}</span>
         </div>
       `;
     }
@@ -216,41 +209,32 @@ function renderSouGraphic(num, isRed) {
   const rColor = '#c41e1e';
 
   if (num === 1) {
-    // 一索（気品ある日本の孔雀・尾羽・止まり木デザイン）
+    // 一索（古典牌準拠: 上部の円形斑点尾羽＋白い優雅な胴体＋羽模様＋赤い嘴と脚の孔雀）
+    const tailEyes = [
+      [50, 17], [38, 22], [62, 22], [32, 32], [44, 30], [56, 30], [68, 32], [38, 41], [50, 39], [62, 41]
+    ].map(([ex, ey]) => `
+      <circle cx="${ex}" cy="${ey}" r="4.2" fill="#f8fafc" />
+      <circle cx="${ex}" cy="${ey}" r="2.1" fill="#111827" />
+    `).join('');
     return `
       <div class="sou-grid sou-1-box">
         <svg viewBox="0 0 100 100" class="sou-bird-svg">
-          <!-- 扇状の尾羽 -->
-          <path d="M 50,60 C 22,46 12,24 26,12 C 36,4 45,28 50,56" fill="${gColor}" stroke="#14532d" stroke-width="1.2" />
-          <circle cx="25" cy="14" r="5" fill="${rColor}" />
-          <circle cx="25" cy="14" r="2" fill="#fef08a" />
-
-          <path d="M 50,60 C 35,34 30,14 44,7 C 53,4 53,28 50,56" fill="${gColor}" stroke="#14532d" stroke-width="1.2" />
-          <circle cx="44" cy="9" r="5" fill="${rColor}" />
-          <circle cx="44" cy="9" r="2" fill="#fef08a" />
-
-          <path d="M 50,60 C 65,34 70,14 56,7 C 47,4 47,28 50,56" fill="${gColor}" stroke="#14532d" stroke-width="1.2" />
-          <circle cx="56" cy="9" r="5" fill="${rColor}" />
-          <circle cx="56" cy="9" r="2" fill="#fef08a" />
-
-          <path d="M 50,60 C 78,46 88,24 74,12 C 64,4 55,28 50,56" fill="${gColor}" stroke="#14532d" stroke-width="1.2" />
-          <circle cx="75" cy="14" r="5" fill="${rColor}" />
-          <circle cx="75" cy="14" r="2" fill="#fef08a" />
-
-          <!-- 胴体と頭部 -->
-          <ellipse cx="50" cy="62" rx="15" ry="18" fill="${gColor}" stroke="#14532d" stroke-width="1.5" />
-          <path d="M 40,62 Q 50,76 60,62" fill="${rColor}" />
-          <circle cx="50" cy="40" r="10" fill="${gColor}" stroke="#14532d" stroke-width="1.5" />
-          <!-- 冠羽 -->
-          <path d="M 50,31 L 46,20 M 50,31 L 50,18 M 50,31 L 54,20" stroke="${rColor}" stroke-width="2.5" stroke-linecap="round" />
-          <!-- 目と嘴 -->
-          <circle cx="46" cy="38" r="3" fill="#ffffff" />
-          <circle cx="45.5" cy="38" r="1.5" fill="#000000" />
-          <polygon points="41,40 30,42 41,44" fill="#eab308" stroke="#ca8a04" stroke-width="1" />
-          <!-- 止まり木 -->
-          <rect x="25" y="82" width="50" height="7" rx="3.5" fill="#ca8a04" stroke="#a16207" stroke-width="1" />
-          <line x1="44" y1="78" x2="42" y2="83" stroke="#a16207" stroke-width="2" stroke-linecap="round" />
-          <line x1="56" y1="78" x2="58" y2="83" stroke="#a16207" stroke-width="2" stroke-linecap="round" />
+          <!-- 丸い深緑の尾羽扇と斑点模様 -->
+          <circle cx="50" cy="30" r="24" fill="${gColor}" stroke="#111827" stroke-width="1.5" />
+          ${tailEyes}
+          <!-- 孔雀の白い優雅な首・胴体・尾 -->
+          <path d="M 30,45 C 24,45 20,51 24,57 C 28,63 32,69 36,75 C 46,81 66,81 80,76 C 72,66 64,58 52,58 C 40,58 36,52 34,47 Z"
+                fill="#f8fafc" stroke="#111827" stroke-width="1.8" stroke-linejoin="round" />
+          <!-- 翼の黒・緑鱗模様 -->
+          <path d="M 38,63 C 48,60 60,63 72,72 C 62,74 48,74 38,70 Z" fill="${gColor}" stroke="#111827" stroke-width="1.2" />
+          <path d="M 43,66 Q 50,62 57,67 M 51,68 Q 58,64 65,70" fill="none" stroke="#f8fafc" stroke-width="1.4" />
+          <!-- 冠羽・赤い嘴・目 -->
+          <path d="M 27,44 L 22,36 M 29,43 L 28,34" stroke="${rColor}" stroke-width="1.8" stroke-linecap="round" />
+          <polygon points="22,48 12,51 22,53" fill="${rColor}" stroke="#111827" stroke-width="0.9" />
+          <circle cx="27" cy="48" r="1.6" fill="#111827" />
+          <!-- 赤い脚と爪 -->
+          <path d="M 44,77 L 41,89 M 41,89 L 36,92 M 41,89 L 44,92" stroke="${rColor}" stroke-width="2.1" stroke-linecap="round" />
+          <path d="M 55,78 L 57,89 M 57,89 L 53,92 M 57,89 L 62,92" stroke="${rColor}" stroke-width="2.1" stroke-linecap="round" />
         </svg>
       </div>
     `;
