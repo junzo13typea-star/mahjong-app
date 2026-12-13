@@ -32,8 +32,13 @@
   var diceMeshes = [];
   var activeDiceAnim = null;
   var cameraKick = 0;
-  var currentDrawWorldPos = { x: 0, y: 0.45, z: -4.15, rotY: 0 };
+  var currentDrawWorldPos = { x: 2.8, y: 0.45, z: -3.85, rotY: 0 };
   var lastSyncedState = null;
+  var orbitYaw = 0;
+  var orbitPitch = 0;
+  var targetOrbitYaw = 0;
+  var targetOrbitPitch = 0;
+  var isDraggingCamera = false;
 
   var faceTexCache = {};
   var diceTexCache = {};
@@ -104,7 +109,7 @@
   }
 
   function getFaceTexture(tileCode, isClear) {
-    var key = tileCode + (isClear ? '_c6_boku' : '_n6_boku');
+    var key = tileCode + (isClear ? '_c7_trad' : '_n7_trad');
     if (faceTexCache[key]) return faceTexCache[key];
 
     var W = 256, H = 352;
@@ -163,21 +168,48 @@
     if (def.type === 'man') {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      // 伝統的な「伍萬」表記＋力強い筆文字（Yuji Boku）描画
       var manChar = def.num === 5 ? '伍' : (def.kanji || String(def.num));
-      ctx.fillStyle = def.isRed ? '#b91c1c' : '#0f172a';
-      ctx.font = '136px "Yuji Boku", "Yuji Mai", "Hiragino Gyosho ProN", "HG行書体", serif';
-      ctx.fillText(manChar, 128, 102);
+      var numCol = def.isRed ? '#b91c1c' : '#0f172a';
+      ctx.lineJoin = 'round';
+      // 上の漢数字: 麻雀牌らしい横広・肉太毛筆
+      ctx.save();
+      ctx.translate(128, 102);
+      ctx.scale(1.22, 0.82);
+      ctx.font = '128px "Yuji Boku", "Yuji Mai", "Hiragino Gyosho ProN", "HG行書体", serif';
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = numCol;
+      ctx.strokeText(manChar, 0, 0);
+      ctx.fillStyle = numCol;
+      ctx.fillText(manChar, 0, 0);
+      ctx.restore();
+
+      // 下の「萬」: 伝統的な横広・どっしり潰れフォルム＋太打ち込み
+      ctx.save();
+      ctx.translate(128, 244);
+      ctx.scale(1.28, 0.72);
+      ctx.font = '122px "Yuji Boku", "Yuji Mai", "Hiragino Gyosho ProN", "HG行書体", serif';
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#991b1b';
+      ctx.strokeText('萬', 0, 0);
       ctx.fillStyle = '#991b1b';
-      ctx.font = '124px "Yuji Boku", "Yuji Mai", "Hiragino Gyosho ProN", "HG行書体", serif';
-      ctx.fillText('萬', 128, 246);
+      ctx.fillText('萬', 0, 0);
+      ctx.restore();
     } else if (def.type === 'honor') {
       if (def.num !== 5) {
+        var hCol = def.num >= 6 ? (def.num === 6 ? '#15803d' : '#b91c1c') : '#0f172a';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = def.num >= 6 ? (def.num === 6 ? '#15803d' : '#b91c1c') : '#0f172a';
-        ctx.font = '192px "Yuji Boku", "Yuji Mai", "Hiragino Gyosho ProN", "HG行書体", serif';
-        ctx.fillText(def.kanji, 128, 180);
+        ctx.lineJoin = 'round';
+        ctx.save();
+        ctx.translate(128, 180);
+        ctx.scale(1.16, 0.86);
+        ctx.font = '178px "Yuji Boku", "Yuji Mai", "Hiragino Gyosho ProN", "HG行書体", serif';
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = hCol;
+        ctx.strokeText(def.kanji, 0, 0);
+        ctx.fillStyle = hCol;
+        ctx.fillText(def.kanji, 0, 0);
+        ctx.restore();
       } else {
         // 白は無地（外枠のみ）
       }
@@ -659,42 +691,12 @@
     lastSyncedState = state;
     var isClearMode = !!state.clearMode;
 
-    // 1. 3D牌山（4辺×14幢=56幢=112枚、開門位置から時計回りに減り、王牌14枚＋ドラ表示牌を分離）
+    // 1. 3D牌山: ドラ表示牌用の王牌（7幢=14枚）のみ右奥にすっきり配置し、他家の配牌を遮らない
     clearGroup(wallsGroup);
-    var stacksPerSide = 14;
-    var totalStacks = stacksPerSide * 4; // 56幢
-    // 時計回り順: 0=自山(右→左), 1=上家山(下→上), 2=対面山(左→右), 3=下家山(上→下)
-    var cwSides = [
-      { x: 0, z: 4.15, dx: -0.49, dz: 0, rotY: Math.PI },
-      { x: -4.35, z: 0, dx: 0, dz: -0.49, rotY: Math.PI / 2 },
-      { x: 0, z: -4.15, dx: 0.49, dz: 0, rotY: 0 },
-      { x: 4.35, z: 0, dx: 0, dz: 0.49, rotY: -Math.PI / 2 }
-    ];
-    // gateSeat (0:自山, 1:下家, 2:対面, 3:上家) を時計回り辺番号へ変換
-    var gateToCwSide = { 0: 0, 3: 1, 2: 2, 1: 3 };
-    var startSide = gateToCwSide[state.gateSeat] || 0;
-    var diceOffset = Math.min(13, Math.max(2, state.diceSum || 7));
-    var breakStackIdx = (startSide * stacksPerSide + diceOffset) % totalStacks;
-
-    function stackPos(gIdx) {
-      var sIdx = Math.floor(gIdx / stacksPerSide);
-      var inSide = gIdx % stacksPerSide;
-      var s = cwSides[sIdx];
-      var off = inSide - (stacksPerSide - 1) / 2;
-      return {
-        x: s.x + off * s.dx,
-        z: s.z + off * s.dz,
-        rotY: s.rotY
-      };
-    }
-
-    // 1a. 王牌（開門位置から反時計回りに7幢=14枚、3幢目上段をドラ表示牌として表向きに）
-    var deadStacks = {};
     var doraIndicators = state.doraIndicators || [];
     for (var dk = 0; dk < 7; dk++) {
-      var dIdx = (breakStackIdx - 1 - dk + totalStacks) % totalStacks;
-      deadStacks[dIdx] = true;
-      var dp = stackPos(dIdx);
+      var wx = 4.20;
+      var wz = -1.95 + dk * 0.50;
       for (var dLayer = 1; dLayer >= 0; dLayer--) {
         var isDoraFlip = (dLayer === 1 && dk >= 2 && (dk - 2) < doraIndicators.length);
         var dTileCode = isDoraFlip ? doraIndicators[dk - 2] : null;
@@ -703,44 +705,12 @@
           isClear: isClearMode,
           isOpaqueBack: isClearMode && !isDoraFlip
         });
-        dm.position.set(dp.x, TILE_D / 2 + dLayer * (TILE_D + 0.02), dp.z);
-        dm.rotation.set(isDoraFlip ? 0 : Math.PI, dp.rotY, 0);
+        dm.position.set(wx, TILE_D / 2 + dLayer * (TILE_D + 0.02), wz);
+        dm.rotation.set(isDoraFlip ? 0 : Math.PI, -Math.PI / 2, 0);
         wallsGroup.add(dm);
       }
     }
-
-    // 1b. ツモ山（残り49幢=98枚を時計回りに並べ、wallCount に応じて先頭から減らす）
-    var maxWall = state.playerCount === 3 ? 55 : 70;
-    var ratio = maxWall > 0 ? Math.max(0, Math.min(1, (state.wallCount || 0) / maxWall)) : 0;
-    var liveTotalTiles = 49 * 2;
-    var activeLiveTiles = Math.ceil(liveTotalTiles * ratio);
-    var drawnLiveTiles = liveTotalTiles - activeLiveTiles;
-    var nextDrawSet = false;
-
-    var liveSlot = 0;
-    for (var lk = 0; lk < totalStacks; lk++) {
-      var lIdx = (breakStackIdx + lk) % totalStacks;
-      if (deadStacks[lIdx]) continue;
-      var lp = stackPos(lIdx);
-      for (var lLayer = 1; lLayer >= 0; lLayer--) {
-        if (liveSlot >= drawnLiveTiles) {
-          var ly = TILE_D / 2 + lLayer * (TILE_D + 0.02);
-          if (!nextDrawSet) {
-            currentDrawWorldPos = { x: lp.x, y: ly, z: lp.z, rotY: lp.rotY };
-            nextDrawSet = true;
-          }
-          var lm = createTileMesh(null, {
-            isBackOnly: true,
-            isClear: isClearMode,
-            isOpaqueBack: isClearMode
-          });
-          lm.position.set(lp.x, ly, lp.z);
-          lm.rotation.set(Math.PI, lp.rotY, 0);
-          wallsGroup.add(lm);
-        }
-        liveSlot++;
-      }
-    }
+    currentDrawWorldPos = { x: 4.20, y: 0.45, z: -2.25, rotY: -Math.PI / 2 };
 
     // 2. 3D河（カメラ接近＋1.18倍拡大で捨て牌をくっきり表示）
     clearGroup(kawaGroup);
@@ -822,7 +792,8 @@
         );
         tileMesh.rotation.order = 'YXZ';
         tileMesh.rotation.y = eb.rotY;
-        tileMesh.rotation.x = revealed ? 0 : (showFace ? Math.PI / 2 : -Math.PI / 2);
+        // 透明牌モードで表が見えている時は少し手前へ傾けて対面・左右の牌を読みやすくする
+        tileMesh.rotation.x = revealed ? 0 : (showFace ? (Math.PI / 2 - 0.24) : -Math.PI / 2);
         enemyGroup.add(tileMesh);
       }
 
@@ -962,7 +933,24 @@
 
     if (cameraKick > 0.001) {
       cameraKick *= 0.92;
-      camera.position.set(0, 9.6 - cameraKick * 0.5, 8.8 - cameraKick * 0.5);
+    }
+    if (!isDraggingCamera) {
+      targetOrbitYaw *= 0.965;
+      targetOrbitPitch *= 0.965;
+    }
+    orbitYaw += (targetOrbitYaw - orbitYaw) * 0.16;
+    orbitPitch += (targetOrbitPitch - orbitPitch) * 0.16;
+
+    if (cameraKick > 0.001 || Math.abs(orbitYaw) > 0.001 || Math.abs(orbitPitch) > 0.001) {
+      var baseDist = 13.02 - cameraKick * 0.6;
+      var elev = 0.83 - orbitPitch;
+      var cx = Math.sin(orbitYaw) * baseDist * Math.cos(elev);
+      var cz = Math.cos(orbitYaw) * baseDist * Math.cos(elev);
+      var cy = Math.sin(elev) * baseDist;
+      camera.position.set(cx, cy, cz);
+      camera.lookAt(0, 0, 0.35);
+    } else {
+      camera.position.set(0, 9.6, 8.8);
       camera.lookAt(0, 0, 0.45);
     }
 
@@ -1092,6 +1080,42 @@
 
       if (typeof window.addEventListener === 'function') {
         window.addEventListener('resize', resize, { passive: true });
+        // スワイプ／ドラッグで3D卓カメラを傾け、他家の配牌を覗き見できるようにする
+        var dragStartX = 0, dragStartY = 0;
+        var baseYaw = 0, basePitch = 0;
+        var bindSwipeTarget = document.querySelector('#tab-game .mahjong-table-viewport') || window;
+        var onStart = function (cx, cy, target) {
+          if (target && target.closest && target.closest('button, .mj-tile, .mahjong-tile, .modal-content, .player-info-card')) return;
+          isDraggingCamera = true;
+          dragStartX = cx;
+          dragStartY = cy;
+          baseYaw = targetOrbitYaw;
+          basePitch = targetOrbitPitch;
+        };
+        var onMove = function (cx, cy) {
+          if (!isDraggingCamera) return;
+          var dx = cx - dragStartX;
+          var dy = cy - dragStartY;
+          targetOrbitYaw = Math.max(-0.72, Math.min(0.72, baseYaw - dx * 0.0042));
+          targetOrbitPitch = Math.max(-0.12, Math.min(0.42, basePitch + dy * 0.0032));
+        };
+        var onEnd = function () {
+          isDraggingCamera = false;
+        };
+        bindSwipeTarget.addEventListener('touchstart', function (e) {
+          if (e.touches && e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
+        }, { passive: true });
+        bindSwipeTarget.addEventListener('touchmove', function (e) {
+          if (e.touches && e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        bindSwipeTarget.addEventListener('touchend', onEnd, { passive: true });
+        bindSwipeTarget.addEventListener('mousedown', function (e) {
+          onStart(e.clientX, e.clientY, e.target);
+        });
+        window.addEventListener('mousemove', function (e) {
+          onMove(e.clientX, e.clientY);
+        });
+        window.addEventListener('mouseup', onEnd);
       }
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(function () {

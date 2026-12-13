@@ -975,11 +975,13 @@ body.webgl-3d-active #tab-game .mahjong-table-mat::before,
 body.webgl-3d-active #tab-game .mahjong-table-mat::after {
   display: none !important;
 }
-/* 3D Canvas側が描画する要素はHTML側を非表示にして二重表示を防ぐ */
+/* 3D Canvas側が描画する要素はHTML側を非表示にして二重表示を防ぐ（透明牌モード時も同様） */
 body.webgl-3d-active #tab-game .table-wall,
 body.webgl-3d-active #tab-game .kawa-row,
 body.webgl-3d-active #tab-game .kawa-col,
 body.webgl-3d-active #tab-game .enemy-hand-wrap,
+body.webgl-3d-active #tab-game .mahjong-table-mat.clear-mode-active .enemy-hand-wrap,
+body.webgl-3d-active #tab-game .mahjong-table-mat.clear-mode-active .enemy-hand-wrap.vertical,
 body.webgl-3d-active #tab-game .enemy-melds-wrap {
   display: none !important;
 }
@@ -1023,17 +1025,29 @@ body.webgl-3d-active #tab-game .player-info-card.compact-avatar {
   padding: 5px 10px;
   white-space: nowrap;
 }
-body.webgl-3d-active #tab-game .seat-kamicha .player-info-card.compact-avatar {
+body.webgl-3d-active #tab-game .seat-toimen .player-info-card.compact-avatar,
+body.webgl-3d-active #tab-game .mahjong-table-mat.clear-mode-active .seat-toimen .player-info-card.compact-avatar {
+  position: fixed;
+  top: 48px;
+  left: 14%;
+  transform: none;
+  z-index: 25;
+}
+body.webgl-3d-active #tab-game .seat-kamicha .player-info-card.compact-avatar,
+body.webgl-3d-active #tab-game .mahjong-table-mat.clear-mode-active .seat-kamicha .player-info-card.compact-avatar {
   position: fixed;
   left: 16px;
-  top: 44%;
+  top: 48%;
+  bottom: auto;
   transform: translateY(-50%);
   z-index: 20;
 }
-body.webgl-3d-active #tab-game .seat-shimocha .player-info-card.compact-avatar {
+body.webgl-3d-active #tab-game .seat-shimocha .player-info-card.compact-avatar,
+body.webgl-3d-active #tab-game .mahjong-table-mat.clear-mode-active .seat-shimocha .player-info-card.compact-avatar {
   position: fixed;
   right: 16px;
-  top: 44%;
+  top: 48%;
+  bottom: auto;
   transform: translateY(-50%);
   z-index: 20;
 }

@@ -554,16 +554,22 @@ body.mat-theme {
 }
 
 .man-num {
-  font-size: 1.34rem;
-  color: #20242c;
+  font-size: 1.32rem;
+  color: #0f172a;
   letter-spacing: -0.04em;
+  display: inline-block;
+  transform: scale(1.18, 0.84);
+  -webkit-text-stroke: 0.75px currentColor;
   filter: drop-shadow(0 0.5px 0.5px rgba(255, 255, 255, 0.8));
 }
 
 .man-kanji {
-  font-size: 1.22rem;
-  color: #b91c1c;
-  margin-top: -1px;
+  font-size: 1.20rem;
+  color: #991b1b;
+  margin-top: -2px;
+  display: inline-block;
+  transform: scale(1.24, 0.74);
+  -webkit-text-stroke: 0.85px currentColor;
   filter: drop-shadow(0 0.5px 0.5px rgba(255, 255, 255, 0.8));
 }
 
@@ -579,10 +585,12 @@ body.mat-theme {
   align-items: center;
   justify-content: center;
   font-family: 'Yuji Boku', 'Yuji Mai', 'Hiragino Gyosho ProN', 'HiraGyoshoProN-W6', 'HG行書体', 'DF行書体', serif;
-  font-size: 1.66rem;
+  font-size: 1.64rem;
   font-weight: 400;
   text-align: center;
   line-height: 1;
+  transform: scale(1.14, 0.88);
+  -webkit-text-stroke: 0.8px currentColor;
   filter: drop-shadow(0 0.5px 0.5px rgba(255, 255, 255, 0.85));
 }
 

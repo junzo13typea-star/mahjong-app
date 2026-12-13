@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v85'; // UI: 萬子・字牌を力強い筆文字(Yuji Boku)へ変更
+const CACHE_NAME = 'mahjong-ai-v87'; // FIX: 透明牌モード時の2D左右別表示廃止＆CPUレン名札の対面配牌被り解消
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
