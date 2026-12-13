@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v80'; // UI: 中央点数/風重複削除・左右名札外側配置・捨て牌トーンダウン
+const CACHE_NAME = 'mahjong-ai-v81'; // UI: 中央捨て牌非表示＆3D牌図柄を市販アプリ風の太く高コントラストなデザインへ刷新
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

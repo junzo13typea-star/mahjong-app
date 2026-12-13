@@ -1008,7 +1008,8 @@ body.webgl-3d-active #tab-game .center-compass-box {
   padding: 6px 12px;
   min-width: 0;
 }
-body.webgl-3d-active #tab-game .center-compass-box .compass-edge {
+body.webgl-3d-active #tab-game .center-compass-box .compass-edge,
+body.webgl-3d-active #tab-game #centerLastDiscard {
   display: none !important;
 }
 body.webgl-3d-active #tab-game .center-compass-box .compass-middle-row {

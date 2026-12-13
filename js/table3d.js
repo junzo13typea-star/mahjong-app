@@ -103,7 +103,7 @@
   }
 
   function getFaceTexture(tileCode, isClear) {
-    var key = tileCode + (isClear ? '_c2' : '_n2');
+    var key = tileCode + (isClear ? '_c3' : '_n3');
     if (faceTexCache[key]) return faceTexCache[key];
 
     var W = 256, H = 352;
@@ -162,23 +162,22 @@
     if (def.type === 'man') {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = def.isRed ? '#dc2626' : '#b91c1c';
+      // 実牌準拠: 上の漢数字は濃黒（赤5萬のみ赤）、下の「萬」は深紅＆特大サイズ
+      ctx.fillStyle = def.isRed ? '#dc2626' : '#0f172a';
+      ctx.font = '900 132px "Zen Old Mincho", serif';
+      ctx.fillText(def.kanji || String(def.num), 128, 102);
+      ctx.fillStyle = '#b91c1c';
       ctx.font = '900 116px "Zen Old Mincho", serif';
-      ctx.fillText(def.kanji || String(def.num), 128, 110);
-      ctx.font = '900 104px "Zen Old Mincho", serif';
-      ctx.fillText('萬', 128, 244);
+      ctx.fillText('萬', 128, 246);
     } else if (def.type === 'honor') {
       if (def.num !== 5) {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = def.color || '#0f172a';
-        ctx.font = '900 166px "Zen Old Mincho", serif';
+        ctx.fillStyle = def.num >= 6 ? (def.num === 6 ? '#15803d' : '#b91c1c') : '#0f172a';
+        ctx.font = '900 184px "Zen Old Mincho", serif';
         ctx.fillText(def.kanji, 128, 180);
       } else {
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
-        ctx.lineWidth = 6;
-        roundRectPath(ctx, 38, 46, W - 76, H - 92, 12);
-        ctx.stroke();
+        // 白は無地（外枠のみ）
       }
     } else if (def.type === 'pin') {
       drawPinCanvas(ctx, def.num, def.isRed);
@@ -206,26 +205,28 @@
   }
 
   function drawPinDot(ctx, x, y, r, color) {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = Math.max(5, r * 0.28);
+    // 市販アプリ風: 太い濃色外輪＋白抜き花弁リング＋高コントラスト中心玉
+    ctx.fillStyle = color;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = Math.max(4, r * 0.16);
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.62, 0, Math.PI * 2);
     ctx.stroke();
 
-    var g = ctx.createRadialGradient(x - r * 0.2, y - r * 0.2, 2, x, y, r * 0.65);
-    g.addColorStop(0, '#ffffff');
-    g.addColorStop(0.35, color);
-    g.addColorStop(1, color);
-    ctx.fillStyle = g;
+    ctx.fillStyle = '#f8fafc';
     ctx.beginPath();
-    ctx.arc(x, y, r * 0.56, 0, Math.PI * 2);
+    ctx.arc(x, y, r * 0.22, 0, Math.PI * 2);
     ctx.fill();
   }
 
   function drawPinCanvas(ctx, num, isRed) {
-    var blue = isRed ? '#dc2626' : '#1d4ed8';
-    var red = '#dc2626';
-    var green = isRed ? '#dc2626' : '#15803d';
+    var blue = isRed ? '#b91c1c' : '#1e3a8a';
+    var red = '#b91c1c';
+    var green = isRed ? '#b91c1c' : '#15803d';
     if (num === 1) {
       ctx.fillStyle = '#1e3a5f';
       ctx.beginPath(); ctx.arc(128, 176, 88, 0, Math.PI * 2); ctx.fill();
@@ -258,7 +259,7 @@
       8: [[80, 68, blue], [176, 68, blue], [80, 140, blue], [176, 140, blue], [80, 212, blue], [176, 212, blue], [80, 284, blue], [176, 284, blue]],
       9: [[68, 76, blue], [128, 76, blue], [188, 76, blue], [68, 176, red], [128, 176, red], [188, 176, red], [68, 276, green], [128, 276, green], [188, 276, green]]
     };
-    var r = num >= 6 ? 25 : 31;
+    var r = num >= 6 ? 32 : 39;
     (map[num] || []).forEach(function (d) { drawPinDot(ctx, d[0], d[1], r, d[2]); });
   }
 
@@ -266,27 +267,28 @@
     ctx.save();
     ctx.translate(x, y);
     if (rot) ctx.rotate(rot);
-    // 丸みのある竹節
+    // 市販アプリ風の太くくっきりした竹節
     ctx.fillStyle = color;
-    roundRectPath(ctx, -w / 2, -h / 2, w, h, w * 0.35);
+    roundRectPath(ctx, -w / 2, -h / 2, w, h, w * 0.36);
     ctx.fill();
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
     // 縦ハイライト
-    ctx.fillStyle = 'rgba(255,255,255,0.28)';
-    roundRectPath(ctx, -w * 0.28, -h * 0.42, w * 0.24, h * 0.84, w * 0.12);
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    roundRectPath(ctx, -w * 0.24, -h * 0.40, w * 0.20, h * 0.80, w * 0.10);
     ctx.fill();
-    // 白い竹節
-    ctx.fillStyle = '#ffffff';
-    roundRectPath(ctx, -w / 2 - 2, -6, w + 4, 12, 4);
+    // くっきりした白竹節
+    ctx.fillStyle = '#f8fafc';
+    roundRectPath(ctx, -w / 2 - 2, -4, w + 4, 8, 3);
     ctx.fill();
-    ctx.fillStyle = color;
-    ctx.fillRect(-w / 2 + 2, -2, w - 4, 4);
     ctx.restore();
   }
 
   function drawSouCanvas(ctx, num, isRed) {
-    var g = isRed ? '#dc2626' : '#16a34a';
-    var b = isRed ? '#dc2626' : '#1d4ed8';
-    var r = '#dc2626';
+    var g = isRed ? '#b91c1c' : '#15803d';
+    var b = isRed ? '#b91c1c' : '#1e3a8a';
+    var r = '#b91c1c';
     if (num === 1) {
       // 華やかな孔雀一索
       [[-42, -70], [-14, -84], [14, -84], [42, -70]].forEach(function (pt) {
@@ -325,8 +327,8 @@
       8: [[56, 88, g], [200, 88, g], [104, 92, g, 0.48], [152, 92, g, -0.48], [56, 264, g], [200, 264, g], [104, 260, g, -0.48], [152, 260, g, 0.48]],
       9: [[72, 76, g], [128, 76, r], [184, 76, g], [72, 176, g], [128, 176, r], [184, 176, g], [72, 276, g], [128, 276, r], [184, 276, g]]
     };
-    var sw = num >= 6 ? 24 : 30;
-    var sh = num >= 7 ? 76 : 96;
+    var sw = num >= 6 ? 31 : 37;
+    var sh = num >= 7 ? 84 : 106;
     (map[num] || []).forEach(function (s) {
       drawSouStick(ctx, s[0], s[1], sw, sh, s[2], s[3] || 0);
     });
