@@ -72,6 +72,13 @@ function normalizeTile(tile) {
   return tile;
 }
 
+function renderCalligraphySvg(key, color, cls) {
+  const paths = (root.TILE_CALLIGRAPHY && root.TILE_CALLIGRAPHY[key]) || [];
+  if (!paths.length) return `<span>${key}</span>`;
+  const pathEls = paths.map(d => `<path d="${d}" fill="${color}" />`).join('');
+  return `<svg viewBox="0 0 100 100" class="${cls || 'callig-svg'}" aria-hidden="true">${pathEls}</svg>`;
+}
+
 /**
  * 美しい立体麻雀牌のHTMLを生成
  */
@@ -88,11 +95,11 @@ function renderTileHtml(tileCode, options = {}) {
 
   if (def.type === 'man') {
     const isRed = def.isRed;
-    const manKanji = def.num === 5 ? '伍' : def.kanji;
+    const numColor = isRed ? '#c41e1e' : '#111827';
     innerGraphic = `
       <div class="man-text tile-man-graphic ${isRed ? 'is-red' : ''}">
-        <span class="man-num" style="color:${isRed ? '#b91c1c' : '#0f172a'};">${manKanji}</span>
-        <span class="man-kanji" style="color:#991b1b;">萬</span>
+        <span class="man-num">${renderCalligraphySvg(String(def.num), numColor, 'man-num-svg')}</span>
+        <span class="man-kanji">${renderCalligraphySvg('萬', '#c41e1e', 'man-kanji-svg')}</span>
       </div>
     `;
   } else if (def.type === 'pin') {
@@ -104,9 +111,10 @@ function renderTileHtml(tileCode, options = {}) {
       // 白は無地（古典標準セットの図柄どおり。2026-11-11 ユーザー指定）
       innerGraphic = '';
     } else {
+      const honorColor = def.num === 6 ? '#1e4631' : (def.num === 7 ? '#c41e1e' : '#111827');
       innerGraphic = `
-        <div class="ji-text tile-honor-graphic" style="color: ${def.color};">
-          <span class="honor-char">${def.kanji}</span>
+        <div class="ji-text tile-honor-graphic">
+          <span class="honor-char">${renderCalligraphySvg(def.kanji, honorColor, 'honor-svg')}</span>
         </div>
       `;
     }
@@ -126,40 +134,41 @@ function renderTileHtml(tileCode, options = {}) {
  * 筒子 (Pin) のドットパターンSVG（高コントラスト二重輪刻印デザイン）
  */
 function renderPinGraphic(num, isRed) {
-  const redColor = '#dc2626';
-  const blueColor = isRed ? '#dc2626' : '#1d4ed8';
-  const greenColor = isRed ? '#dc2626' : '#15803d';
+  const redColor = '#c41e1e';
+  const blueColor = isRed ? '#c41e1e' : '#16386b';
+  const greenColor = isRed ? '#c41e1e' : '#1e4631';
 
   if (num === 1) {
-    // 一筒（古典セット倣い: 濃紺の外周帯に多色の花弁ドット＋装飾輪＋中心ジュエル）
-    const petalColors = ['#ffffff', '#f59e0b', '#ffffff', '#93c5fd'];
-    const petals = Array.from({ length: 12 }, (_, i) => {
-      const a = (Math.PI * 2 * i) / 12;
-      const px = (50 + 41.5 * Math.cos(a)).toFixed(1);
-      const py = (50 + 41.5 * Math.sin(a)).toFixed(1);
-      return `<circle cx="${px}" cy="${py}" r="2.1" fill="${petalColors[i % 4]}" opacity="0.9" />`;
+    // 一筒（濃紺外輪＋24鋸歯玉縁＋花弁紋＋中心紅玉）
+    const petals = Array.from({ length: 16 }, (_, i) => {
+      const a = (Math.PI * 2 * i) / 16;
+      const px = (50 + 40.5 * Math.cos(a)).toFixed(1);
+      const py = (50 + 40.5 * Math.sin(a)).toFixed(1);
+      return `<circle cx="${px}" cy="${py}" r="1.9" fill="${i % 2 === 0 ? '#f8fafc' : '#fbbf24'}" />`;
     }).join('');
+    const innerPetals = Array.from({ length: 8 }, (_, i) =>
+      `<ellipse cx="50" cy="30" rx="2.6" ry="5.5" fill="#f8fafc" transform="rotate(${i * 45} 50 50)" />`
+    ).join('');
     return `
       <div class="pin-grid pin-1">
         <svg viewBox="0 0 100 100" class="pin-svg-big">
-          <!-- 外周リング（濃紺帯＋花弁ドット） -->
-          <circle cx="50" cy="50" r="44" fill="#1e3a5f" stroke="#172554" stroke-width="2" />
+          <circle cx="50" cy="50" r="46" fill="#0f172a" />
+          <circle cx="50" cy="50" r="43" fill="#16386b" />
           ${petals}
-          <circle cx="50" cy="50" r="38" fill="#ffffff" />
-          <!-- 緑の装飾花弁 -->
-          <circle cx="50" cy="50" r="33" fill="${greenColor}" stroke="#14532d" stroke-width="1.5" />
-          <circle cx="50" cy="50" r="23" fill="#ffffff" />
-          <!-- センターの真紅ジュエル -->
-          <circle cx="50" cy="50" r="16" fill="${redColor}" stroke="#7f1d1d" stroke-width="1.5" />
-          <circle cx="46" cy="46" r="4.5" fill="#ffffff" opacity="0.85" />
+          <circle cx="50" cy="50" r="35" fill="#f8fafc" />
+          <circle cx="50" cy="50" r="31" fill="${greenColor}" />
+          ${innerPetals}
+          <circle cx="50" cy="50" r="16" fill="#f8fafc" />
+          <circle cx="50" cy="50" r="12.5" fill="${redColor}" />
+          <circle cx="50" cy="50" r="3.5" fill="#fde047" />
         </svg>
       </div>
     `;
   }
 
-  // 2〜9筒のドット配置（外周リング＋内玉の本格彫り込み表現）
+  // 2〜9筒のドット配置（理想画像準拠: 二筒は上下とも濃紺）
   const coords = {
-    2: [{ x: 50, y: 28, c: blueColor }, { x: 50, y: 72, c: greenColor }],
+    2: [{ x: 50, y: 28, c: blueColor }, { x: 50, y: 72, c: blueColor }],
     // 古典セットの配色: 三筒=両端青+中央赤 / 四筒=全青 / 五筒=四隅青+中央赤 / 六筒=上2青・下4赤 / 七筒=斜め3青・下4赤
     3: [{ x: 26, y: 26, c: blueColor }, { x: 50, y: 50, c: redColor }, { x: 74, y: 74, c: blueColor }],
     4: [{ x: 30, y: 30, c: blueColor }, { x: 70, y: 30, c: blueColor }, { x: 30, y: 70, c: blueColor }, { x: 70, y: 70, c: blueColor }],
@@ -202,9 +211,9 @@ function renderPinGraphic(num, isRed) {
  * 索子 (Sou) のバンブーパターンSVG（鮮明な竹節・極太ハイコントラスト）
  */
 function renderSouGraphic(num, isRed) {
-  const gColor = isRed ? '#dc2626' : '#16a34a';
-  const bColor = isRed ? '#dc2626' : '#1d4ed8';
-  const rColor = '#dc2626';
+  const gColor = isRed ? '#c41e1e' : '#1e4631';
+  const bColor = isRed ? '#c41e1e' : '#1e4631';
+  const rColor = '#c41e1e';
 
   if (num === 1) {
     // 一索（気品ある日本の孔雀・尾羽・止まり木デザイン）

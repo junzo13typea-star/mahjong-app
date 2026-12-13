@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v87'; // FIX: 透明牌モード時の2D左右別表示廃止＆CPUレン名札の対面配牌被り解消
+const CACHE_NAME = 'mahjong-ai-v88'; // UI: 16文字専用毛筆ベクター造形(SVG/Path2D共通)＆古典濃墨緑・朱赤配色へ刷新
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

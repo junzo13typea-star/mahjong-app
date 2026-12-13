@@ -547,51 +547,47 @@ body.mat-theme {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-family: 'Yuji Boku', 'Yuji Mai', 'Hiragino Gyosho ProN', 'HiraGyoshoProN-W6', 'HG行書体', 'DF行書体', serif;
-  font-weight: 400;
-  line-height: 0.92;
-  text-align: center;
+  width: 92%;
+  height: 92%;
 }
 
-.man-num {
-  font-size: 1.32rem;
-  color: #0f172a;
-  letter-spacing: -0.04em;
-  display: inline-block;
-  transform: scale(1.18, 0.84);
-  -webkit-text-stroke: 0.75px currentColor;
-  filter: drop-shadow(0 0.5px 0.5px rgba(255, 255, 255, 0.8));
+.man-num, .man-kanji {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 48%;
+}
+.man-num-svg, .man-kanji-svg {
+  width: 88%;
+  height: 100%;
+  display: block;
 }
 
-.man-kanji {
-  font-size: 1.20rem;
-  color: #991b1b;
-  margin-top: -2px;
-  display: inline-block;
-  transform: scale(1.24, 0.74);
-  -webkit-text-stroke: 0.85px currentColor;
-  filter: drop-shadow(0 0.5px 0.5px rgba(255, 255, 255, 0.8));
+.tile-man-graphic.is-red svg path {
+  fill: #c41e1e !important;
 }
 
-.tile-man-graphic.is-red .man-num,
-.tile-man-graphic.is-red .man-kanji {
-  color: #ef4444 !important;
-}
-
-/* 字牌スタイル（特大・威厳ある太字毛筆） */
+/* 字牌スタイル（専用毛筆ベクターSVG） */
 .ji-text,
 .tile-honor-graphic {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Yuji Boku', 'Yuji Mai', 'Hiragino Gyosho ProN', 'HiraGyoshoProN-W6', 'HG行書体', 'DF行書体', serif;
-  font-size: 1.64rem;
-  font-weight: 400;
-  text-align: center;
-  line-height: 1;
-  transform: scale(1.14, 0.88);
-  -webkit-text-stroke: 0.8px currentColor;
-  filter: drop-shadow(0 0.5px 0.5px rgba(255, 255, 255, 0.85));
+  width: 90%;
+  height: 90%;
+}
+.honor-char {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+.honor-svg {
+  width: 92%;
+  height: 92%;
+  display: block;
 }
 
 /* 白は無地のため専用スタイルなし（古典標準セットの図柄どおり。2026-11-11 ユーザー指定で二重枠を廃止） */

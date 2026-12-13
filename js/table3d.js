@@ -108,8 +108,22 @@
     ctx.closePath();
   }
 
+  function drawCalligraphyCanvas(ctx, key, cx, cy, sizeW, sizeH, color) {
+    var paths = (window.TILE_CALLIGRAPHY && window.TILE_CALLIGRAPHY[key]) || [];
+    if (!paths.length || typeof Path2D !== 'function') return false;
+    ctx.save();
+    ctx.translate(cx - sizeW / 2, cy - sizeH / 2);
+    ctx.scale(sizeW / 100, sizeH / 100);
+    ctx.fillStyle = color;
+    paths.forEach(function (d) {
+      ctx.fill(new Path2D(d));
+    });
+    ctx.restore();
+    return true;
+  }
+
   function getFaceTexture(tileCode, isClear) {
-    var key = tileCode + (isClear ? '_c7_trad' : '_n7_trad');
+    var key = tileCode + (isClear ? '_c8_vec' : '_n8_vec');
     if (faceTexCache[key]) return faceTexCache[key];
 
     var W = 256, H = 352;
@@ -136,18 +150,13 @@
       ctx.moveTo(0, 0); ctx.lineTo(W * 0.75, 0); ctx.lineTo(0, H * 0.45);
       ctx.closePath(); ctx.fill();
     } else {
-      // トーンを落とした落ち着いた象牙色（河の捨て牌の視認性・コントラスト向上）
+      // トーンを落とした落ち着いた象牙色（不要な内枠線はなし）
       var gn = ctx.createLinearGradient(0, 0, W, H);
       gn.addColorStop(0, '#ebe5d8');
       gn.addColorStop(0.55, '#e2dac8');
       gn.addColorStop(1, '#d5ccb6');
       ctx.fillStyle = gn;
       ctx.fillRect(0, 0, W, H);
-      // 内側彫り込みリム
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
-      ctx.lineWidth = 4;
-      roundRectPath(ctx, 14, 14, W - 28, H - 28, 14);
-      ctx.stroke();
     }
 
     // 外枠
@@ -166,52 +175,15 @@
     ctx.shadowOffsetY = 2;
 
     if (def.type === 'man') {
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      var manChar = def.num === 5 ? '伍' : (def.kanji || String(def.num));
-      var numCol = def.isRed ? '#b91c1c' : '#0f172a';
-      ctx.lineJoin = 'round';
-      // 上の漢数字: 麻雀牌らしい横広・肉太毛筆
-      ctx.save();
-      ctx.translate(128, 102);
-      ctx.scale(1.22, 0.82);
-      ctx.font = '128px "Yuji Boku", "Yuji Mai", "Hiragino Gyosho ProN", "HG行書体", serif';
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = numCol;
-      ctx.strokeText(manChar, 0, 0);
-      ctx.fillStyle = numCol;
-      ctx.fillText(manChar, 0, 0);
-      ctx.restore();
-
-      // 下の「萬」: 伝統的な横広・どっしり潰れフォルム＋太打ち込み
-      ctx.save();
-      ctx.translate(128, 244);
-      ctx.scale(1.28, 0.72);
-      ctx.font = '122px "Yuji Boku", "Yuji Mai", "Hiragino Gyosho ProN", "HG行書体", serif';
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = '#991b1b';
-      ctx.strokeText('萬', 0, 0);
-      ctx.fillStyle = '#991b1b';
-      ctx.fillText('萬', 0, 0);
-      ctx.restore();
+      var numCol = def.isRed ? '#c41e1e' : '#111827';
+      drawCalligraphyCanvas(ctx, String(def.num), 128, 98, 164, 148, numCol);
+      drawCalligraphyCanvas(ctx, '萬', 128, 250, 174, 152, '#c41e1e');
     } else if (def.type === 'honor') {
       if (def.num !== 5) {
-        var hCol = def.num >= 6 ? (def.num === 6 ? '#15803d' : '#b91c1c') : '#0f172a';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.lineJoin = 'round';
-        ctx.save();
-        ctx.translate(128, 180);
-        ctx.scale(1.16, 0.86);
-        ctx.font = '178px "Yuji Boku", "Yuji Mai", "Hiragino Gyosho ProN", "HG行書体", serif';
-        ctx.lineWidth = 6;
-        ctx.strokeStyle = hCol;
-        ctx.strokeText(def.kanji, 0, 0);
-        ctx.fillStyle = hCol;
-        ctx.fillText(def.kanji, 0, 0);
-        ctx.restore();
+        var hCol = def.num === 6 ? '#1e4631' : (def.num === 7 ? '#c41e1e' : '#111827');
+        drawCalligraphyCanvas(ctx, def.kanji, 128, 176, 198, 240, hCol);
       } else {
-        // 白は無地（外枠のみ）
+        // 白は無地
       }
     } else if (def.type === 'pin') {
       drawPinCanvas(ctx, def.num, def.isRed);
@@ -280,9 +252,9 @@
   }
 
   function drawPinCanvas(ctx, num, isRed) {
-    var blue = isRed ? '#b91c1c' : '#1e3a8a';
-    var red = '#b91c1c';
-    var green = isRed ? '#b91c1c' : '#15803d';
+    var blue = isRed ? '#c41e1e' : '#16386b';
+    var red = '#c41e1e';
+    var green = isRed ? '#c41e1e' : '#1e4631';
     if (num === 1) {
       // 緻密な伝統一筒（16玉外輪＋スカラップ花紋＋中心紅玉）
       ctx.fillStyle = '#0f172a';
@@ -321,7 +293,7 @@
       return;
     }
     var map = {
-      2: [[128, 96, blue], [128, 256, green]],
+      2: [[128, 96, blue], [128, 256, blue]],
       3: [[68, 88, blue], [128, 176, red], [188, 264, blue]],
       4: [[76, 100, blue], [180, 100, blue], [76, 252, blue], [180, 252, blue]],
       5: [[72, 92, blue], [184, 92, blue], [128, 176, red], [72, 260, blue], [184, 260, blue]],
@@ -375,9 +347,9 @@
   }
 
   function drawSouCanvas(ctx, num, isRed) {
-    var g = isRed ? '#b91c1c' : '#15803d';
-    var b = isRed ? '#b91c1c' : '#1e3a8a';
-    var r = '#b91c1c';
+    var g = isRed ? '#c41e1e' : '#1e4631';
+    var b = isRed ? '#c41e1e' : '#1e4631';
+    var r = '#c41e1e';
     if (num === 1) {
       // 華やかな孔雀一索
       [[-42, -70], [-14, -84], [14, -84], [42, -70]].forEach(function (pt) {
