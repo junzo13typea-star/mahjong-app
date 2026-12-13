@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v89'; // FIX: 孔雀1索・鳴き横向き＆暗槓/明槓区別・通常時4面山復活・端正毛筆書体
+const CACHE_NAME = 'mahjong-ai-v90'; // FIX: 透明牌depthWrite無効化＆Webフォント読み込み前Canvas空白描画防止
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

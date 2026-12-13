@@ -177,21 +177,27 @@
     if (def.type === 'man') {
       var numCol = def.isRed ? '#c41e1e' : '#111827';
       var manChar = def.num === 5 ? '伍' : (def.kanji || String(def.num));
+      var useFont = (document.fonts && document.fonts.check && document.fonts.check('16px "Yuji Mai"'))
+        ? '"HiraGyoshoProN-W6", "Hiragino Gyosho ProN", "Yuji Mai", "Shippori Mincho", "Zen Old Mincho", "Hiragino Mincho ProN", serif'
+        : '"HiraGyoshoProN-W6", "Hiragino Gyosho ProN", "Hiragino Mincho ProN", "YuMincho", serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = numCol;
-      ctx.font = '700 124px "HiraGyoshoProN-W6", "Hiragino Gyosho ProN", "Yuji Mai", "Shippori Mincho", "Zen Old Mincho", serif';
+      ctx.font = '700 124px ' + useFont;
       ctx.fillText(manChar, 128, 102);
       ctx.fillStyle = '#c41e1e';
-      ctx.font = '700 112px "HiraGyoshoProN-W6", "Hiragino Gyosho ProN", "Yuji Mai", "Shippori Mincho", "Zen Old Mincho", serif';
+      ctx.font = '700 112px ' + useFont;
       ctx.fillText('萬', 128, 246);
     } else if (def.type === 'honor') {
       if (def.num !== 5) {
         var hCol = def.num === 6 ? '#1e4631' : (def.num === 7 ? '#c41e1e' : '#111827');
+        var useFontH = (document.fonts && document.fonts.check && document.fonts.check('16px "Yuji Mai"'))
+          ? '"HiraGyoshoProN-W6", "Hiragino Gyosho ProN", "Yuji Mai", "Shippori Mincho", "Zen Old Mincho", "Hiragino Mincho ProN", serif'
+          : '"HiraGyoshoProN-W6", "Hiragino Gyosho ProN", "Hiragino Mincho ProN", "YuMincho", serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = hCol;
-        ctx.font = '700 182px "HiraGyoshoProN-W6", "Hiragino Gyosho ProN", "Yuji Mai", "Shippori Mincho", "Zen Old Mincho", serif';
+        ctx.font = '700 182px ' + useFontH;
         ctx.fillText(def.kanji, 128, 180);
       } else {
         // 白は無地
@@ -467,10 +473,10 @@
     backMatNormal = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.28, metalness: 0.05 });
     backMatOpaque = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.22, metalness: 0.35 });
     clearSideMat = new THREE.MeshStandardMaterial({
-      color: 0xe0f2fe, transparent: true, opacity: 0.55, roughness: 0.12
+      color: 0xe0f2fe, transparent: true, opacity: 0.55, roughness: 0.12, depthWrite: false
     });
     clearBackMat = new THREE.MeshStandardMaterial({
-      color: 0x38bdf8, transparent: true, opacity: 0.35, roughness: 0.12
+      color: 0x38bdf8, transparent: true, opacity: 0.35, roughness: 0.12, depthWrite: false
     });
   }
 
