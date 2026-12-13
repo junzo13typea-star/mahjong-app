@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v97'; // FIX: リーチ宣言牌の横向き判定バグ修正＆SWをNetwork-First化して即時反映
+const CACHE_NAME = 'mahjong-ai-v98'; // UI: 中央の局数・残り牌数プレートを約1.4倍に拡大
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

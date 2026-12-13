@@ -1045,10 +1045,21 @@ body.webgl-3d-active #tab-game .center-compass-box {
   position: fixed;
   top: 42%;
   left: 50%;
-  transform: translate(-50%, -50%) scale(0.76);
+  transform: translate(-50%, -50%) scale(1.08);
   z-index: 15;
-  padding: 6px 12px;
+  padding: 8px 16px;
   min-width: 0;
+}
+body.webgl-3d-active #tab-game .center-compass-box .center-round-text {
+  font-size: 1.08rem !important;
+}
+body.webgl-3d-active #tab-game .center-compass-box .compass-rem {
+  font-size: 0.94rem !important;
+}
+@media (max-height: 460px) {
+  body.webgl-3d-active #tab-game .center-compass-box {
+    transform: translate(-50%, -50%) scale(0.86);
+  }
 }
 
 body.webgl-3d-active #tab-game .center-compass-box .compass-edge,
@@ -1290,9 +1301,21 @@ body.firetv-mode .mode-nav {
   height: 48px !important;
   min-width: 30px !important;
 }
-#tab-game .hud-dora-row .mj-tile.tile-sm .man-num { font-size: 1.38rem !important; line-height: 0.9 !important; }
-#tab-game .hud-dora-row .mj-tile.tile-sm .man-kanji { font-size: 1.24rem !important; line-height: 0.9 !important; }
-#tab-game .hud-dora-row .mj-tile.tile-sm .ji-text { font-size: 1.65rem !important; }
+
+#tab-game .hud-dora-row .mj-tile.tile-sm .man-num {
+  font-size: 1.38rem !important;
+  line-height: 0.9 !important;
+}
+
+#tab-game .hud-dora-row .mj-tile.tile-sm .man-kanji {
+  font-size: 1.24rem !important;
+  line-height: 0.9 !important;
+}
+
+#tab-game .hud-dora-row .mj-tile.tile-sm .ji-text {
+  font-size: 1.65rem !important;
+}
+
 @media (max-height: 460px) {
 
   #tab-game .hud-dora-row .mj-tile.tile-sm,
@@ -1307,7 +1330,16 @@ body.firetv-mode .mode-nav {
     height: 36px !important;
     min-width: 24px !important;
   }
-  #tab-game .hud-dora-row .mj-tile.tile-sm .man-num { font-size: 1.05rem !important; }
-  #tab-game .hud-dora-row .mj-tile.tile-sm .man-kanji { font-size: 0.94rem !important; }
-  #tab-game .hud-dora-row .mj-tile.tile-sm .ji-text { font-size: 1.25rem !important; }
+
+  #tab-game .hud-dora-row .mj-tile.tile-sm .man-num {
+    font-size: 1.05rem !important;
+  }
+
+  #tab-game .hud-dora-row .mj-tile.tile-sm .man-kanji {
+    font-size: 0.94rem !important;
+  }
+
+  #tab-game .hud-dora-row .mj-tile.tile-sm .ji-text {
+    font-size: 1.25rem !important;
+  }
 }
