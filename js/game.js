@@ -1951,6 +1951,8 @@
         DOM.diceFace2.classList.add('landed');
 
         const gateOffset = (dealerIdx + sum - 1) % game.playerCount;
+        game.gateOffset = gateOffset;
+        game.diceSum = sum;
         const gateSeat = ['自山', '下家山', '対面山', '上家山'][gateOffset] || '山';
         if (DOM.diceSumLabel) {
           DOM.diceSumLabel.textContent = `出目 ${sum}（${gateSeat}から開門）`;
@@ -4456,6 +4458,19 @@
     setKaze(DOM.kazeToimen, game.players[2]);
     setKaze(DOM.kazeKamicha, game.players[3]);
 
+    const hudKazeIds = ['hudKazeJibun', 'hudKazeShimocha', 'hudKazeToimen', 'hudKazeKamicha'];
+    const hudScoreIds = ['hudScoreJibun', 'hudScoreShimocha', 'hudScoreToimen', 'hudScoreKamicha'];
+    game.players.forEach((p, idx) => {
+      if (!p) return;
+      const hk = document.getElementById(hudKazeIds[idx]);
+      if (hk) {
+        hk.textContent = kazeMap[p.seatWind] || '東';
+        hk.classList.toggle('is-oya', p.seatWind === '1z');
+      }
+      const hs = document.getElementById(hudScoreIds[idx]);
+      if (hs) hs.textContent = p.score.toLocaleString();
+    });
+
     // スコア
     if (DOM.scoreJibun && game.players[0]) DOM.scoreJibun.textContent = game.players[0].score.toLocaleString();
     if (DOM.scoreShimocha && game.players[1]) DOM.scoreShimocha.textContent = game.players[1].score.toLocaleString();
@@ -4525,6 +4540,9 @@
       window.Mahjong3D.syncState({
         playerCount: game.playerCount,
         wallCount: game.wall ? game.wall.length : 0,
+        gateSeat: typeof game.gateOffset === 'number' ? game.gateOffset : 0,
+        diceSum: game.diceSum || 7,
+        doraIndicators: game.doraIndicators || [],
         riichiSticks: game.riichiSticks,
         clearMode: !!(game.rules && game.rules.clearMode),
         ryukyokuReveal: game.ryukyokuReveal,
@@ -4699,6 +4717,10 @@
   // 敵の副露 (鳴き) を専用枠に描画する。暗槓は両端を伏せる
   function renderEnemyMelds(playerIdx, container) {
     if (!container) return;
+    if (document.body.classList.contains('webgl-3d-active')) {
+      container.innerHTML = '';
+      return;
+    }
     const player = game.players[playerIdx];
     if (!player) return;
     container.innerHTML = '';

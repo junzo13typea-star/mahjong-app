@@ -32,6 +32,7 @@
   var diceMeshes = [];
   var activeDiceAnim = null;
   var cameraKick = 0;
+  var currentDrawWorldPos = { x: 0, y: 0.45, z: -4.15, rotY: 0 };
 
   var faceTexCache = {};
   var diceTexCache = {};
@@ -514,7 +515,7 @@
   function buildTable() {
     tableGroup = new THREE.Group();
 
-    var feltGeo = new THREE.PlaneGeometry(13.6, 13.6);
+    var feltGeo = new THREE.PlaneGeometry(16.6, 13.8);
     var feltMat = new THREE.MeshStandardMaterial({
       map: createFeltTexture(),
       roughness: 0.85,
@@ -525,13 +526,13 @@
     felt.receiveShadow = true;
     tableGroup.add(felt);
 
-    // マホガニー木枠
+    // マホガニー木枠（16:9画面の左右端まで広がるサイズ）
     var woodMat = new THREE.MeshStandardMaterial({ color: 0x3b1f09, roughness: 0.38, metalness: 0.12 });
     var frameBars = [
-      [0, 0.22, -7.05, 14.6, 0.44, 0.55],
-      [0, 0.22, 7.05, 14.6, 0.44, 0.55],
-      [-7.05, 0.22, 0, 0.55, 0.44, 13.6],
-      [7.05, 0.22, 0, 0.55, 0.44, 13.6]
+      [0, 0.22, -7.15, 17.7, 0.44, 0.55],
+      [0, 0.22, 7.15, 17.7, 0.44, 0.55],
+      [-8.55, 0.22, 0, 0.55, 0.44, 13.8],
+      [8.55, 0.22, 0, 0.55, 0.44, 13.8]
     ];
     frameBars.forEach(function (b) {
       var m = new THREE.Mesh(new THREE.BoxGeometry(b[3], b[4], b[5]), woodMat);
@@ -598,51 +599,99 @@
     if (!initialized || !webglSupported || !state) return;
     var isClearMode = !!state.clearMode;
 
-    // 1. 3D牌山（手牌の内側: ±4.05 に4辺配置。自分の手牌の奥に山がある自然な配置！）
+    // 1. 3D牌山（4辺×14幢=56幢=112枚、開門位置から時計回りに減り、王牌14枚＋ドラ表示牌を分離）
     clearGroup(wallsGroup);
-    var totalStacks = 48; // 4辺 × 12幢
-    var maxWall = state.playerCount === 3 ? 55 : 70;
-    var ratio = maxWall > 0 ? Math.max(0, Math.min(1, state.wallCount / maxWall)) : 0;
-    var activeTiles = Math.ceil(totalStacks * 2 * ratio);
-    var sides = [
-      { x: 0, z: -4.05, dx: -0.52, dz: 0, rotY: 0, count: 12 },           // 対面山
-      { x: -4.05, z: 0, dx: 0, dz: 0.52, rotY: Math.PI / 2, count: 12 },   // 上家山
-      { x: 0, z: 4.05, dx: 0.52, dz: 0, rotY: Math.PI, count: 12 },        // 自山（手前・自分手牌の奥）
-      { x: 4.05, z: 0, dx: 0, dz: -0.52, rotY: -Math.PI / 2, count: 12 }   // 下家山
+    var stacksPerSide = 14;
+    var totalStacks = stacksPerSide * 4; // 56幢
+    // 時計回り順: 0=自山(右→左), 1=上家山(下→上), 2=対面山(左→右), 3=下家山(上→下)
+    var cwSides = [
+      { x: 0, z: 4.15, dx: -0.49, dz: 0, rotY: Math.PI },
+      { x: -4.35, z: 0, dx: 0, dz: -0.49, rotY: Math.PI / 2 },
+      { x: 0, z: -4.15, dx: 0.49, dz: 0, rotY: 0 },
+      { x: 4.35, z: 0, dx: 0, dz: 0.49, rotY: -Math.PI / 2 }
     ];
-    var drawnIdx = 0;
-    sides.forEach(function (s) {
-      for (var i = 0; i < s.count; i++) {
-        for (var layer = 1; layer >= 0; layer--) {
-          if (drawnIdx >= activeTiles) continue;
-          drawnIdx++;
-          var m = createTileMesh(null, {
+    // gateSeat (0:自山, 1:下家, 2:対面, 3:上家) を時計回り辺番号へ変換
+    var gateToCwSide = { 0: 0, 3: 1, 2: 2, 1: 3 };
+    var startSide = gateToCwSide[state.gateSeat] || 0;
+    var diceOffset = Math.min(13, Math.max(2, state.diceSum || 7));
+    var breakStackIdx = (startSide * stacksPerSide + diceOffset) % totalStacks;
+
+    function stackPos(gIdx) {
+      var sIdx = Math.floor(gIdx / stacksPerSide);
+      var inSide = gIdx % stacksPerSide;
+      var s = cwSides[sIdx];
+      var off = inSide - (stacksPerSide - 1) / 2;
+      return {
+        x: s.x + off * s.dx,
+        z: s.z + off * s.dz,
+        rotY: s.rotY
+      };
+    }
+
+    // 1a. 王牌（開門位置から反時計回りに7幢=14枚、3幢目上段をドラ表示牌として表向きに）
+    var deadStacks = {};
+    var doraIndicators = state.doraIndicators || [];
+    for (var dk = 0; dk < 7; dk++) {
+      var dIdx = (breakStackIdx - 1 - dk + totalStacks) % totalStacks;
+      deadStacks[dIdx] = true;
+      var dp = stackPos(dIdx);
+      for (var dLayer = 1; dLayer >= 0; dLayer--) {
+        var isDoraFlip = (dLayer === 1 && dk >= 2 && (dk - 2) < doraIndicators.length);
+        var dTileCode = isDoraFlip ? doraIndicators[dk - 2] : null;
+        var dm = createTileMesh(dTileCode, {
+          isBackOnly: !isDoraFlip,
+          isClear: isClearMode,
+          isOpaqueBack: isClearMode && !isDoraFlip
+        });
+        dm.position.set(dp.x, TILE_D / 2 + dLayer * (TILE_D + 0.02), dp.z);
+        dm.rotation.set(isDoraFlip ? 0 : Math.PI, dp.rotY, 0);
+        wallsGroup.add(dm);
+      }
+    }
+
+    // 1b. ツモ山（残り49幢=98枚を時計回りに並べ、wallCount に応じて先頭から減らす）
+    var maxWall = state.playerCount === 3 ? 55 : 70;
+    var ratio = maxWall > 0 ? Math.max(0, Math.min(1, (state.wallCount || 0) / maxWall)) : 0;
+    var liveTotalTiles = 49 * 2;
+    var activeLiveTiles = Math.ceil(liveTotalTiles * ratio);
+    var drawnLiveTiles = liveTotalTiles - activeLiveTiles;
+    var nextDrawSet = false;
+
+    var liveSlot = 0;
+    for (var lk = 0; lk < totalStacks; lk++) {
+      var lIdx = (breakStackIdx + lk) % totalStacks;
+      if (deadStacks[lIdx]) continue;
+      var lp = stackPos(lIdx);
+      for (var lLayer = 1; lLayer >= 0; lLayer--) {
+        if (liveSlot >= drawnLiveTiles) {
+          var ly = TILE_D / 2 + lLayer * (TILE_D + 0.02);
+          if (!nextDrawSet) {
+            currentDrawWorldPos = { x: lp.x, y: ly, z: lp.z, rotY: lp.rotY };
+            nextDrawSet = true;
+          }
+          var lm = createTileMesh(null, {
             isBackOnly: true,
             isClear: isClearMode,
             isOpaqueBack: isClearMode
           });
-          var offset = (i - (s.count - 1) / 2);
-          m.position.set(
-            s.x + offset * s.dx,
-            TILE_D / 2 + layer * (TILE_D + 0.02),
-            s.z + offset * s.dz
-          );
-          m.rotation.set(Math.PI, s.rotY, 0);
-          wallsGroup.add(m);
+          lm.position.set(lp.x, ly, lp.z);
+          lm.rotation.set(Math.PI, lp.rotY, 0);
+          wallsGroup.add(lm);
         }
+        liveSlot++;
       }
-    });
+    }
 
-    // 2. 3D河（牌山のさらに内側: ±1.95）
+    // 2. 3D河（カメラ接近＋1.18倍拡大で捨て牌をくっきり表示）
     clearGroup(kawaGroup);
     if (latestRingMesh) latestRingMesh.visible = false;
     if (latestArrowMesh) latestArrowMesh.visible = false;
 
     var kawaBases = [
-      { x: -1.35, z: 2.08, dx: 0.54, dz: 0, rx: 0, rz: 0.74, rotY: 0 },
-      { x: 2.08, z: 1.35, dx: 0, dz: -0.54, rx: 0.74, rz: 0, rotY: Math.PI / 2 },
-      { x: 1.35, z: -2.08, dx: -0.54, dz: 0, rx: 0, rz: -0.74, rotY: Math.PI },
-      { x: -2.08, z: -1.35, dx: 0, dz: 0.54, rx: -0.74, rz: 0, rotY: -Math.PI / 2 }
+      { x: -1.55, z: 2.02, dx: 0.62, dz: 0, rx: 0, rz: 0.84, rotY: 0 },
+      { x: 2.22, z: 1.50, dx: 0, dz: -0.62, rx: 0.84, rz: 0, rotY: Math.PI / 2 },
+      { x: 1.55, z: -2.02, dx: -0.62, dz: 0, rx: 0, rz: -0.84, rotY: Math.PI },
+      { x: -2.22, z: -1.50, dx: 0, dz: 0.62, rx: -0.84, rz: 0, rotY: -Math.PI / 2 }
     ];
     (state.players || []).forEach(function (p, pIdx) {
       var b = kawaBases[pIdx];
@@ -654,6 +703,7 @@
           isClear: isClearMode && item.isClear !== false,
           isOpaqueBack: isClearMode && item.isClear === false
         });
+        m.scale.set(1.18, 1.0, 1.18);
         var px = b.x + col * b.dx + row * b.rx;
         var pz = b.z + col * b.dz + row * b.rz;
         m.position.set(px, TILE_D / 2, pz);
@@ -673,12 +723,17 @@
       });
     });
 
-    // 3. 3D相手手牌（一番外側・木枠寄り: ±5.65 に配置 → 山の奥になる！）
+    // 3. 3D相手手牌＆鳴き牌（副露）
     clearGroup(enemyGroup);
     var enemyBases = {
-      1: { x: 5.65, z: 0, dx: 0, dz: -0.54, rotY: -Math.PI / 2 },
-      2: { x: 0, z: -5.55, dx: -0.54, dz: 0, rotY: 0 },
-      3: { x: -5.65, z: 0, dx: 0, dz: 0.54, rotY: Math.PI / 2 }
+      1: { x: 5.95, z: 0, dx: 0, dz: -0.54, rotY: -Math.PI / 2 },
+      2: { x: 0, z: -5.45, dx: -0.54, dz: 0, rotY: 0 },
+      3: { x: -5.95, z: 0, dx: 0, dz: 0.54, rotY: Math.PI / 2 }
+    };
+    var meldBases = {
+      1: { x: 6.05, z: -4.45, dx: 0, dz: 0.54, rotY: Math.PI / 2 },
+      2: { x: -4.45, z: -5.45, dx: 0.54, dz: 0, rotY: Math.PI },
+      3: { x: -6.05, z: 4.45, dx: 0, dz: -0.54, rotY: -Math.PI / 2 }
     };
     (state.players || []).forEach(function (p, pIdx) {
       if (pIdx === 0) return;
@@ -708,19 +763,61 @@
         tileMesh.rotation.x = revealed ? 0 : (showFace ? Math.PI / 2 : -Math.PI / 2);
         enemyGroup.add(tileMesh);
       }
+
+      // 相手鳴き牌（ポン・チー・カン・抜北）
+      var mb = meldBases[pIdx];
+      if (mb && p.melds && p.melds.length) {
+        var mCursor = 0;
+        p.melds.forEach(function (meld) {
+          var tiles = meld.tiles || [];
+          tiles.forEach(function (mt, mIdx) {
+            var mm = createTileMesh(mt, {
+              isClear: isClearMode,
+              isOpaqueBack: false
+            });
+            var isSideways = (mIdx === 0 && meld.type !== 'ankan');
+            mm.position.set(
+              mb.x + mCursor * mb.dx,
+              TILE_D / 2,
+              mb.z + mCursor * mb.dz
+            );
+            mm.rotation.y = mb.rotY + (isSideways ? Math.PI / 2 : 0);
+            enemyGroup.add(mm);
+            mCursor += isSideways ? 1.25 : 1.0;
+          });
+          mCursor += 0.35;
+        });
+      }
     });
 
-    // 4. 3Dリーチ棒
+    // 4. 3Dリーチ棒（リーチ宣言者の河の前に赤点入り1000点棒を配置）
     clearGroup(sticksGroup);
-    for (var rs = 0; rs < Math.min(4, state.riichiSticks || 0); rs++) {
-      var stick = new THREE.Mesh(
-        new THREE.BoxGeometry(0.95, 0.08, 0.16),
-        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 })
+    var stickPosByPlayer = [
+      { x: 0, z: 1.50, rotY: 0 },
+      { x: 1.65, z: 0, rotY: Math.PI / 2 },
+      { x: 0, z: -1.50, rotY: 0 },
+      { x: -1.65, z: 0, rotY: Math.PI / 2 }
+    ];
+    (state.players || []).forEach(function (p, pIdx) {
+      if (!p || !p.isRiichi) return;
+      var sp = stickPosByPlayer[pIdx];
+      if (!sp) return;
+      var sg = new THREE.Group();
+      var body = new THREE.Mesh(
+        new THREE.BoxGeometry(1.05, 0.08, 0.16),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 })
       );
-      stick.position.set((rs - 1.5) * 0.25, 0.14, 1.48);
-      stick.castShadow = true;
-      sticksGroup.add(stick);
-    }
+      body.castShadow = true;
+      sg.add(body);
+      var redDot = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.05, 0.05, 0.09, 12),
+        new THREE.MeshBasicMaterial({ color: 0xdc2626 })
+      );
+      sg.add(redDot);
+      sg.position.set(sp.x, 0.06, sp.z);
+      sg.rotation.y = sp.rotY;
+      sticksGroup.add(sg);
+    });
   }
 
   // ---------- 臨場感ある3D手仕草アニメーション ----------
@@ -748,18 +845,19 @@
     };
   }
 
-  // 山から手元へ牌が滑らかに飛翔するツモ演出（雀魂・天鳳型）
+  // 実際の開門ツモ位置から対象プレイヤーの手元へ牌が滑らかに飛翔するツモ演出
   function playTsumoGesture(playerIdx) {
     if (!initialized || !webglSupported) return;
     var o = SEAT_ORIGINS[playerIdx] || SEAT_ORIGINS[0];
+    var src = currentDrawWorldPos || { x: 0, y: 0.45, z: -4.15 };
     activeTileAnim = {
       kind: 'tsumo',
       startTime: performance.now(),
       duration: 340,
-      fromX: o.x * 0.65, fromY: 0.55, fromZ: o.z * 0.65,
+      fromX: src.x, fromY: src.y + 0.15, fromZ: src.z,
       toX: o.x * 0.92, toY: 0.35, toZ: o.z * 0.92,
       rotY: o.rotY,
-      arcHeight: 0.55,
+      arcHeight: 0.75,
       ringFired: false
     };
   }
@@ -798,8 +896,8 @@
 
     if (cameraKick > 0.001) {
       cameraKick *= 0.92;
-      camera.position.set(0, 12.6 - cameraKick * 0.7, 11.2 - cameraKick * 0.7);
-      camera.lookAt(0, 0, 0.3);
+      camera.position.set(0, 9.6 - cameraKick * 0.5, 8.8 - cameraKick * 0.5);
+      camera.lookAt(0, 0, 0.45);
     }
 
     // 牌の放物線飛翔＆着卓バウンドアニメーション（雀魂・天鳳型）
@@ -903,9 +1001,9 @@
       }
 
       scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(39, 16 / 9, 0.1, 100);
-      camera.position.set(0, 12.6, 11.2);
-      camera.lookAt(0, 0, 0.3);
+      camera = new THREE.PerspectiveCamera(44, 16 / 9, 0.1, 100);
+      camera.position.set(0, 9.6, 8.8);
+      camera.lookAt(0, 0, 0.45);
 
       var amb = new THREE.AmbientLight(0xf8fafc, 0.58);
       scene.add(amb);

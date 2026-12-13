@@ -977,8 +977,17 @@ body.webgl-3d-active #tab-game .mahjong-table-mat::after {
 body.webgl-3d-active #tab-game .table-wall,
 body.webgl-3d-active #tab-game .kawa-row,
 body.webgl-3d-active #tab-game .kawa-col,
-body.webgl-3d-active #tab-game .enemy-hand-wrap {
-  visibility: hidden !important;
+body.webgl-3d-active #tab-game .enemy-hand-wrap,
+body.webgl-3d-active #tab-game .enemy-melds-wrap {
+  display: none !important;
+}
+body.webgl-3d-active #tab-game .mahjong-table-viewport,
+body.webgl-3d-active #tab-game .mahjong-table-mat,
+body.webgl-3d-active #tab-game .table-middle-row,
+body.webgl-3d-active #tab-game .table-seat {
+  overflow: visible !important;
+  transform: none !important;
+  max-width: none !important;
 }
 /* 3D空間上のサイコロを主役にするためHTMLの2Dサイコロ箱は隠す */
 body.webgl-3d-active .dice-throw-stage {
@@ -990,10 +999,74 @@ body.webgl-3d-active .dice-overlay.dice-table-stage {
 body.webgl-3d-active #tab-game .center-compass-box {
   pointer-events: auto;
   position: fixed;
-  top: 41.5%;
+  top: 42%;
   left: 50%;
-  transform: translate(-50%, -50%) scale(0.58);
+  transform: translate(-50%, -50%) scale(0.56);
   z-index: 15;
+}
+body.webgl-3d-active #tab-game .player-info-card.compact-avatar {
+  pointer-events: auto;
+  background: rgba(15, 23, 42, 0.90);
+  border: 1px solid rgba(251, 191, 36, 0.38);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+body.webgl-3d-active #tab-game .seat-kamicha .player-info-card.compact-avatar {
+  position: fixed;
+  left: 14px;
+  top: 44%;
+  transform: translateY(-50%);
+  z-index: 20;
+}
+body.webgl-3d-active #tab-game .seat-shimocha .player-info-card.compact-avatar {
+  position: fixed;
+  right: 14px;
+  top: 44%;
+  transform: translateY(-50%);
+  z-index: 20;
+}
+.hud-name-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.hud-score-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.hud-seat-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  flex-shrink: 0;
+}
+.hud-seat-badge.is-oya {
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  color: #fef08a;
+  border-color: #fbbf24;
+}
+.hud-seat-score {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fde047;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+@media (max-height: 460px) {
+  .hud-seat-score { font-size: 12px; }
+  .hud-seat-badge { width: 16px; height: 16px; font-size: 10px; }
 }
 body.webgl-3d-active #tab-game .player-info-card.compact-avatar {
   pointer-events: auto;

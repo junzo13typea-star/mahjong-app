@@ -21,7 +21,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="css/game-redesign.css">
+  <link rel="stylesheet" href="css/game-redesign.css?v=79">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
@@ -812,10 +812,15 @@
               <div class="player-info-card compact-avatar">
                 <span class="player-avatar" data-avatar-for="2">🧑‍💻</span>
                 <div class="player-details">
-                  <span class="player-name">CPU レン</span>
-                  <span class="cpu-style-tag cpu-style-attack">攻撃型</span>
-                  <span class="rank-gap" id="rankGapToimen"></span>
-                  <span class="riichi-flag" id="riichiFlagToimen" style="display:none;">🚩立直</span>
+                  <div class="hud-name-row">
+                    <span class="hud-seat-badge" id="hudKazeToimen">北</span>
+                    <span class="player-name">CPU レン</span>
+                  </div>
+                  <div class="hud-score-row">
+                    <span class="hud-seat-score" id="hudScoreToimen">25,000</span>
+                    <span class="rank-gap" id="rankGapToimen"></span>
+                    <span class="riichi-flag" id="riichiFlagToimen" style="display:none;">立直</span>
+                  </div>
                 </div>
               </div>
               <div class="enemy-hand-wrap" id="handToimen"></div>
@@ -829,10 +834,15 @@
                 <div class="player-info-card compact-avatar">
                   <span class="player-avatar" data-avatar-for="3">🧓</span>
                   <div class="player-details">
-                    <span class="player-name">CPU 龍馬</span>
-                    <span class="cpu-style-tag cpu-style-defense">守備型</span>
-                    <span class="rank-gap" id="rankGapKamicha"></span>
-                    <span class="riichi-flag" id="riichiFlagKamicha" style="display:none;">🚩立直</span>
+                    <div class="hud-name-row">
+                      <span class="hud-seat-badge" id="hudKazeKamicha">西</span>
+                      <span class="player-name">CPU 龍馬</span>
+                    </div>
+                    <div class="hud-score-row">
+                      <span class="hud-seat-score" id="hudScoreKamicha">25,000</span>
+                      <span class="rank-gap" id="rankGapKamicha"></span>
+                      <span class="riichi-flag" id="riichiFlagKamicha" style="display:none;">立直</span>
+                    </div>
                   </div>
                 </div>
                 <div class="enemy-hand-wrap vertical" id="handKamicha"></div>
@@ -888,10 +898,15 @@
                 <div class="player-info-card compact-avatar">
                   <span class="player-avatar" data-avatar-for="1">👩‍💼</span>
                   <div class="player-details">
-                    <span class="player-name">CPU 葵</span>
-                    <span class="cpu-style-tag cpu-style-balance">バランス型</span>
-                    <span class="rank-gap" id="rankGapShimocha"></span>
-                    <span class="riichi-flag" id="riichiFlagShimocha" style="display:none;">🚩立直</span>
+                    <div class="hud-name-row">
+                      <span class="hud-seat-badge" id="hudKazeShimocha">南</span>
+                      <span class="player-name">CPU 葵</span>
+                    </div>
+                    <div class="hud-score-row">
+                      <span class="hud-seat-score" id="hudScoreShimocha">25,000</span>
+                      <span class="rank-gap" id="rankGapShimocha"></span>
+                      <span class="riichi-flag" id="riichiFlagShimocha" style="display:none;">立直</span>
+                    </div>
                   </div>
                 </div>
                 <div class="enemy-hand-wrap vertical" id="handShimocha"></div>
@@ -934,8 +949,14 @@
               <div class="player-info-card compact-avatar jibun-avatar-card">
                 <span class="player-avatar" data-avatar-for="0">🧑</span>
                 <div class="player-details">
-                  <span class="player-name">あなた</span>
-                  <span class="riichi-flag" id="riichiFlagJibun" style="display:none;">🚩立直</span>
+                  <div class="hud-name-row">
+                    <span class="hud-seat-badge is-oya" id="hudKazeJibun">東</span>
+                    <span class="player-name">あなた</span>
+                  </div>
+                  <div class="hud-score-row">
+                    <span class="hud-seat-score" id="hudScoreJibun">25,000</span>
+                    <span class="riichi-flag" id="riichiFlagJibun" style="display:none;">立直</span>
+                  </div>
                 </div>
               </div>
               <div class="jibun-inline-quick" id="jibunQuickBar">

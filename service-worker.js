@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v75'; // FIX: 中央点数表縮小＆位置調整でトイメン捨て牌の被り解消
+const CACHE_NAME = 'mahjong-ai-v79'; // FIX: CSSキャッシュバスト(?v=79)＆3D時2D鳴き描画スキップ
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
