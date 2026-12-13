@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v90'; // FIX: 透明牌depthWrite無効化＆Webフォント読み込み前Canvas空白描画防止
+const CACHE_NAME = 'mahjong-ai-v91'; // PERF: Fire TV向け3D軽量化（影パス無効・マテリアル/牌山キャッシュ・ポリゴン削減・FPS制御）
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

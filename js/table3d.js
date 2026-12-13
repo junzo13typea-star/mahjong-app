@@ -41,7 +41,12 @@
   var isDraggingCamera = false;
 
   var faceTexCache = {};
+  var faceMatCache = {};
   var diceTexCache = {};
+  var lastWallSignature = '';
+  var lastRenderMs = 0;
+  var needsRender = true;
+  var isLowPowerDevice = (typeof navigator !== 'undefined') && /AFT|Silk|Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '');
   var sharedTileBodyGeo = null;
   var sharedTileBackGeo = null;
   var sharedFacePlaneGeo = null;
@@ -440,22 +445,24 @@
     shape.lineTo(-w / 2, -h / 2 + r);
     shape.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
 
-    // 象牙本体（上側約68%）
+    // 象牙本体（上側約68%・軽量ポリゴン設定）
     sharedTileBodyGeo = new THREE.ExtrudeGeometry(shape, {
       depth: TILE_D * 0.64,
+      curveSegments: 3,
       bevelEnabled: true,
-      bevelSegments: 2,
+      bevelSegments: 1,
       steps: 1,
       bevelSize: 0.02,
       bevelThickness: 0.02
     });
     sharedTileBodyGeo.rotateX(-Math.PI / 2);
 
-    // 竹/琥珀背面層（下側約32%）
+    // 竹/琥珀背面層（下側約32%・軽量ポリゴン設定）
     sharedTileBackGeo = new THREE.ExtrudeGeometry(shape, {
       depth: TILE_D * 0.30,
+      curveSegments: 3,
       bevelEnabled: true,
-      bevelSegments: 2,
+      bevelSegments: 1,
       steps: 1,
       bevelSize: 0.018,
       bevelThickness: 0.018
@@ -495,26 +502,28 @@
     // 背面層（下）
     var backMesh = new THREE.Mesh(sharedTileBackGeo, backMat);
     backMesh.position.y = -TILE_D / 2 + 0.02;
-    backMesh.castShadow = true;
-    backMesh.receiveShadow = true;
     group.add(backMesh);
 
     // 象牙本体層（上）
     var bodyMesh = new THREE.Mesh(sharedTileBodyGeo, bodyMat);
     bodyMesh.position.y = -TILE_D / 2 + TILE_D * 0.34;
-    bodyMesh.castShadow = true;
-    bodyMesh.receiveShadow = true;
     group.add(bodyMesh);
 
     if (!isBackOnly) {
-      var tex = getFaceTexture(tileCode || '1m', isClear);
-      var faceMat = new THREE.MeshStandardMaterial({
-        map: tex,
-        transparent: true,
-        opacity: isClear ? 0.94 : 1.0,
-        roughness: isClear ? 0.35 : 0.78,
-        metalness: 0.0
-      });
+      var code = tileCode || '1m';
+      var matKey = code + (isClear ? '_c' : '_n');
+      var faceMat = faceMatCache[matKey];
+      if (!faceMat) {
+        var tex = getFaceTexture(code, isClear);
+        faceMat = new THREE.MeshStandardMaterial({
+          map: tex,
+          transparent: true,
+          opacity: isClear ? 0.94 : 1.0,
+          roughness: isClear ? 0.35 : 0.78,
+          metalness: 0.0
+        });
+        faceMatCache[matKey] = faceMat;
+      }
       var faceMesh = new THREE.Mesh(sharedFacePlaneGeo, faceMat);
       faceMesh.position.y = TILE_D / 2 + 0.025;
       group.add(faceMesh);
@@ -689,12 +698,16 @@
   function syncState(state) {
     if (!initialized || !webglSupported || !state) return;
     lastSyncedState = state;
+    needsRender = true;
     var isClearMode = !!state.clearMode;
 
-    // 1. 3D牌山: 透明牌モード時はドラ王牌(7幢)のみ表示し、通常モード時は4辺の牌山(開門から時計回り減少＋王牌ドラ)を表示
-    clearGroup(wallsGroup);
+    // 1. 3D牌山: 透明牌モード時はドラ王牌(7幢)のみ表示し、通常モード時は4辺の牌山を表示（変化がなければ再構築をスキップ）
     var doraIndicators = state.doraIndicators || [];
-    if (isClearMode) {
+    var wallSig = [isClearMode ? 1 : 0, state.wallCount || 0, state.gateSeat || 0, state.diceSum || 7, state.playerCount || 4, doraIndicators.join(',')].join('|');
+    if (wallSig !== lastWallSignature) {
+      lastWallSignature = wallSig;
+      clearGroup(wallsGroup);
+      if (isClearMode) {
       for (var dk = 0; dk < 7; dk++) {
         var wx = 4.20;
         var wz = -1.95 + dk * 0.50;
@@ -772,6 +785,7 @@
           liveSlot++;
         }
       }
+    }
     }
 
     // 2. 3D河（カメラ接近＋1.18倍拡大で捨て牌をくっきり表示）
@@ -941,6 +955,7 @@
 
   function playDiceRoll(dealerIdx, r1, r2) {
     if (!initialized || !webglSupported) return;
+    needsRender = true;
     var o = SEAT_ORIGINS[dealerIdx] || SEAT_ORIGINS[0];
     cameraKick = 0.45;
 
@@ -959,6 +974,7 @@
   // 実際の開門ツモ位置から対象プレイヤーの手元へ牌が滑らかに飛翔するツモ演出
   function playTsumoGesture(playerIdx) {
     if (!initialized || !webglSupported) return;
+    needsRender = true;
     var o = SEAT_ORIGINS[playerIdx] || SEAT_ORIGINS[0];
     var src = currentDrawWorldPos || { x: 0, y: 0.45, z: -4.15 };
     activeTileAnim = {
@@ -976,6 +992,7 @@
   // 手元から河へ放物線を描いて着卓し、衝撃波リングが広がる打牌演出
   function playDiscardGesture(playerIdx, isRiichi) {
     if (!initialized || !webglSupported) return;
+    needsRender = true;
     var o = SEAT_ORIGINS[playerIdx] || SEAT_ORIGINS[0];
     if (isRiichi) cameraKick = 0.5;
     activeTileAnim = {
@@ -992,6 +1009,7 @@
 
   function resize() {
     if (!renderer || !camera || !canvasEl) return;
+    needsRender = true;
     var parent = canvasEl.parentElement;
     var w = parent ? parent.clientWidth : window.innerWidth;
     var h = parent ? parent.clientHeight : window.innerHeight;
@@ -1004,6 +1022,25 @@
   function animate(now) {
     animFrameId = requestAnimationFrame(animate);
     if (!renderer || !scene || !camera) return;
+
+    var hasActiveAnim = !!(
+      activeTileAnim ||
+      activeDiceAnim ||
+      impactRings.length > 0 ||
+      isDraggingCamera ||
+      cameraKick > 0.001 ||
+      Math.abs(orbitYaw) > 0.001 ||
+      Math.abs(orbitPitch) > 0.001 ||
+      Math.abs(targetOrbitYaw) > 0.001 ||
+      Math.abs(targetOrbitPitch) > 0.001
+    );
+    var arrowVisible = !!(latestArrowMesh && latestArrowMesh.visible);
+    if (!needsRender && !hasActiveAnim && !arrowVisible) return;
+    // Fire TV / モバイル環境では描画間隔を制御してGPU負荷・発熱を抑える
+    var minInterval = hasActiveAnim ? (isLowPowerDevice ? 28 : 0) : (isLowPowerDevice ? 80 : 32);
+    if (!needsRender && (now - lastRenderMs) < minInterval) return;
+    lastRenderMs = now;
+    needsRender = false;
 
     if (cameraKick > 0.001) {
       cameraKick *= 0.92;
@@ -1119,10 +1156,14 @@
     if (!canvasEl) return false;
 
     try {
-      renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, alpha: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer = new THREE.WebGLRenderer({
+        canvas: canvasEl,
+        antialias: !isLowPowerDevice,
+        alpha: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setPixelRatio(isLowPowerDevice ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.shadowMap.enabled = false;
       if (THREE.ACESFilmicToneMapping) {
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 0.78;
@@ -1133,19 +1174,16 @@
       camera.position.set(0, 9.6, 8.8);
       camera.lookAt(0, 0, 0.45);
 
-      var amb = new THREE.AmbientLight(0xf1f5f9, 0.42);
+      var amb = new THREE.AmbientLight(0xf1f5f9, 0.46);
       scene.add(amb);
 
-      var spot = new THREE.SpotLight(0xfffbeb, 0.44);
+      var spot = new THREE.SpotLight(0xfffbeb, 0.48);
       spot.position.set(-3.5, 14, -4);
       spot.angle = Math.PI / 2.8;
       spot.penumbra = 0.55;
-      spot.castShadow = true;
-      spot.shadow.mapSize.width = 1024;
-      spot.shadow.mapSize.height = 1024;
       scene.add(spot);
 
-      var rim = new THREE.DirectionalLight(0xa7f3d0, 0.18);
+      var rim = new THREE.DirectionalLight(0xa7f3d0, 0.22);
       rim.position.set(6, 7, 5);
       scene.add(rim);
 
@@ -1194,6 +1232,8 @@
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(function () {
           faceTexCache = {};
+          faceMatCache = {};
+          lastWallSignature = '';
           if (lastSyncedState) syncState(lastSyncedState);
         });
       }
