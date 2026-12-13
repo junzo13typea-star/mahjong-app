@@ -2816,9 +2816,10 @@
     }
     sortPlayerHand(player);
 
+    const isRiichiDeclTile = !!(player.ippatsuDeclarationPending || (player.isRiichi && !player.kawa.some(k => k.isRiichi && !k.isCalled)));
     player.kawa.push({
       tile,
-      isRiichi: player.isRiichi && player.kawa.length === 0,
+      isRiichi: isRiichiDeclTile,
       isTsumogiri,
       isClear: discardClear
     });
@@ -2844,7 +2845,7 @@
     game.lastDiscarder = playerIdx;
 
     // 演出: 河の最新牌に登場アニメを付けるための印 + 打牌音 + CPU打牌ポップ + 3D手打牌仕草
-    const isRiichiDecl = !!(player.ippatsuDeclarationPending || (player.isRiichi && player.kawa.length === 1));
+    const isRiichiDecl = isRiichiDeclTile;
     if (window.Mahjong3D && typeof window.Mahjong3D.playDiscardGesture === 'function') {
       window.Mahjong3D.playDiscardGesture(playerIdx, isRiichiDecl);
     }

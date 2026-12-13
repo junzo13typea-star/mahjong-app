@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v96'; // UI: ドラ表示牌を42x58・文字サイズ1.38remへ大幅拡大
+const CACHE_NAME = 'mahjong-ai-v97'; // FIX: リーチ宣言牌の横向き判定バグ修正＆SWをNetwork-First化して即時反映
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -52,17 +52,13 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request).then((response) => {
-        // 同一オリジンの成功応答はランタイムキャッシュへ保存し、次回以降オフラインでも使えるようにする
-        const isSameOrigin = new URL(request.url).origin === self.location.origin;
-        if (response && response.status === 200 && isSameOrigin) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-        }
-        return response;
-      });
-    })
+    fetch(request).then((response) => {
+      const isSameOrigin = new URL(request.url).origin === self.location.origin;
+      if (response && response.status === 200 && isSameOrigin) {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+      }
+      return response;
+    }).catch(() => caches.match(request))
   );
 });
