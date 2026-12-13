@@ -1,20 +1,135 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
-        <shape android:shape="rectangle">
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+
+    <!-- 深緑ラグジュアリー卓背景 -->
+    <path android:pathData="M0,0 L320,0 L320,180 L0,180 Z">
+        <aapt:attr name="android:fillColor">
             <gradient
-                android:angle="135"
-                android:startColor="#064e3b"
-                android:endColor="#022219" />
-            <corners android:radius="12dp" />
-            <stroke android:width="3dp" android:color="#fbbf24" />
-        </shape>
-    </item>
-    <item android:left="110dp" android:right="110dp" android:top="34dp" android:bottom="34dp">
-        <shape android:shape="rectangle">
-            <solid android:color="#f5f2eb" />
-            <corners android:radius="10dp" />
-            <stroke android:width="3dp" android:color="#d97706" />
-        </shape>
-    </item>
-</layer-list>
+                android:endX="320"
+                android:endY="180"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear">
+                <item android:color="#0A5C43" android:offset="0.0" />
+                <item android:color="#053B2B" android:offset="0.55" />
+                <item android:color="#021D15" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 上下ゴールド装飾ライン -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M0,0 L320,0 L320,4 L0,4 Z" />
+    <path
+        android:fillColor="#D97706"
+        android:pathData="M0,176 L320,176 L320,180 L0,180 Z" />
+
+    <!-- 内側控えめゴールド枠 -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M10,10 L310,10 L310,170 L10,170 Z"
+        android:strokeColor="#55FBBF24"
+        android:strokeWidth="1.2" />
+
+    <!-- 左側: 「雀聖AI」エンブレム＆タイトル文字 -->
+    <!-- 雀 -->
+    <path
+        android:fillColor="#FEF08A"
+        android:pathData="M34,54 L66,54 L66,59 L34,59 Z M47,44 L53,44 L53,68 L47,68 Z M38,48 L43,48 L43,64 L38,64 Z M57,48 L62,48 L62,64 L57,64 Z M32,70 L68,70 L68,75 L32,75 Z M36,75 L64,75 L64,106 L36,106 Z M41,80 L41,86 L59,86 L59,80 Z M41,90 L41,96 L59,96 L59,90 Z M41,100 L41,102 L59,102 L59,100 Z" />
+    <!-- 聖 -->
+    <path
+        android:fillColor="#FDE047"
+        android:pathData="M78,46 L96,46 L96,51 L78,51 Z M81,51 L81,74 L86,74 L86,51 Z M93,51 L93,74 L97,74 L97,51 Z M85,56 L93,56 L93,60 L85,60 Z M85,64 L93,64 L93,68 L85,68 Z M76,74 L99,70 L99,75 L76,79 Z M101,48 L118,48 L118,74 L101,74 Z M106,53 L106,69 L113,69 L113,53 Z M80,83 L116,83 L116,88 L80,88 Z M95,77 L101,77 L101,105 L95,105 Z M83,92 L113,92 L113,97 L83,97 Z M76,101 L120,101 L120,106 L76,106 Z" />
+    <!-- A I バッジ -->
+    <path
+        android:fillColor="#DC2626"
+        android:pathData="M130,52 L172,52 Q178,52 178,58 L178,96 Q178,102 172,102 L130,102 Q124,102 124,96 L124,58 Q124,52 130,52 Z"
+        android:strokeColor="#FBBF24"
+        android:strokeWidth="2" />
+    <!-- A -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M141,62 L147,62 L156,92 L150,92 L148,85 L139,85 L137,92 L131,92 Z M144,69 L140,80 L147,80 Z" />
+    <!-- I -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M161,62 L169,62 L169,67 L167,67 L167,87 L169,87 L169,92 L161,92 L161,87 L163,87 L163,67 L161,67 Z" />
+
+    <!-- サブタイトル帯 -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M34,118 L176,118 L176,121 L34,121 Z" />
+    <path
+        android:fillColor="#A7F3D0"
+        android:pathData="M34,132 L148,132 L148,135 L34,135 Z" />
+
+    <!-- 右側: 立体麻雀牌2枚（「中」と「一筒」） -->
+    <!-- 牌1（奥: 一筒・少し左傾） -->
+    <group
+        android:pivotX="235"
+        android:pivotY="95"
+        android:rotation="-10">
+        <!-- 影 -->
+        <path
+            android:fillColor="#66000000"
+            android:pathData="M204,44 L256,44 Q264,44 264,52 L264,138 Q264,146 256,146 L204,146 Q196,146 196,138 L196,52 Q196,44 204,44 Z" />
+        <!-- 琥珀背面層 -->
+        <path
+            android:fillColor="#D97706"
+            android:pathData="M202,42 L254,42 Q262,42 262,50 L262,138 Q262,146 254,146 L202,146 Q194,146 194,138 L194,50 Q194,42 202,42 Z" />
+        <!-- 象牙表面 -->
+        <path
+            android:fillColor="#F5F2EB"
+            android:pathData="M202,38 L254,38 Q262,38 262,46 L262,126 Q262,134 254,134 L202,134 Q194,134 194,126 L194,46 Q194,38 202,38 Z"
+            android:strokeColor="#CBD5E1"
+            android:strokeWidth="1.2" />
+        <!-- 一筒図柄 -->
+        <path
+            android:fillColor="#16386B"
+            android:pathData="M228,64 A22,22 0 1,1 227.9,64 Z" />
+        <path
+            android:fillColor="#F8FAFC"
+            android:pathData="M228,70 A16,16 0 1,1 227.9,70 Z" />
+        <path
+            android:fillColor="#1E4631"
+            android:pathData="M228,73 A13,13 0 1,1 227.9,73 Z" />
+        <path
+            android:fillColor="#F8FAFC"
+            android:pathData="M228,79 A7,7 0 1,1 227.9,79 Z" />
+        <path
+            android:fillColor="#C41E1E"
+            android:pathData="M228,81 A5,5 0 1,1 227.9,81 Z" />
+    </group>
+
+    <!-- 牌2（手前: 赤「中」・少し右傾） -->
+    <group
+        android:pivotX="268"
+        android:pivotY="98"
+        android:rotation="8">
+        <!-- 影 -->
+        <path
+            android:fillColor="#88000000"
+            android:pathData="M239,49 L291,49 Q299,49 299,57 L299,143 Q299,151 291,151 L239,151 Q231,151 231,143 L231,57 Q231,49 239,49 Z" />
+        <!-- 琥珀背面層 -->
+        <path
+            android:fillColor="#D97706"
+            android:pathData="M236,47 L288,47 Q296,47 296,55 L296,143 Q296,151 288,151 L236,151 Q228,151 228,143 L228,55 Q228,47 236,47 Z" />
+        <!-- 象牙表面 -->
+        <path
+            android:fillColor="#FAF8F3"
+            android:pathData="M236,42 L288,42 Q296,42 296,50 L296,130 Q296,138 288,138 L236,138 Q228,138 228,130 L228,50 Q228,42 236,42 Z"
+            android:strokeColor="#E2E8F0"
+            android:strokeWidth="1.2" />
+        <!-- 朱赤「中」 -->
+        <path
+            android:fillColor="#C41E1E"
+            android:pathData="M242,74 L282,74 L282,99 L242,99 Z M249,81 L249,92 L275,92 L275,81 Z M259,57 L265,57 L265,123 L259,123 Z" />
+    </group>
+
+</vector>
