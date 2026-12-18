@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v98'; // UI: 中央の局数・残り牌数プレートを約1.4倍に拡大
+const CACHE_NAME = 'mahjong-ai-v99'; // Fire TV指摘: 対面副露をHUDに隠れない位置へ＋初期選択をリーチ/ロン/ツモ優先
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

@@ -133,13 +133,17 @@
     var list = getFocusableList();
     if (!list.length) return;
 
-    // 初期フォーカス先を決定（アクションバー時はスキップ、手牌時は一番右のツモ牌）
+    // 初期フォーカス先を決定（アクションバー時はロン>ツモ>リーチ>スキップ、
+    // ポン/チーのみの時は誤鳴き防止でスキップ。手牌時は一番右のツモ牌）
     function getDefaultFocusEl() {
       if (document.body.classList.contains('fs-mode')) {
         var actionBar = document.getElementById('gameActionBar');
         if (actionBar && isVisible(actionBar)) {
-          var passBtn = document.getElementById('btnActionPass');
-          if (passBtn && isVisible(passBtn)) return passBtn;
+          var priorityIds = ['btnActionRon', 'btnActionTsumo', 'btnActionRiichi', 'btnActionPass'];
+          for (var pi = 0; pi < priorityIds.length; pi++) {
+            var btn = document.getElementById(priorityIds[pi]);
+            if (btn && isVisible(btn)) return btn;
+          }
         }
         var tsumoTile = document.querySelector('#jibunTsumoTile .mj-tile');
         if (tsumoTile && isVisible(tsumoTile)) return tsumoTile;
@@ -202,6 +206,13 @@
   }
 
   window.MahjongTvRemote = {
+    pickDefaultActionId: function (visibleIds) {
+      var priority = ['btnActionRon', 'btnActionTsumo', 'btnActionRiichi', 'btnActionPass'];
+      for (var i = 0; i < priority.length; i++) {
+        if (visibleIds && visibleIds.indexOf(priority[i]) !== -1) return priority[i];
+      }
+      return 'btnActionPass';
+    },
     clearFocusRing: clearFocusRing,
     isTvOrDesktopNoCamera: isTvOrDesktopNoCamera
   };

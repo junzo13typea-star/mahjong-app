@@ -889,7 +889,7 @@
     };
     var meldBases = {
       1: { x: 6.18, z: -4.95, ux: 0, uz: 1, rotY: Math.PI / 2 },
-      2: { x: -4.95, z: -5.45, ux: 1, uz: 0, rotY: Math.PI },
+      2: { x: -4.95, z: -4.50, ux: 1, uz: 0, rotY: Math.PI }, // 対面副露は手牌(z=-5.45)の内側に置き、左上ドラHUD・アバターに隠れないようにする
       3: { x: -6.18, z: 4.95, ux: 0, uz: -1, rotY: -Math.PI / 2 }
     };
     (state.players || []).forEach(function (p, pIdx) {
