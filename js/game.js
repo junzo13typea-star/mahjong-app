@@ -5151,16 +5151,12 @@
 
   function countDora(tiles, indicators) {
     let count = 0;
-    indicators.forEach(ind => {
+    (indicators || []).forEach(ind => {
       const target = getNextDoraTile(ind);
-      tiles.forEach(t => {
+      (tiles || []).forEach(t => {
         const raw = window.normalizeTile ? window.normalizeTile(t) : t;
         if (raw === target) count++;
       });
-    });
-    // 赤ドラは表示牌の枚数に関わらず1枚につき1つ
-    tiles.forEach(t => {
-      if (t.endsWith('r')) count++;
     });
     return count;
   }

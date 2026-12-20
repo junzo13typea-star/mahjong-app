@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v111'; // 牌の重なり・見切れ解消: 河3段目と牌山の干渉を分離・手牌下部の余白確保
+const CACHE_NAME = 'mahjong-ai-v113'; // ドラ・裏ドラ計算バグ修正: countDora内の赤ドラ二重/三重加算を撤廃
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

@@ -1133,7 +1133,7 @@
     var meldBases = {
       0: { x: 5.75, z: 5.05, ux: -1, uz: 0, rotY: 0 }, // 自分の副露を卓上の右下へ3D配置
       1: { x: 6.18, z: -4.95, ux: 0, uz: 1, rotY: Math.PI / 2 },
-      2: { x: -4.95, z: -4.50, ux: 1, uz: 0, rotY: Math.PI }, // 対面副露は手牌(z=-5.45)の内側に置き、左上ドラHUD・アバターに隠れないようにする
+      2: { x: -3.65, z: -5.45, ux: -1, uz: 0, rotY: Math.PI }, // 対面副露はレン手牌左側へ逃がし、奥・左牌山と完全に分離
       3: { x: -6.18, z: 4.95, ux: 0, uz: -1, rotY: -Math.PI / 2 }
     };
     (state.players || []).forEach(function (p, pIdx) {
