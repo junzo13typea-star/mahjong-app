@@ -1641,7 +1641,7 @@ body.firetv-mode #tab-game #jibunTsumoTile .mj-tile.tv-focused {
 /* 3. アクションバーの市販ゲーム風大型エンブレムボタン */
 #tab-game #gameActionBar button {
   position: relative;
-  font-family: "Yuji Mai", "Shippori Mincho", "Noto Sans JP", sans-serif !important;
+  font-family: "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif !important;
   font-weight: 900 !important;
   letter-spacing: 0.08em;
   border-radius: 10px !important;

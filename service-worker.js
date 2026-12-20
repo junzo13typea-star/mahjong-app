@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v107'; // 反転＆ズレ修正: 中央コンソール対面点数を正立化・CPUレンを中央上部へ配置・スキップ文字修正
+const CACHE_NAME = 'mahjong-ai-v108'; // 鳴き・スキップボタンのフォントを太字ゴシック(Noto Sans JP)へ統一
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
