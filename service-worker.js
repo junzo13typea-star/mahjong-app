@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v108'; // 鳴き・スキップボタンのフォントを太字ゴシック(Noto Sans JP)へ統一
+const CACHE_NAME = 'mahjong-ai-v109'; // アバター丸枠と顔画像のズレ修正 (100%同心円化)
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

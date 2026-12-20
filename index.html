@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -20,11 +21,13 @@
   <meta name="twitter:image" content="https://mahjong.kichiworks.com/og-image.png">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=108">
-  <link rel="stylesheet" href="css/game-redesign.css?v=108">
+  <link rel="stylesheet" href="style.css?v=109">
+  <link rel="stylesheet" href="css/game-redesign.css?v=109">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@700;800&family=Yuji+Mai&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@700;800&family=Yuji+Mai&family=Zen+Old+Mincho:wght@700;900&display=swap"
+    rel="stylesheet">
   <!-- Global Error Guard (U3): 未捕捉例外でも真っ白にせず、再読み込み導線を出す。SW更新トースト（上部）とは重ならないよう下部に表示 -->
   <script>
     // === U3 error guard (start) ===
@@ -93,6 +96,7 @@
     // === U3 error guard (end) ===
   </script>
 </head>
+
 <body class="mat-theme is-home">
   <!-- ================= ゲームホーム画面（起動時ファーストビュー） ================= -->
   <section id="homeScreen" class="home-screen" aria-label="ゲームホーム">
@@ -126,8 +130,10 @@
         <div class="home-menu-grid">
           <button id="btnHomeStats" class="btn-home-card"><span>📊</span><strong>戦績・段位</strong></button>
           <button id="btnHomeKifu" class="btn-home-card"><span>📼</span><strong>牌譜リプレイ</strong></button>
-          <button id="btnHomeTools" class="btn-home-card"><span>🧰</span><strong>便利ツール</strong><small>点数計算・待ち・OCR</small></button>
-          <button id="btnHomeHelp" class="btn-home-card"><span>❓</span><strong>遊び方</strong><small>リモコン操作ガイド</small></button>
+          <button id="btnHomeTools"
+            class="btn-home-card"><span>🧰</span><strong>便利ツール</strong><small>点数計算・待ち・OCR</small></button>
+          <button id="btnHomeHelp"
+            class="btn-home-card"><span>❓</span><strong>遊び方</strong><small>リモコン操作ガイド</small></button>
         </div>
       </nav>
     </div>
@@ -737,7 +743,8 @@
                   <button id="btnRuleAkadora" class="btn-3d-toggle active">赤ドラ: ON</button>
                   <button id="btnRuleKuitan" class="btn-3d-toggle active">食いタン: ON</button>
                   <button id="btnRuleKuikae" class="btn-3d-toggle active">喰い替え禁止: ON</button>
-                  <button id="btnRuleClearMode" class="btn-3d-toggle" title="各4枚のうち3枚が透明になり相手から透けて見える特殊ルール">💎 透明牌: OFF</button>
+                  <button id="btnRuleClearMode" class="btn-3d-toggle" title="各4枚のうち3枚が透明になり相手から透けて見える特殊ルール">💎 透明牌:
+                    OFF</button>
                 </div>
               </div>
 
@@ -783,10 +790,14 @@
             </div>
             <div class="dice-bottom-info">
               <div class="taapai-stage" id="taapaiStage" aria-hidden="true">
-                <div class="taapai-wall wall-1"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-                <div class="taapai-wall wall-2"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-                <div class="taapai-wall wall-3"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-                <div class="taapai-wall wall-4"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <div class="taapai-wall wall-1">
+                  <span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <div class="taapai-wall wall-2">
+                  <span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <div class="taapai-wall wall-3">
+                  <span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <div class="taapai-wall wall-4">
+                  <span></span><span></span><span></span><span></span><span></span><span></span></div>
                 <div class="taapai-label">開門・配牌中...</div>
               </div>
               <div class="dice-sum" id="diceSumLabel"></div>
@@ -962,7 +973,8 @@
               <div class="jibun-inline-quick" id="jibunQuickBar">
                 <button id="btnToggleNoCall" class="btn-inline-quick" title="鳴き無し">鳴無し</button>
                 <button id="btnToggleAutoWin" class="btn-inline-quick" title="自動和了">自動和</button>
-                <button id="btnQuickTsumogiri" class="btn-inline-quick btn-inline-tsumogiri" disabled title="ツモ切り">ツモ切</button>
+                <button id="btnQuickTsumogiri" class="btn-inline-quick btn-inline-tsumogiri" disabled
+                  title="ツモ切り">ツモ切</button>
               </div>
             </div>
 
@@ -1152,7 +1164,9 @@
           <section>
             <h4>🗂️ 5つのタブ</h4>
             <ul>
-              <li><strong>点数計算</strong>：下の牌パレットをタップして手牌を入力し、和了牌を指定して「点数を計算する」を押すと、役・翻数・符・点数を計算します。ドラ表示牌や場風・自風、本場・供託、状況役も設定できます。</li>
+              <li>
+                <strong>点数計算</strong>：下の牌パレットをタップして手牌を入力し、和了牌を指定して「点数を計算する」を押すと、役・翻数・符・点数を計算します。ドラ表示牌や場風・自風、本場・供託、状況役も設定できます。
+              </li>
               <li><strong>待ち牌・向聴</strong>：入力した手牌の向聴数を表示。テンパイすると待ち牌と残り枚数、14枚のときは「何を切る？」の打牌アシストが出ます。</li>
               <li><strong>CPU対局</strong>：CPU 3人との本格対局（四人／三人、東風戦／半荘戦）。</li>
               <li><strong>OCRカメラ認識</strong>：カメラ撮影や画像から手牌を自動で読み取り、そのまま点数計算や待ち牌ナビに使えます。誤認識した牌はタップで修正できます。</li>
@@ -1174,11 +1188,18 @@
             <ul>
               <li>対局画面の上部バーで、人数（四人／三人）・対局形式（東風戦／半荘戦）・3D立体視を切り替えます。</li>
               <li>その下の「ルール」行では、赤ドラ／食いタン／喰い替え禁止／サウンド（効果音）／BGM（対局用ループ）・BGM音量／ボイスのON・OFFを切り替えます。赤ドラの変更は次の新規対局から反映されます。</li>
-              <li>「🎵 BGM」をONにすると、Web Audio 合成の対局用ループが流れます。誰かがリーチすると自動で緊張版に切り替わります。「BGM音量」で小／中／大を切り替えます。BGMのON・OFFと音量は自動で保存されます。</li>
-              <li>「🗣️ ボイス」をONにすると、CPUがリーチ・ポン・チー・カン・和了・振り込みのときにセリフを声で読みます。音声ファイル（assets/voices/ に27本）が置かれている場面でのみ鳴り、ファイルが無ければ無音のまま吹き出しだけ出ます。ボイスのON・OFFは自動で保存されます。</li>
-              <li>「難易度」でCPUの強さ（よわい／ふつう／つよい）を切り替えます。よわいは判断ミスが多く守備がゆるく、つよいはミスが少なく守備が堅くなります。CPU3人の個性（攻撃・バランス・守備）はそのままに、全体の強さだけが変わります。</li>
-              <li>「リーチ後オート打牌」をONにすると、リーチ後にツモ・カンなどのアクションが出てパスを選んだ場合、ツモ牌を自動でツモ切りします。アクションが無い場合は従来どおり自動でツモ切りします。ツモ和了のチャンスがあるときはアクションが出るので逃しません。</li>
-              <li>「📊 対局成績」から段位（10級〜十段）が見られます。段位ポイントは対局の順位で増減します（1位 +30 / 2位 +10 / 3位 −10 / 4位 −30）。新規対局の開始時にも現在の段位を表示します。</li>
+              <li>「🎵 BGM」をONにすると、Web Audio
+                合成の対局用ループが流れます。誰かがリーチすると自動で緊張版に切り替わります。「BGM音量」で小／中／大を切り替えます。BGMのON・OFFと音量は自動で保存されます。</li>
+              <li>「🗣️ ボイス」をONにすると、CPUがリーチ・ポン・チー・カン・和了・振り込みのときにセリフを声で読みます。音声ファイル（assets/voices/
+                に27本）が置かれている場面でのみ鳴り、ファイルが無ければ無音のまま吹き出しだけ出ます。ボイスのON・OFFは自動で保存されます。</li>
+              <li>
+                「難易度」でCPUの強さ（よわい／ふつう／つよい）を切り替えます。よわいは判断ミスが多く守備がゆるく、つよいはミスが少なく守備が堅くなります。CPU3人の個性（攻撃・バランス・守備）はそのままに、全体の強さだけが変わります。
+              </li>
+              <li>
+                「リーチ後オート打牌」をONにすると、リーチ後にツモ・カンなどのアクションが出てパスを選んだ場合、ツモ牌を自動でツモ切りします。アクションが無い場合は従来どおり自動でツモ切りします。ツモ和了のチャンスがあるときはアクションが出るので逃しません。
+              </li>
+              <li>「📊 対局成績」から段位（10級〜十段）が見られます。段位ポイントは対局の順位で増減します（1位 +30 / 2位 +10 / 3位 −10 / 4位
+                −30）。新規対局の開始時にも現在の段位を表示します。</li>
               <li>対局中は各席の点数の横に順位とトップとの点差（例：2位・トップと-8,000点）が表示されます。最終局（オーラス）では局開始時に金色の「オーラス」札が出て、局名と卓の縁も金色になります。</li>
               <li>ルールや3D表示などの設定は自動で保存され、次回開いたときも引き継がれます。</li>
             </ul>
@@ -1188,7 +1209,9 @@
             <ul>
               <li><strong>iPhone（Safari）</strong>：画面下部の共有ボタン（□↑）をタップし、「ホーム画面に追加」→「追加」を選ぶと、ホーム画面に雀聖AIのアイコンができます。</li>
               <li><strong>Android（Chrome）</strong>：右上の︙メニューから「ホーム画面に追加」（または「アプリをインストール」）を選んでください。</li>
-              <li>ホーム画面から開くとアプリのように全画面で使えます。また、設定や対局の続きなどのデータも保持されやすくなります（Safariのタブで開いたまま長く使わないと、ブラウザが保存データを自動で消してしまうことがあります）。</li>
+              <li>
+                ホーム画面から開くとアプリのように全画面で使えます。また、設定や対局の続きなどのデータも保持されやすくなります（Safariのタブで開いたまま長く使わないと、ブラウザが保存データを自動で消してしまうことがあります）。
+              </li>
             </ul>
           </section>
         </div>
@@ -1199,7 +1222,8 @@
     </div>
 
     <!-- カスタム確認ダイアログ -->
-    <div id="confirmModal" class="modal-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirmModalMessage">
+    <div id="confirmModal" class="modal-overlay hidden" role="alertdialog" aria-modal="true"
+      aria-labelledby="confirmModalMessage">
       <div class="modal-card confirm-card">
         <div class="modal-header">
           <h3 class="modal-title">確認</h3>
@@ -1242,4 +1266,5 @@
     }
   </script>
 </body>
+
 </html>
