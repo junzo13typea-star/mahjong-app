@@ -20,8 +20,8 @@
   <meta name="twitter:image" content="https://mahjong.kichiworks.com/og-image.png">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=100">
-  <link rel="stylesheet" href="css/game-redesign.css?v=100">
+  <link rel="stylesheet" href="style.css?v=102">
+  <link rel="stylesheet" href="css/game-redesign.css?v=102">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@700;800&family=Yuji+Mai&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
@@ -1039,6 +1039,18 @@
       <div class="agari-drama-inner">
         <div id="agariDramaTile" class="agari-drama-tile"></div>
         <div id="agariDramaLabel" class="agari-drama-label"></div>
+      </div>
+    </div>
+
+    <!-- 市販品質 キャラクターカットイン演出 (v102: リーチ・満貫以上・役満) -->
+    <div id="commercialCutinOverlay" class="commercial-cutin-overlay hidden" aria-hidden="true">
+      <div class="cutin-band">
+        <div class="cutin-speedlines"></div>
+        <img id="cutinAvatarImg" class="cutin-avatar-img" src="" alt="" />
+        <div class="cutin-text-block">
+          <div id="cutinTitle" class="cutin-title"></div>
+          <div id="cutinSub" class="cutin-sub"></div>
+        </div>
       </div>
     </div>
 

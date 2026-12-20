@@ -146,30 +146,33 @@
 
   // ---------- 効果音本体 ----------
   var sounds = {
-    // 打牌: ノイズバースト + 低めのクリックで「カッ」という打牌音に寄せる
+    // 打牌: 矩形波を廃し、象牙の硬いアタック + 卓面の低音ピッチドロップ + 微小残響で重厚な「パシッ」を実現
     discard: function(c) {
       var t = c.currentTime;
-      noiseBurst(c, t, 0.07, 1900, 0.9, 1.2);
-      noiseBurst(c, t + 0.015, 0.05, 700, 0.5, 1.0);
-      tone(c, t, 210, 0.05, 0.35, 'square');
+      noiseBurst(c, t, 0.028, 2500, 0.85, 2.2);
+      noiseBurst(c, t + 0.008, 0.055, 820, 0.65, 1.3);
+      tone(c, t, 145, 0.055, 0.42, 'sine', 68);
+      noiseBurst(c, t + 0.026, 0.035, 1600, 0.18, 1.4);
     },
     // 軽いクリック (ツモ・選択)
     select: function(c) {
       var t = c.currentTime;
-      tone(c, t, 1250, 0.045, 0.18, 'sine');
-      noiseBurst(c, t, 0.02, 3200, 0.12, 2.0);
+      tone(c, t, 1420, 0.035, 0.14, 'sine', 960);
+      noiseBurst(c, t, 0.018, 3400, 0.12, 2.2);
     },
     // ボタンクリック
     click: function(c) {
       var t = c.currentTime;
       tone(c, t, 880, 0.04, 0.15, 'triangle');
     },
-    // リーチ宣言: 短い上昇音 (2音)
+    // リーチ宣言: 1000点棒を置く硬質な2段クリック + 重厚な和風鈴音
     riichi: function(c) {
       var t = c.currentTime;
-      tone(c, t, 659.25, 0.09, 0.28, 'triangle');        // E5
-      tone(c, t + 0.085, 987.77, 0.16, 0.3, 'triangle'); // B5
-      noiseBurst(c, t, 0.03, 2600, 0.15, 1.5);
+      noiseBurst(c, t, 0.022, 3100, 0.25, 2.4);
+      noiseBurst(c, t + 0.045, 0.028, 2200, 0.22, 2.0);
+      tone(c, t, 659.25, 0.11, 0.26, 'sine');
+      tone(c, t + 0.085, 987.77, 0.22, 0.28, 'sine');
+      tone(c, t + 0.085, 1975.53, 0.18, 0.08, 'sine');
     },
     // 鳴き (ポン・チー・カン): 短く歯切れの良い2音 + 小さなノイズ
     call: function(c) {

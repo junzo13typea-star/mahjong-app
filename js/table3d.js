@@ -146,7 +146,7 @@
   }
 
   function getFaceTexture(tileCode, isClear) {
-    var key = tileCode + (isClear ? '_c9_fine' : '_n9_fine');
+    var key = tileCode + (isClear ? '_c10_fine' : '_n10_fine');
     if (faceTexCache[key]) return faceTexCache[key];
 
     var W = 256, H = 352;
@@ -173,57 +173,70 @@
       ctx.moveTo(0, 0); ctx.lineTo(W * 0.75, 0); ctx.lineTo(0, H * 0.45);
       ctx.closePath(); ctx.fill();
     } else {
-      // トーンを落とした落ち着いた象牙色（不要な内枠線はなし）
-      var gn = ctx.createLinearGradient(0, 0, W, H);
-      gn.addColorStop(0, '#ebe5d8');
-      gn.addColorStop(0.55, '#e2dac8');
-      gn.addColorStop(1, '#d5ccb6');
+      // 上質な象牙アイボリーグラデーション＋上部ツヤハイライト
+      var gn = ctx.createLinearGradient(0, 0, W * 0.25, H);
+      gn.addColorStop(0, '#f8f5ec');
+      gn.addColorStop(0.45, '#efe8d8');
+      gn.addColorStop(1, '#dfd5be');
       ctx.fillStyle = gn;
       ctx.fillRect(0, 0, W, H);
+
+      // 表面の緩やかなツヤ帯（市販牌の光沢感）
+      var gloss = ctx.createLinearGradient(0, 0, 0, H * 0.42);
+      gloss.addColorStop(0, 'rgba(255, 255, 255, 0.42)');
+      gloss.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = gloss;
+      ctx.fillRect(0, 0, W, H * 0.42);
     }
 
-    // 外枠
-    ctx.strokeStyle = isClear ? 'rgba(56, 189, 248, 0.9)' : 'rgba(203, 213, 225, 0.8)';
+    // 外枠＋内側ベベルハイライト
+    ctx.strokeStyle = isClear ? 'rgba(56, 189, 248, 0.9)' : 'rgba(196, 186, 165, 0.85)';
     ctx.lineWidth = 6;
     roundRectPath(ctx, 6, 6, W - 12, H - 12, 20);
     ctx.stroke();
 
+    if (!isClear) {
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.lineWidth = 2;
+      roundRectPath(ctx, 11, 11, W - 22, H - 22, 16);
+      ctx.stroke();
+    }
+
     var defs = window.TILE_DEFS || {};
     var def = defs[tileCode] || { type: 'unknown', num: 0, kanji: '?', color: '#0f172a' };
 
-    // 彫り込みシャドウ付きで図柄を描画
+    // 彫り込みシャドウ付きで図柄を描画（Webフォント Yuji Mai を最優先にして Fire TV / Android でも筆文字を保証）
+    var brushFont = '"Yuji Mai", "HiraGyoshoProN-W6", "Hiragino Gyosho ProN", "Shippori Mincho", "Zen Old Mincho", "Hiragino Mincho ProN", serif';
     ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.16)';
-    ctx.shadowBlur = 3;
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.22)';
+    ctx.shadowBlur = 4;
     ctx.shadowOffsetY = 2;
 
     if (def.type === 'man') {
       var numCol = def.isRed ? '#c41e1e' : '#111827';
       var manChar = def.num === 5 ? '伍' : (def.kanji || String(def.num));
-      var useFont = (document.fonts && document.fonts.check && document.fonts.check('16px "Yuji Mai"'))
-        ? '"HiraGyoshoProN-W6", "Hiragino Gyosho ProN", "Yuji Mai", "Shippori Mincho", "Zen Old Mincho", "Hiragino Mincho ProN", serif'
-        : '"HiraGyoshoProN-W6", "Hiragino Gyosho ProN", "Hiragino Mincho ProN", "YuMincho", serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = numCol;
-      ctx.font = '700 124px ' + useFont;
+      ctx.font = '700 124px ' + brushFont;
       ctx.fillText(manChar, 128, 102);
       ctx.fillStyle = '#c41e1e';
-      ctx.font = '700 112px ' + useFont;
+      ctx.font = '700 112px ' + brushFont;
       ctx.fillText('萬', 128, 246);
     } else if (def.type === 'honor') {
       if (def.num !== 5) {
         var hCol = def.num === 6 ? '#1e4631' : (def.num === 7 ? '#c41e1e' : '#111827');
-        var useFontH = (document.fonts && document.fonts.check && document.fonts.check('16px "Yuji Mai"'))
-          ? '"HiraGyoshoProN-W6", "Hiragino Gyosho ProN", "Yuji Mai", "Shippori Mincho", "Zen Old Mincho", "Hiragino Mincho ProN", serif'
-          : '"HiraGyoshoProN-W6", "Hiragino Gyosho ProN", "Hiragino Mincho ProN", "YuMincho", serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = hCol;
-        ctx.font = '700 182px ' + useFontH;
+        ctx.font = '700 182px ' + brushFont;
         ctx.fillText(def.kanji, 128, 180);
       } else {
-        // 白は無地
+        // 白は無地（わずかな凹み感のみ）
+        ctx.strokeStyle = 'rgba(180, 170, 150, 0.22)';
+        ctx.lineWidth = 2;
+        roundRectPath(ctx, 28, 28, W - 56, H - 56, 14);
+        ctx.stroke();
       }
     } else if (def.type === 'pin') {
       drawPinCanvas(ctx, def.num, def.isRed);
@@ -491,9 +504,31 @@
     sharedFacePlaneGeo.rotateX(-Math.PI / 2);
   }
 
+  var sharedShadowGeo = null;
+  var sharedShadowMat = null;
+
+  function getTileShadowTexture() {
+    var c = document.createElement('canvas');
+    c.width = 64; c.height = 80;
+    var ctx = c.getContext('2d');
+    var g = ctx.createRadialGradient(32, 40, 8, 32, 40, 34);
+    g.addColorStop(0, 'rgba(0, 0, 0, 0.58)');
+    g.addColorStop(0.65, 'rgba(0, 0, 0, 0.28)');
+    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 64, 80);
+    return new THREE.CanvasTexture(c);
+  }
+
   function initSharedMaterials() {
     if (sideMatNormal) return;
     createRoundedTileGeos();
+    sharedShadowGeo = new THREE.PlaneGeometry(TILE_W * 1.32, TILE_H * 1.24);
+    sharedShadowMat = new THREE.MeshBasicMaterial({
+      map: getTileShadowTexture(),
+      transparent: true,
+      depthWrite: false
+    });
     sideMatNormal = makeMat({ color: 0xf5f2eb, roughness: 0.55, metalness: 0.02 });
     backMatNormal = makeMat({ color: 0xd97706, roughness: 0.28, metalness: 0.05 });
     backMatOpaque = makeMat({ color: 0x0f172a, roughness: 0.22, metalness: 0.35 });
@@ -548,6 +583,14 @@
       var faceMesh = new THREE.Mesh(sharedFacePlaneGeo, faceMat);
       faceMesh.position.y = TILE_D / 2 + 0.025;
       group.add(faceMesh);
+    }
+
+    if (!isClear && !opts.noShadow && sharedShadowGeo && sharedShadowMat) {
+      var shadowMesh = new THREE.Mesh(sharedShadowGeo, sharedShadowMat);
+      shadowMesh.rotation.x = -Math.PI / 2;
+      var sy = opts.shadowTop ? (TILE_D / 2 + 0.004) : (-TILE_D / 2 + 0.004);
+      shadowMesh.position.set(0.035, sy, 0.045);
+      group.add(shadowMesh);
     }
 
     return group;
@@ -682,7 +725,7 @@
     scene.add(sticksGroup);
     scene.add(fxGroup);
 
-    flyingTileMesh = createTileMesh('1m', {});
+    flyingTileMesh = createTileMesh('1m', { noShadow: true });
     flyingTileMesh.scale.set(1.18, 1.0, 1.18);
     flyingTileMesh.visible = false;
     fxGroup.add(flyingTileMesh);
@@ -798,7 +841,7 @@
         for (var dLayer2 = 1; dLayer2 >= 0; dLayer2--) {
           var isDoraFlip2 = (dLayer2 === 1 && dk2 >= 2 && (dk2 - 2) < doraIndicators.length);
           var dTileCode2 = isDoraFlip2 ? doraIndicators[dk2 - 2] : null;
-          var dm2 = createTileMesh(dTileCode2, { isBackOnly: !isDoraFlip2 });
+          var dm2 = createTileMesh(dTileCode2, { isBackOnly: !isDoraFlip2, noShadow: dLayer2 > 0, shadowTop: !isDoraFlip2 });
           dm2.position.set(dp.x, TILE_D / 2 + dLayer2 * (TILE_D + 0.02), dp.z);
           dm2.rotation.set(isDoraFlip2 ? 0 : Math.PI, dp.rotY, 0);
           if (isDoraFlip2) dm2.scale.set(1.18, 1.0, 1.18);
@@ -823,7 +866,7 @@
               currentDrawWorldPos = { x: lp.x, y: ly, z: lp.z, rotY: lp.rotY };
               nextDrawSet = true;
             }
-            var lm = createTileMesh(null, { isBackOnly: true });
+            var lm = createTileMesh(null, { isBackOnly: true, noShadow: lLayer > 0, shadowTop: true });
             lm.position.set(lp.x, ly, lp.z);
             lm.rotation.set(Math.PI, lp.rotY, 0);
             wallsGroup.add(lm);
@@ -938,7 +981,8 @@
         var tileMesh = createTileMesh(code, {
           isBackOnly: !showFace,
           isClear: isClearMode && isClr,
-          isOpaqueBack: isClearMode && !isClr
+          isOpaqueBack: isClearMode && !isClr,
+          noShadow: true
         });
         var off = i - (total - 1) / 2 + (isTsumoSlot ? 0.35 : 0);
         tileMesh.position.set(
@@ -1292,6 +1336,19 @@
 
       buildTable();
       resize();
+
+      // Webフォント (Yuji Mai) 読み込み完了後にテクスチャキャッシュを再構築して筆文字を確実に反映
+      if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+          if (!initialized) return;
+          faceTexCache = {};
+          faceMatCache = {};
+          lastWallSignature = '';
+          lastKawaSignature = '';
+          lastEnemySignature = '';
+          if (lastSyncedState) syncState(lastSyncedState);
+        });
+      }
 
       if (typeof window.addEventListener === 'function') {
         window.addEventListener('resize', resize, { passive: true });

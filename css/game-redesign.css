@@ -1418,7 +1418,161 @@ body.firetv-mode .mode-nav {
   }
 }
 
+/* --- SW v101: Day 1-4 2D手牌の立体ベベル・接地ドロップシャドウ強化 --- */
+#tab-game #jibunHandTiles .mj-tile,
+#tab-game #jibunTsumoTile .mj-tile {
+  box-shadow:
+    0 5px 0 #b8aa8f,
+    0 9px 14px rgba(0, 0, 0, 0.55),
+    inset 0 2px 0 rgba(255, 255, 255, 0.85) !important;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease !important;
+}
+
+#tab-game #jibunHandTiles .mj-tile:hover,
+#tab-game #jibunTsumoTile .mj-tile:hover,
+#tab-game #jibunHandTiles .mj-tile.tv-focused,
+#tab-game #jibunTsumoTile .mj-tile.tv-focused {
+  transform: translateY(-10px) !important;
+  box-shadow:
+    0 7px 0 #b8aa8f,
+    0 16px 22px rgba(0, 0, 0, 0.65),
+    0 0 0 2px rgba(251, 191, 36, 0.85),
+    inset 0 2px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
 #tab-game .table-viewport.riichi-vignette {
   animation: riichiBorderFlash 0.8s ease-out forwards;
+}
+
+/* --- SW v102: Day 5-8 全画面キャラクターカットイン＆漆・金箔UI統一 --- */
+.commercial-cutin-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.78));
+  animation: cutinFadeInOut 0.95s ease both;
+}
+
+.commercial-cutin-overlay.cutin-mangan,
+.commercial-cutin-overlay.cutin-yakuman {
+  animation-duration: 1.25s;
+}
+
+.commercial-cutin-overlay.hidden {
+  display: none !important;
+}
+
+@keyframes cutinFadeInOut {
+  0% { opacity: 0; }
+  14% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.cutin-band {
+  position: relative;
+  width: 100%;
+  height: clamp(140px, 28vh, 220px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 4vw, 44px);
+  overflow: hidden;
+  border-top: 3px solid #fbbf24;
+  border-bottom: 3px solid #fbbf24;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
+  background: linear-gradient(95deg, #1a0608 0%, #7f1d1d 45%, #1a0608 100%);
+  transform: skewY(-2deg);
+}
+
+.commercial-cutin-overlay.cutin-mangan .cutin-band {
+  background: linear-gradient(95deg, #1c1304 0%, #92400e 45%, #1c1304 100%);
+  border-color: #fde047;
+}
+
+.commercial-cutin-overlay.cutin-yakuman .cutin-band {
+  background: linear-gradient(95deg, #1a0a2e 0%, #b45309 35%, #be123c 70%, #1a0a2e 100%);
+  border-color: #fef08a;
+}
+
+.cutin-speedlines {
+  position: absolute;
+  inset: 0;
+  opacity: 0.25;
+  background: repeating-linear-gradient(
+    -20deg,
+    rgba(255, 255, 255, 0.16) 0px,
+    rgba(255, 255, 255, 0.16) 2px,
+    transparent 2px,
+    transparent 18px
+  );
+}
+
+@keyframes cutinAvatarSlide {
+  0% { opacity: 0; transform: translateX(-80px) scale(0.95) skewY(2deg); }
+  22% { opacity: 1; transform: translateX(0) scale(1.04) skewY(2deg); }
+  100% { opacity: 1; transform: translateX(12px) scale(1.08) skewY(2deg); }
+}
+
+.cutin-avatar-img {
+  position: relative;
+  z-index: 2;
+  height: 90%;
+  width: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 2px solid rgba(251, 191, 36, 0.85);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.7);
+  animation: cutinAvatarSlide 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes cutinTextZoom {
+  0% { opacity: 0; transform: scale(1.45) skewY(2deg); }
+  25% { opacity: 1; transform: scale(1) skewY(2deg); }
+  100% { opacity: 1; transform: scale(1.03) skewY(2deg); }
+}
+
+.cutin-text-block {
+  position: relative;
+  z-index: 2;
+  text-align: left;
+  animation: cutinTextZoom 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cutin-title {
+  font-family: "Yuji Mai", "Shippori Mincho", serif;
+  font-size: clamp(2rem, 5.2vw, 3.6rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0.08em;
+  color: #fef08a;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.9), 0 0 22px rgba(251, 191, 36, 0.75);
+}
+
+.cutin-sub {
+  margin-top: 6px;
+  font-size: clamp(0.95rem, 2vw, 1.35rem);
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: 0.12em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+
+/* 漆黒＋金箔二重縁の高級UI統一 (リザルトモーダル・アクションバー) */
+#gameResultModal .modal-content {
+  background: linear-gradient(160deg, #0b221a 0%, #05130e 65%, #030a07 100%) !important;
+  border: 2px solid rgba(251, 191, 36, 0.78) !important;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(253, 224, 71, 0.22) !important;
+}
+
+#tab-game #gameActionBar {
+  background: linear-gradient(180deg, rgba(8, 25, 19, 0.94) 0%, rgba(3, 12, 9, 0.97) 100%) !important;
+  border: 1.5px solid rgba(251, 191, 36, 0.72) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(253, 224, 71, 0.25) !important;
 }
 }

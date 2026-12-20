@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v101'; // CPU対局アクション修正: handClear同期漏れ・リーチ後暗槓の待ち変化チェック・明槓思考＆鳴きテンポ改善
+const CACHE_NAME = 'mahjong-ai-v102'; // 有料級品質アップ(Day1-14): 3D疑似影/筆文字/2D手牌ベベル/カットイン/漆金箔UI/打牌音重厚化/スジ・壁AI強化
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

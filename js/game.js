@@ -2653,6 +2653,17 @@
   // ============ CPUの押し引き (リーチへの守備) ============
   // 指定した相手に対する牌の危険度 (0=絶対安全 〜 1=最も危険)。
   // 現物=0、スジで両面を消す、字牌は場の見え枚数で判定する簡易モデル。
+  function countVisibleInGame(tileCode, myHand) {
+    let visible = 0;
+    game.players.forEach(p => {
+      p.kawa.forEach(k => { if (normTileCode(k.tile) === tileCode) visible++; });
+      p.melds.forEach(m => m.tiles.forEach(t => { if (normTileCode(t) === tileCode) visible++; }));
+    });
+    (game.doraIndicators || []).forEach(d => { if (normTileCode(d) === tileCode) visible++; });
+    (myHand || []).forEach(t => { if (normTileCode(t) === tileCode) visible++; });
+    return visible;
+  }
+
   function tileDangerVs(tile, opp, myHand) {
     const code = normTileCode(tile);
     const river = opp.kawa.map(k => normTileCode(k.tile));
@@ -2660,12 +2671,7 @@
     const suit = code[1];
     const num = parseInt(code[0], 10);
     if (suit === 'z') {
-      let visible = 0;
-      game.players.forEach(p => {
-        p.kawa.forEach(k => { if (normTileCode(k.tile) === code) visible++; });
-        p.melds.forEach(m => m.tiles.forEach(t => { if (normTileCode(t) === code) visible++; }));
-      });
-      (myHand || []).forEach(t => { if (normTileCode(t) === code) visible++; });
+      const visible = countVisibleInGame(code, myHand);
       if (visible >= 3) return 0.05; // 残りは単騎のみ
       if (visible === 2) return 0.35;
       return 0.8;
@@ -2673,8 +2679,17 @@
     let danger = (num === 1 || num === 9) ? 0.45
       : (num === 2 || num === 8) ? 0.6
       : (num === 3 || num === 7) ? 0.85 : 1.0;
+
+    // スジ判定 (両スジなら大幅に安全、片スジは中程度)
     const sujiMates = [num - 3, num + 3].filter(n => n >= 1 && n <= 9);
-    if (sujiMates.some(n => river.includes(`${n}${suit}`))) danger *= 0.45; // スジ (両面否定)
+    const sujiHits = sujiMates.filter(n => river.includes(`${n}${suit}`)).length;
+    if (sujiHits === sujiMates.length && sujiMates.length > 0) danger *= 0.25;
+    else if (sujiHits > 0) danger *= 0.55;
+
+    // 壁（ノーチャンス）判定: 隣接内側の牌が4枚見えなら外側リャンメンは否定される
+    if (num <= 3 && countVisibleInGame(`${num + 1}${suit}`, myHand) >= 4) danger *= 0.35;
+    if (num >= 7 && countVisibleInGame(`${num - 1}${suit}`, myHand) >= 4) danger *= 0.35;
+
     return danger;
   }
 
@@ -2820,7 +2835,13 @@
     sfx('riichi');
     playRiichiStickFly(playerIdx);
     showGameToast(`${player.name} が立直（リーチ）！`, 'gold');
-    showCallout(player.isDoubleRiichi ? 'ダブルリーチ！' : 'リーチ！', 'riichi', player.name);
+    showCommercialCutin({
+      playerIdx,
+      title: player.isDoubleRiichi ? 'DOUBLE RIICHI' : 'RIICHI!',
+      subtitle: `${player.name} ${player.isDoubleRiichi ? 'ダブルリーチ' : '立直'}`,
+      kind: 'riichi',
+      duration: 900
+    });
     if (playerIdx !== 0) showSpeech(playerIdx, 'riichi');
     if (playerIdx !== 0) pulseDanger();
     if (window.MahjongKifu) window.MahjongKifu.event({ t: 'riichi', p: playerIdx });
@@ -4022,8 +4043,54 @@
     if (window.MahjongKifu) window.MahjongKifu.endRound({ type: isTsumo ? 'tsumo' : 'ron', winner: winnerIdx, loser: isTsumo ? null : loserIdx, tile: winTile, scoresAfter: game.players.map(p => p.score) });
 
     game.lastRoundRenchan = (winner.seatWind === '1z');
-    const dramaMs = playDramaOverlay(winTile, `${winner.name} ${isTsumo ? 'ツモ！' : 'ロン！'}`);
-    showAgariModal(winner, loserIdx, winTile, isTsumo, scoreRes, dramaMs / 1000);
+    const isBigHand = !!(scoreRes && (scoreRes.isYakuman || (scoreRes.han >= 5) || (scoreRes.totalPoints || 0) >= 8000));
+    if (isBigHand) {
+      const cutinKind = scoreRes.isYakuman ? 'yakuman' : 'mangan';
+      showCommercialCutin({
+        playerIdx: winnerIdx,
+        title: scoreRes.rankTitle || (scoreRes.isYakuman ? '役満' : '満貫'),
+        subtitle: `${winner.name} ${isTsumo ? 'ツモ和了' : 'ロン和了'}`,
+        kind: cutinKind,
+        duration: 1200
+      });
+      setTimeout(() => {
+        showAgariModal(winner, loserIdx, winTile, isTsumo, scoreRes, 0.25);
+      }, 1150);
+    } else {
+      const dramaMs = playDramaOverlay(winTile, `${winner.name} ${isTsumo ? 'ツモ！' : 'ロン！'}`);
+      showAgariModal(winner, loserIdx, winTile, isTsumo, scoreRes, dramaMs / 1000);
+    }
+  }
+
+  let cutinTimerId = null;
+  function showCommercialCutin(opts) {
+    const overlay = document.getElementById('commercialCutinOverlay');
+    if (!overlay || !opts) return;
+    const imgEl = document.getElementById('cutinAvatarImg');
+    const titleEl = document.getElementById('cutinTitle');
+    const subEl = document.getElementById('cutinSub');
+    const avFile = avatarFileFor(opts.playerIdx);
+    if (imgEl) {
+      if (avFile) {
+        imgEl.src = avFile;
+        imgEl.style.display = 'block';
+      } else {
+        imgEl.style.display = 'none';
+      }
+    }
+    if (titleEl) titleEl.textContent = opts.title || '';
+    if (subEl) subEl.textContent = opts.subtitle || '';
+
+    overlay.classList.remove('hidden', 'cutin-riichi', 'cutin-mangan', 'cutin-yakuman');
+    void overlay.offsetWidth;
+    overlay.classList.add(`cutin-${opts.kind || 'riichi'}`);
+
+    if (cutinTimerId) clearTimeout(cutinTimerId);
+    const dur = opts.duration || 1000;
+    cutinTimerId = setTimeout(() => {
+      overlay.classList.add('hidden');
+      cutinTimerId = null;
+    }, dur);
   }
 
   // 途中流局 (九種九牌・四風連打・四家立直・四槓散了): 点数移動なし、親は連荘
