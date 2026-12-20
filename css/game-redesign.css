@@ -1430,9 +1430,9 @@ body.firetv-mode .mode-nav {
 
 #tab-game #jibunHandTiles .mj-tile:hover,
 #tab-game #jibunTsumoTile .mj-tile:hover,
-#tab-game #jibunHandTiles .mj-tile.tv-focused,
-#tab-game #jibunTsumoTile .mj-tile.tv-focused {
-  transform: translateY(-10px) !important;
+body.firetv-mode #tab-game #jibunHandTiles .mj-tile.tv-focused,
+body.firetv-mode #tab-game #jibunTsumoTile .mj-tile.tv-focused {
+  transform: translateY(-7px) !important;
   box-shadow:
     0 7px 0 #b8aa8f,
     0 16px 22px rgba(0, 0, 0, 0.65),
@@ -1691,10 +1691,15 @@ body.firetv-mode .mode-nav {
 }
 
 /* --- SW v105: スクリーンショット指摘の4大レイアウト問題解消 --- */
-/* 1. 3D卓有効時は中央の浮いたHTMLプレート(.table-center-board)と右下の2D副露(#jibunMelds)を非表示にし3D卓へ統合 */
+/* 1. 3D卓有効時は中央の浮いたHTMLプレート(.table-center-board / #centerCompassBox)と右下の2D副露(#jibunMelds)を完全に非表示にし3D卓へ統合 */
+body.has-3d-table #tab-game #centerCompassBox,
+body.has-3d-table #tab-game .center-compass-box,
 body.has-3d-table #tab-game .table-center-board,
 body.has-3d-table #tab-game #jibunMelds {
   display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
 /* 2. 大画面/TVでプレイヤーカードの存在感と手牌サイズを引き上げる */

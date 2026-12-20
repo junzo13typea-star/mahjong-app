@@ -1004,7 +1004,7 @@
           var dTileCode2 = isDoraFlip2 ? doraIndicators[dk2 - 2] : null;
           var dm2 = createTileMesh(dTileCode2, { isBackOnly: !isDoraFlip2, noShadow: dLayer2 > 0, shadowTop: !isDoraFlip2 });
           dm2.position.set(dp.x, TILE_D / 2 + dLayer2 * (TILE_D + 0.02), dp.z);
-          dm2.rotation.set(isDoraFlip2 ? 0 : Math.PI, dp.rotY, 0);
+          dm2.rotation.set(isDoraFlip2 ? 0 : Math.PI, isDoraFlip2 ? (dp.rotY + Math.PI) : dp.rotY, 0);
           if (isDoraFlip2) dm2.scale.set(1.18, 1.0, 1.18);
           wallsGroup.add(dm2);
         }
