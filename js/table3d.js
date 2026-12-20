@@ -197,39 +197,49 @@
     ctx.font = '700 24px "Noto Sans JP", sans-serif';
     ctx.fillText(honba + '本場 / 残' + ((state && state.wallCount) || 0), 256, 286);
 
-    // 4席の向きに合わせたLED風 風＋点数表示 (0:下, 1:右, 2:上, 3:左)
+    // 4席の向きに合わせたLED風 風＋点数表示 (0:下, 1:右, 2:上[画面から読めるよう正立], 3:左)
     var players = (state && state.players) || [];
     var turn = (state && typeof state.currentTurn === 'number') ? state.currentTurn : -1;
     var windChars = { '1z': '東', '2z': '南', '3z': '西', '4z': '北' };
-    var seatRot = [0, -Math.PI / 2, Math.PI, Math.PI / 2];
+    var seatCfg = [
+      { rot: 0, ySign: 1 },
+      { rot: -Math.PI / 2, ySign: 1 },
+      { rot: 0, ySign: -1 },
+      { rot: Math.PI / 2, ySign: 1 }
+    ];
 
     for (var s = 0; s < 4; s++) {
       var p = players[s];
       if (!p) continue;
+      var cfg = seatCfg[s];
       ctx.save();
       ctx.translate(256, 256);
-      ctx.rotate(seatRot[s]);
+      ctx.rotate(cfg.rot);
 
       var isActive = (s === turn);
+      var barY = cfg.ySign > 0 ? 148 : -155;
+      var boxY = cfg.ySign > 0 ? 168 : -212;
+      var textY = cfg.ySign > 0 ? 191 : -189;
+
       // 席の手前側LEDバー
       ctx.fillStyle = isActive ? '#fbbf24' : 'rgba(148, 163, 184, 0.25)';
-      ctx.fillRect(-110, 148, 220, isActive ? 7 : 3);
+      ctx.fillRect(-110, barY, 220, isActive ? 7 : 3);
 
       // 風バッジ（東/南/西/北）
       var wChar = windChars[p.seatWind] || '東';
       ctx.fillStyle = (p.seatWind === '1z') ? '#dc2626' : '#1e293b';
-      roundRectPath(ctx, -125, 168, 44, 44, 8);
+      roundRectPath(ctx, -125, boxY, 44, 44, 8);
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.font = '900 28px "Noto Sans JP", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(wChar, -103, 191);
+      ctx.fillText(wChar, -103, textY);
 
       // デジタル点数表示
       ctx.fillStyle = isActive ? '#fde047' : '#4ade80';
       ctx.font = '900 40px "Courier New", monospace';
       ctx.textAlign = 'right';
-      ctx.fillText(String(p.score != null ? p.score : 25000), 122, 192);
+      ctx.fillText(String(p.score != null ? p.score : 25000), 122, textY + 1);
       ctx.restore();
     }
 

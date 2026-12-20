@@ -1690,6 +1690,23 @@ body.firetv-mode #tab-game #jibunTsumoTile .mj-tile.tv-focused {
   color: #cbd5e1 !important;
 }
 
+/* --- SW v107: 対面カード中央揃え＆スキップボタン文字の可読性修正 --- */
+body.has-3d-table #tab-game .table-seat.seat-toimen {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: flex-start !important;
+  width: 100% !important;
+}
+
+body.has-3d-table #tab-game .table-seat.seat-toimen .player-info-card {
+  margin: 0 auto !important;
+}
+
+#tab-game #gameActionBar #btnActionPass {
+  font-family: "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-weight: 700 !important;
+}
+
 /* --- SW v105: スクリーンショット指摘の4大レイアウト問題解消 --- */
 /* 1. 3D卓有効時は中央の浮いたHTMLプレート(.table-center-board / #centerCompassBox)と右下の2D副露(#jibunMelds)を完全に非表示にし3D卓へ統合 */
 body.has-3d-table #tab-game #centerCompassBox,

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v106'; // 表示不具合修正: 中央HTMLコンパス完全非表示・ドラ表示牌正立・ツモ牌高さ揃え
+const CACHE_NAME = 'mahjong-ai-v107'; // 反転＆ズレ修正: 中央コンソール対面点数を正立化・CPUレンを中央上部へ配置・スキップ文字修正
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
