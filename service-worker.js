@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v113'; // ドラ・裏ドラ計算バグ修正: countDora内の赤ドラ二重/三重加算を撤廃
+const CACHE_NAME = 'mahjong-ai-v114'; // JSファイルにも?v=114キャッシュバスターを付与して古いJS残りを防止
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
