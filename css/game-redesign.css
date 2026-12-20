@@ -31,9 +31,10 @@ body:not(.is-home) .home-screen {
   justify-content: center;
   padding: max(14px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
   background:
-    radial-gradient(ellipse 75% 65% at 30% 40%, rgba(16, 185, 129, 0.24) 0%, transparent 70%),
-    radial-gradient(ellipse 60% 60% at 80% 70%, rgba(245, 158, 11, 0.14) 0%, transparent 65%),
-    linear-gradient(145deg, #031f17 0%, #053427 48%, #02140f 100%);
+    linear-gradient(105deg, rgba(2, 20, 15, 0.86) 0%, rgba(3, 31, 23, 0.72) 48%, rgba(2, 20, 15, 0.48) 100%),
+    radial-gradient(ellipse 75% 65% at 30% 40%, rgba(16, 185, 129, 0.18) 0%, transparent 70%),
+    url('../assets/bg-home-luxury.jpg') center center / cover no-repeat,
+    #02140f;
   z-index: 50;
 }
 
@@ -1373,4 +1374,51 @@ body.firetv-mode .mode-nav {
     padding: 4px 6px;
     gap: 4px;
   }
+}
+
+/* --- SW v100: 市販アプリ品質のアニメーション強化 (GPU軽量transform/opacity主体) --- */
+@keyframes tsumoPopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.92);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(3px) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+#tab-game #jibunTsumoTile .mj-tile {
+  animation: tsumoPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes seatActivePulse {
+  0%, 100% {
+    box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.55), 0 4px 14px rgba(251, 191, 36, 0.22);
+  }
+  50% {
+    box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.9), 0 4px 20px rgba(251, 191, 36, 0.42);
+  }
+}
+
+#tab-game .player-info-card.seat-active {
+  animation: seatActivePulse 1.8s ease-in-out infinite;
+}
+
+@keyframes riichiBorderFlash {
+  0% {
+    box-shadow: inset 0 0 48px rgba(239, 68, 68, 0.72), inset 0 0 18px rgba(251, 191, 36, 0.6);
+  }
+  100% {
+    box-shadow: inset 0 0 26px rgba(239, 68, 68, 0.28);
+  }
+}
+
+#tab-game .table-viewport.riichi-vignette {
+  animation: riichiBorderFlash 0.8s ease-out forwards;
+}
 }

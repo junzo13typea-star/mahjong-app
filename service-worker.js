@@ -1,9 +1,11 @@
-const CACHE_NAME = 'mahjong-ai-v99'; // Fire TV指摘: 対面副露をHUDに隠れない位置へ＋初期選択をリーチ/ロン/ツモ優先
+const CACHE_NAME = 'mahjong-ai-v100'; // 市販品質グラフィック・アニメーション強化: ホーム背景/自キャラアバター/3Dターン発光/打牌表向き飛翔/ツモ演出
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './style.css',
   './css/game-redesign.css',
+  './assets/bg-home-luxury.jpg',
+  './assets/avatars/player.png',
   './assets/avatars/aoi.png', // M11: CPUアバター画像
   './assets/avatars/ren.png', // M11: CPUアバター画像
   './assets/avatars/ryoma.png', // M11: CPUアバター画像

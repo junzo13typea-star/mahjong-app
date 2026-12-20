@@ -79,6 +79,7 @@
 
   var latestRingMesh = null;
   var latestArrowMesh = null;
+  var turnGlowMesh = null;
 
   function checkWebGL() {
     try {
@@ -505,6 +506,22 @@
   }
 
   // 2層丸角ベベル＋高精細表面プレートによる本物の3D麻雀牌
+  function getFaceMaterial(tileCode, isClear) {
+    var code = tileCode || '1m';
+    var matKey = code + (isClear ? '_c' : '_n');
+    if (faceMatCache[matKey]) return faceMatCache[matKey];
+    var tex = getFaceTexture(code, isClear);
+    var faceMat = makeMat({
+      map: tex,
+      transparent: true,
+      opacity: isClear ? 0.94 : 1.0,
+      roughness: isClear ? 0.35 : 0.78,
+      metalness: 0.0
+    });
+    faceMatCache[matKey] = faceMat;
+    return faceMat;
+  }
+
   function createTileMesh(tileCode, opts) {
     initSharedMaterials();
     opts = opts || {};
@@ -527,20 +544,7 @@
     group.add(bodyMesh);
 
     if (!isBackOnly) {
-      var code = tileCode || '1m';
-      var matKey = code + (isClear ? '_c' : '_n');
-      var faceMat = faceMatCache[matKey];
-      if (!faceMat) {
-        var tex = getFaceTexture(code, isClear);
-        faceMat = makeMat({
-          map: tex,
-          transparent: true,
-          opacity: isClear ? 0.94 : 1.0,
-          roughness: isClear ? 0.35 : 0.78,
-          metalness: 0.0
-        });
-        faceMatCache[matKey] = faceMat;
-      }
+      var faceMat = getFaceMaterial(tileCode, isClear);
       var faceMesh = new THREE.Mesh(sharedFacePlaneGeo, faceMat);
       faceMesh.position.y = TILE_D / 2 + 0.025;
       group.add(faceMesh);
@@ -678,9 +682,22 @@
     scene.add(sticksGroup);
     scene.add(fxGroup);
 
-    flyingTileMesh = createTileMesh(null, { isBackOnly: true });
+    flyingTileMesh = createTileMesh('1m', {});
+    flyingTileMesh.scale.set(1.18, 1.0, 1.18);
     flyingTileMesh.visible = false;
     fxGroup.add(flyingTileMesh);
+
+    var turnGeo = new THREE.PlaneGeometry(1.75, 0.16);
+    var turnMat = new THREE.MeshBasicMaterial({
+      color: 0xfbbf24,
+      transparent: true,
+      opacity: 0.88,
+      side: THREE.DoubleSide
+    });
+    turnGlowMesh = new THREE.Mesh(turnGeo, turnMat);
+    turnGlowMesh.rotation.x = -Math.PI / 2;
+    turnGlowMesh.visible = false;
+    fxGroup.add(turnGlowMesh);
 
     for (var i = 0; i < 2; i++) {
       var d = createDieMesh();
@@ -715,6 +732,18 @@
     lastSyncedState = state;
     needsRender = true;
     var isClearMode = !!state.clearMode;
+
+    if (turnGlowMesh) {
+      var turnIdx = typeof state.currentTurn === 'number' ? state.currentTurn : -1;
+      var to = SEAT_ORIGINS[turnIdx];
+      if (to) {
+        turnGlowMesh.position.set(to.x * 0.16, 0.045, to.z * 0.16);
+        turnGlowMesh.rotation.z = to.rotY;
+        turnGlowMesh.visible = true;
+      } else {
+        turnGlowMesh.visible = false;
+      }
+    }
 
     // 1. 3D牌山: 透明牌モード時はドラ王牌(7幢)のみ表示し、通常モード時は4辺の牌山を表示（変化がなければ再構築をスキップ）
     var doraIndicators = state.doraIndicators || [];
@@ -1034,6 +1063,9 @@
   function playTsumoGesture(playerIdx) {
     if (!initialized || !webglSupported) return;
     needsRender = true;
+    if (flyingTileMesh && flyingTileMesh.children[2]) {
+      flyingTileMesh.children[2].visible = false;
+    }
     var o = SEAT_ORIGINS[playerIdx] || SEAT_ORIGINS[0];
     var src = currentDrawWorldPos || { x: 0, y: 0.45, z: -4.15 };
     activeTileAnim = {
@@ -1049,9 +1081,17 @@
   }
 
   // 手元から河へ放物線を描いて着卓し、衝撃波リングが広がる打牌演出
-  function playDiscardGesture(playerIdx, isRiichi) {
+  function playDiscardGesture(playerIdx, isRiichi, tileCode) {
     if (!initialized || !webglSupported) return;
     needsRender = true;
+    if (flyingTileMesh && flyingTileMesh.children[2]) {
+      if (tileCode) {
+        flyingTileMesh.children[2].material = getFaceMaterial(tileCode, false);
+        flyingTileMesh.children[2].visible = true;
+      } else {
+        flyingTileMesh.children[2].visible = false;
+      }
+    }
     var o = SEAT_ORIGINS[playerIdx] || SEAT_ORIGINS[0];
     if (isRiichi) cameraKick = 0.5;
     activeTileAnim = {
@@ -1190,6 +1230,10 @@
             dm.rotation.z = (1 - prog) * (8 - idx * 2) + tgt.endRot.z;
           } else {
             dm.rotation.set(tgt.endRot.x, 0, tgt.endRot.z);
+            if (!activeDiceAnim.ringFired) {
+              activeDiceAnim.ringFired = true;
+              spawnImpactRing(0, 1.2, 0xfbbf24, 3.0, 460);
+            }
           }
         });
       } else if (dt >= 1.8) {

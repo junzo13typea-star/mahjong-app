@@ -287,6 +287,7 @@
   // 残る。ファイルが無くても対局は従来どおり動く。
   const AVATAR_BASE_PATH = 'assets/avatars/';
   const AVATAR_IMAGES = {
+    0: { id: 'player', file: 'assets/avatars/player.png', alt: 'あなた' },
     1: { id: 'aoi', file: 'assets/avatars/aoi.png', alt: '葵' },
     2: { id: 'ren', file: 'assets/avatars/ren.png', alt: '蓮' },
     3: { id: 'ryoma', file: 'assets/avatars/ryoma.png', alt: '龍馬' },
@@ -2847,7 +2848,7 @@
     // 演出: 河の最新牌に登場アニメを付けるための印 + 打牌音 + CPU打牌ポップ + 3D手打牌仕草
     const isRiichiDecl = isRiichiDeclTile;
     if (window.Mahjong3D && typeof window.Mahjong3D.playDiscardGesture === 'function') {
-      window.Mahjong3D.playDiscardGesture(playerIdx, isRiichiDecl);
+      window.Mahjong3D.playDiscardGesture(playerIdx, isRiichiDecl, tile);
     }
     game.justDiscarded = { playerIdx, seq: game.discardSeq, rendered: false, tile, isTsumogiri: !!isTsumogiri };
     sfx('discard');
