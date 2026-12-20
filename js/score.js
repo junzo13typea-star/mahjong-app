@@ -253,8 +253,14 @@
       }
     });
 
+    // 鳴いた牌（副露）も含めた全構成牌で、タンヤオ・混老頭・清一色・混一色・役満を判定する
+    const fullAllTiles = [...allTiles];
+    melds.forEach(m => {
+      (m.tiles || []).forEach(t => fullAllTiles.push(window.normalizeTile(t)));
+    });
+
     // 役満チェック (四暗刻, 大三元, 緑一色, 字一色, 清老頭, 四槓子)
-    const yakumanList = checkYakuman(allTiles, decomp, allMentsu, isMenzen, winIdx, isTsumo);
+    const yakumanList = checkYakuman(fullAllTiles, decomp, allMentsu, isMenzen, winIdx, isTsumo);
     if (yakumanList.length > 0) {
       const res = buildFinalResult({
         yakuList: yakumanList, fu: 0, isTsumo, isDealer, options, redDoraCount
@@ -267,8 +273,8 @@
     const isPinfu = checkPinfu(decomp, allMentsu, isMenzen, winIdx, options);
     if (isPinfu) yakuList.push({ name: '平和（ピンフ）', han: 1 });
 
-    // 2. 断幺九 (Tanyao) — 食いタンなしルールでは門前のみ
-    const counts = window.handToCounts(allTiles);
+    // 2. 断幺九 (Tanyao) — 食いタンなしルールでは門前のみ (鳴いた牌も全数チェック)
+    const counts = window.handToCounts(fullAllTiles);
     if (isAllSimpu(counts) && (isMenzen || options.kuitan !== false)) yakuList.push({ name: '断幺九（タンヤオ）', han: 1 });
 
     // 3. 門前清自摸和
@@ -783,10 +789,11 @@
     const list = [];
     const counts = window.handToCounts(allTiles);
 
-    // 四暗刻
+    // 四暗刻 (暗槓も暗刻としてカウント)
     if (isMenzen) {
       const isTanki = decomp.head === winIdx;
-      let ankou = decomp.mentsu.filter(m => m.type === 'koutsu').length;
+      let ankou = decomp.mentsu.filter(m => m.type === 'koutsu').length
+        + allMentsu.filter(m => m.type === 'ankan').length;
       if (isTsumo || isTanki) {
         if (ankou === 4) {
           if (isTanki) list.push({ name: '四暗刻単騎待ち', han: 26, isYakuman: true, yakumanMultiplier: 2 });

@@ -2173,8 +2173,8 @@
           isIppatsu: player.ippatsu,
           roundWind: game.roundWind,
           seatWind: player.seatWind,
-          doraCount: countDora(fullHand, game.doraIndicators) + (player.kitaCount || 0),
-          uraDoraCount: player.isRiichi ? countDora(fullHand, game.uraDoraIndicators) : 0,
+          doraCount: countPlayerDora(player, fullHand, game.doraIndicators) + (player.kitaCount || 0),
+          uraDoraCount: player.isRiichi ? countPlayerDora(player, fullHand, game.uraDoraIndicators) : 0,
           honba: game.honba,
           ...buildSituationalOptions(player, true)
         }
@@ -2614,8 +2614,8 @@
           isIppatsu: cpu.ippatsu,
           roundWind: game.roundWind,
           seatWind: cpu.seatWind,
-          doraCount: countDora(fullHand, game.doraIndicators) + (cpu.kitaCount || 0),
-          uraDoraCount: cpu.isRiichi ? countDora(fullHand, game.uraDoraIndicators) : 0,
+          doraCount: countPlayerDora(cpu, fullHand, game.doraIndicators) + (cpu.kitaCount || 0),
+          uraDoraCount: cpu.isRiichi ? countPlayerDora(cpu, fullHand, game.uraDoraIndicators) : 0,
           honba: game.honba,
           ...buildSituationalOptions(cpu, true)
         }
@@ -3158,8 +3158,8 @@
           isIppatsu: player.ippatsu,
           roundWind: game.roundWind,
           seatWind: player.seatWind,
-          doraCount: countDora(testHand, game.doraIndicators) + (player.kitaCount || 0),
-          uraDoraCount: player.isRiichi ? countDora(testHand, game.uraDoraIndicators) : 0,
+          doraCount: countPlayerDora(player, testHand, game.doraIndicators) + (player.kitaCount || 0),
+          uraDoraCount: player.isRiichi ? countPlayerDora(player, testHand, game.uraDoraIndicators) : 0,
           honba: game.honba,
           ...buildSituationalOptions(player, false)
         }
@@ -3181,8 +3181,8 @@
           isIppatsu: player.ippatsu,
           roundWind: game.roundWind,
           seatWind: player.seatWind,
-          doraCount: countDora(fullHandRon, game.doraIndicators) + (player.kitaCount || 0),
-          uraDoraCount: player.isRiichi ? countDora(fullHandRon, game.uraDoraIndicators) : 0,
+          doraCount: countPlayerDora(player, fullHandRon, game.doraIndicators) + (player.kitaCount || 0),
+          uraDoraCount: player.isRiichi ? countPlayerDora(player, fullHandRon, game.uraDoraIndicators) : 0,
           honba: game.honba,
           ...buildSituationalOptions(player, false)
         }
@@ -3280,8 +3280,8 @@
           isIppatsu: cpu.ippatsu,
           roundWind: game.roundWind,
           seatWind: cpu.seatWind,
-          doraCount: countDora(testHand, game.doraIndicators) + (cpu.kitaCount || 0),
-          uraDoraCount: cpu.isRiichi ? countDora(testHand, game.uraDoraIndicators) : 0,
+          doraCount: countPlayerDora(cpu, testHand, game.doraIndicators) + (cpu.kitaCount || 0),
+          uraDoraCount: cpu.isRiichi ? countPlayerDora(cpu, testHand, game.uraDoraIndicators) : 0,
           honba: game.honba,
           ...buildSituationalOptions(cpu, false),
           ...(extraOpts || {})
@@ -3392,8 +3392,8 @@
           isIppatsu: player.ippatsu,
           roundWind: game.roundWind,
           seatWind: player.seatWind,
-          doraCount: countDora(fullHand, game.doraIndicators) + (player.kitaCount || 0),
-          uraDoraCount: player.isRiichi ? countDora(fullHand, game.uraDoraIndicators) : 0,
+          doraCount: countPlayerDora(player, fullHand, game.doraIndicators) + (player.kitaCount || 0),
+          uraDoraCount: player.isRiichi ? countPlayerDora(player, fullHand, game.uraDoraIndicators) : 0,
           honba: game.honba,
           ...buildSituationalOptions(player, true)
         }
@@ -3426,8 +3426,8 @@
           isIppatsu: player.ippatsu,
           roundWind: game.roundWind,
           seatWind: player.seatWind,
-          doraCount: countDora(fullHand, game.doraIndicators) + (player.kitaCount || 0),
-          uraDoraCount: player.isRiichi ? countDora(fullHand, game.uraDoraIndicators) : 0,
+          doraCount: countPlayerDora(player, fullHand, game.doraIndicators) + (player.kitaCount || 0),
+          uraDoraCount: player.isRiichi ? countPlayerDora(player, fullHand, game.uraDoraIndicators) : 0,
           honba: game.honba,
           ...buildSituationalOptions(player, false)
         }
@@ -3919,8 +3919,8 @@
           isIppatsu: player.ippatsu,
           roundWind: game.roundWind,
           seatWind: player.seatWind,
-          doraCount: countDora(testHand, game.doraIndicators) + (player.kitaCount || 0),
-          uraDoraCount: player.isRiichi ? countDora(testHand, game.uraDoraIndicators) : 0,
+          doraCount: countPlayerDora(player, testHand, game.doraIndicators) + (player.kitaCount || 0),
+          uraDoraCount: player.isRiichi ? countPlayerDora(player, testHand, game.uraDoraIndicators) : 0,
           honba: game.honba,
           ...buildSituationalOptions(player, false),
           isChankan: true
@@ -5140,6 +5140,13 @@
       points: { total: 8000, ron: 8000, oyaTsumo: 4000, koTsumo: 2000, honbaBonus: 0 },
       honbaBonus: 0
     };
+  }
+
+  function countPlayerDora(player, handTiles, indicators) {
+    const meldTiles = (player && Array.isArray(player.melds))
+      ? player.melds.flatMap(m => (m && Array.isArray(m.tiles)) ? m.tiles : [])
+      : [];
+    return countDora([...(handTiles || []), ...meldTiles], indicators);
   }
 
   function countDora(tiles, indicators) {

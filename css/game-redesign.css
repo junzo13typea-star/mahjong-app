@@ -1051,12 +1051,15 @@ body.webgl-3d-active #tab-game .center-compass-box {
   padding: 8px 16px;
   min-width: 0;
 }
+
 body.webgl-3d-active #tab-game .center-compass-box .center-round-text {
   font-size: 1.08rem !important;
 }
+
 body.webgl-3d-active #tab-game .center-compass-box .compass-rem {
   font-size: 0.94rem !important;
 }
+
 @media (max-height: 460px) {
   body.webgl-3d-active #tab-game .center-compass-box {
     transform: translate(-50%, -50%) scale(0.86);
@@ -1344,6 +1347,7 @@ body.firetv-mode .mode-nav {
     font-size: 1.25rem !important;
   }
 }
+
 /* --- SW v99: Fire TV指摘 (2026-12-17) ---
    対面の副露が上部のドラ表示・アバターアイコンに隠れる問題。
    3D卓では table3d.js 側で副露列を手牌の内側 (z=-4.50) へ移設済み。
@@ -1353,6 +1357,7 @@ body.firetv-mode .mode-nav {
   position: relative;
   z-index: 6;
 }
+
 #tab-game #meldsToimen:not(:empty) {
   display: flex;
   flex-wrap: wrap;
@@ -1368,6 +1373,7 @@ body.firetv-mode .mode-nav {
   max-width: 100%;
   box-sizing: border-box;
 }
+
 @media (max-width: 480px) {
   #tab-game #meldsToimen:not(:empty) {
     margin-top: 6px;
@@ -1382,10 +1388,12 @@ body.firetv-mode .mode-nav {
     opacity: 0;
     transform: translateY(-18px) scale(0.92);
   }
+
   65% {
     opacity: 1;
     transform: translateY(3px) scale(1.03);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -1397,9 +1405,12 @@ body.firetv-mode .mode-nav {
 }
 
 @keyframes seatActivePulse {
-  0%, 100% {
+
+  0%,
+  100% {
     box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.55), 0 4px 14px rgba(251, 191, 36, 0.22);
   }
+
   50% {
     box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.9), 0 4px 20px rgba(251, 191, 36, 0.42);
   }
@@ -1413,6 +1424,7 @@ body.firetv-mode .mode-nav {
   0% {
     box-shadow: inset 0 0 48px rgba(239, 68, 68, 0.72), inset 0 0 18px rgba(251, 191, 36, 0.6);
   }
+
   100% {
     box-shadow: inset 0 0 26px rgba(239, 68, 68, 0.28);
   }
@@ -1467,10 +1479,21 @@ body.firetv-mode #tab-game #jibunTsumoTile .mj-tile.tv-focused {
 }
 
 @keyframes cutinFadeInOut {
-  0% { opacity: 0; }
-  14% { opacity: 1; }
-  82% { opacity: 1; }
-  100% { opacity: 0; }
+  0% {
+    opacity: 0;
+  }
+
+  14% {
+    opacity: 1;
+  }
+
+  82% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
 }
 
 .cutin-band {
@@ -1503,19 +1526,28 @@ body.firetv-mode #tab-game #jibunTsumoTile .mj-tile.tv-focused {
   position: absolute;
   inset: 0;
   opacity: 0.25;
-  background: repeating-linear-gradient(
-    -20deg,
-    rgba(255, 255, 255, 0.16) 0px,
-    rgba(255, 255, 255, 0.16) 2px,
-    transparent 2px,
-    transparent 18px
-  );
+  background: repeating-linear-gradient(-20deg,
+      rgba(255, 255, 255, 0.16) 0px,
+      rgba(255, 255, 255, 0.16) 2px,
+      transparent 2px,
+      transparent 18px);
 }
 
 @keyframes cutinAvatarSlide {
-  0% { opacity: 0; transform: translateX(-80px) scale(0.95) skewY(2deg); }
-  22% { opacity: 1; transform: translateX(0) scale(1.04) skewY(2deg); }
-  100% { opacity: 1; transform: translateX(12px) scale(1.08) skewY(2deg); }
+  0% {
+    opacity: 0;
+    transform: translateX(-80px) scale(0.95) skewY(2deg);
+  }
+
+  22% {
+    opacity: 1;
+    transform: translateX(0) scale(1.04) skewY(2deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(12px) scale(1.08) skewY(2deg);
+  }
 }
 
 .cutin-avatar-img {
@@ -1532,9 +1564,20 @@ body.firetv-mode #tab-game #jibunTsumoTile .mj-tile.tv-focused {
 }
 
 @keyframes cutinTextZoom {
-  0% { opacity: 0; transform: scale(1.45) skewY(2deg); }
-  25% { opacity: 1; transform: scale(1) skewY(2deg); }
-  100% { opacity: 1; transform: scale(1.03) skewY(2deg); }
+  0% {
+    opacity: 0;
+    transform: scale(1.45) skewY(2deg);
+  }
+
+  25% {
+    opacity: 1;
+    transform: scale(1) skewY(2deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1.03) skewY(2deg);
+  }
 }
 
 .cutin-text-block {
@@ -1761,6 +1804,10 @@ body.has-3d-table #tab-game #jibunMelds {
   #tab-game #jibunTsumoTile .mj-tile {
     width: 58px !important;
     height: 80px !important;
+  }
+
+  #tab-game .jibun-hand-container {
+    padding-bottom: 12px !important;
   }
 }
 }

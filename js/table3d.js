@@ -988,10 +988,10 @@
       var stacksPerSide = 14;
       var totalStacks = stacksPerSide * 4;
       var cwSides = [
-        { x: 0, z: 4.15, dx: -0.49, dz: 0, rotY: Math.PI },
-        { x: -4.35, z: 0, dx: 0, dz: -0.49, rotY: Math.PI / 2 },
-        { x: 0, z: -4.15, dx: 0.49, dz: 0, rotY: 0 },
-        { x: 4.35, z: 0, dx: 0, dz: 0.49, rotY: -Math.PI / 2 }
+        { x: 0, z: 4.52, dx: -0.49, dz: 0, rotY: Math.PI },
+        { x: -4.82, z: 0, dx: 0, dz: -0.49, rotY: Math.PI / 2 },
+        { x: 0, z: -4.45, dx: 0.49, dz: 0, rotY: 0 },
+        { x: 4.82, z: 0, dx: 0, dz: 0.49, rotY: -Math.PI / 2 }
       ];
       var gateToCwSide = { 0: 0, 3: 1, 2: 2, 1: 3 };
       var startSide = gateToCwSide[state.gateSeat] || 0;
@@ -1065,10 +1065,10 @@
       if (latestArrowMesh) latestArrowMesh.visible = false;
 
     var kawaBases = [
-      { x: -1.55, z: 2.02, dx: 0.62, dz: 0, rx: 0, rz: 0.84, rotY: 0 },
-      { x: 2.22, z: 1.50, dx: 0, dz: -0.62, rx: 0.84, rz: 0, rotY: Math.PI / 2 },
-      { x: 1.55, z: -2.02, dx: -0.62, dz: 0, rx: 0, rz: -0.84, rotY: Math.PI },
-      { x: -2.22, z: -1.50, dx: 0, dz: 0.62, rx: -0.84, rz: 0, rotY: -Math.PI / 2 }
+      { x: -1.55, z: 1.68, dx: 0.62, dz: 0, rx: 0, rz: 0.83, rotY: 0 },
+      { x: 1.72, z: 1.50, dx: 0, dz: -0.62, rx: 0.83, rz: 0, rotY: Math.PI / 2 },
+      { x: 1.55, z: -1.68, dx: -0.62, dz: 0, rx: 0, rz: -0.83, rotY: Math.PI },
+      { x: -1.72, z: -1.50, dx: 0, dz: 0.62, rx: -0.83, rz: 0, rotY: -Math.PI / 2 }
     ];
     (state.players || []).forEach(function (p, pIdx) {
       var b = kawaBases[pIdx];

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v109'; // アバター丸枠と顔画像のズレ修正 (100%同心円化)
+const CACHE_NAME = 'mahjong-ai-v111'; // 牌の重なり・見切れ解消: 河3段目と牌山の干渉を分離・手牌下部の余白確保
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
