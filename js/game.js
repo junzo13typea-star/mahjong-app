@@ -1329,7 +1329,9 @@
   function init() {
     cacheDom();
     if (window.Mahjong3D && typeof window.Mahjong3D.init === 'function') {
-      window.Mahjong3D.init('table3dCanvas');
+      if (window.Mahjong3D.init('table3dCanvas')) {
+        document.body.classList.add('has-3d-table');
+      }
     }
     setSeatAvatars(); // M11: 席カードのアバター画像を描画 (無ければ絵文字)
     probeAvatarImages(); // M11: 表情差分ファイルの存在確認

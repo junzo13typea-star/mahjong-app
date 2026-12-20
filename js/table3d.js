@@ -1101,15 +1101,15 @@
     });
     }
 
-    // 3. 3D相手手牌＆鳴き牌（副露）— 変化がなければ再構築をスキップ
+    // 3. 3D手牌（相手）＆鳴き牌（全員）— 変化がなければ再構築をスキップ
     var enemySig = [
       isClearMode ? 1 : 0,
       state.ryukyokuReveal ? 1 : 0,
       state.playerCount || 4,
-      (state.players || []).slice(1).map(function (p) {
-        var hKey = (isClearMode || state.ryukyokuReveal) ? (p.hand || []).join(',') : (p.hand || []).length;
+      (state.players || []).map(function (p, idx) {
+        var hKey = (idx === 0) ? 0 : ((isClearMode || state.ryukyokuReveal) ? (p.hand || []).join(',') : (p.hand || []).length);
         var mKey = (p.melds || []).map(function (m) { return m.type + ':' + (m.from || 0) + ':' + (m.tiles || []).join(','); }).join('/');
-        return hKey + '|' + (p.tsumoTile || '') + '|' + mKey;
+        return hKey + '|' + (idx === 0 ? '' : (p.tsumoTile || '')) + '|' + mKey;
       }).join(';')
     ].join('#');
     if (enemySig !== lastEnemySignature) {
@@ -1121,41 +1121,42 @@
       3: { x: -5.95, z: 0, dx: 0, dz: 0.54, rotY: Math.PI / 2, shiftX: 0, shiftZ: -1 }
     };
     var meldBases = {
+      0: { x: 5.75, z: 5.05, ux: -1, uz: 0, rotY: 0 }, // 自分の副露を卓上の右下へ3D配置
       1: { x: 6.18, z: -4.95, ux: 0, uz: 1, rotY: Math.PI / 2 },
       2: { x: -4.95, z: -4.50, ux: 1, uz: 0, rotY: Math.PI }, // 対面副露は手牌(z=-5.45)の内側に置き、左上ドラHUD・アバターに隠れないようにする
       3: { x: -6.18, z: 4.95, ux: 0, uz: -1, rotY: -Math.PI / 2 }
     };
     (state.players || []).forEach(function (p, pIdx) {
-      if (pIdx === 0) return;
       var eb = enemyBases[pIdx];
-      if (!eb) return;
       var meldCount = (p.melds && p.melds.length) ? p.melds.length : 0;
-      var handShift = Math.min(2.2, meldCount * 0.95);
-      var total = p.hand.length + (p.tsumoTile ? 1 : 0);
-      for (var i = 0; i < total; i++) {
-        var isTsumoSlot = (p.tsumoTile && i === total - 1);
-        var code = isTsumoSlot ? p.tsumoTile : p.hand[i];
-        var isClr = isTsumoSlot ? (p.tsumoClear !== false) : (p.handClear && p.handClear[i] !== false);
-        var revealed = !!state.ryukyokuReveal;
-        var showFace = revealed || (isClearMode && isClr);
+      if (pIdx > 0 && eb) {
+        var handShift = Math.min(2.2, meldCount * 0.95);
+        var total = p.hand.length + (p.tsumoTile ? 1 : 0);
+        for (var i = 0; i < total; i++) {
+          var isTsumoSlot = (p.tsumoTile && i === total - 1);
+          var code = isTsumoSlot ? p.tsumoTile : p.hand[i];
+          var isClr = isTsumoSlot ? (p.tsumoClear !== false) : (p.handClear && p.handClear[i] !== false);
+          var revealed = !!state.ryukyokuReveal;
+          var showFace = revealed || (isClearMode && isClr);
 
-        var tileMesh = createTileMesh(code, {
-          isBackOnly: !showFace,
-          isClear: isClearMode && isClr,
-          isOpaqueBack: isClearMode && !isClr,
-          noShadow: true
-        });
-        var off = i - (total - 1) / 2 + (isTsumoSlot ? 0.35 : 0);
-        tileMesh.position.set(
-          eb.x + eb.shiftX * handShift + off * eb.dx,
-          revealed ? TILE_D / 2 : TILE_H / 2,
-          eb.z + eb.shiftZ * handShift + off * eb.dz
-        );
-        tileMesh.rotation.order = 'YXZ';
-        tileMesh.rotation.y = eb.rotY;
-        // 透明牌モードで表が見えている時は少し手前へ傾けて対面・左右の牌を読みやすくする
-        tileMesh.rotation.x = revealed ? 0 : (showFace ? (Math.PI / 2 - 0.24) : -Math.PI / 2);
-        enemyGroup.add(tileMesh);
+          var tileMesh = createTileMesh(code, {
+            isBackOnly: !showFace,
+            isClear: isClearMode && isClr,
+            isOpaqueBack: isClearMode && !isClr,
+            noShadow: true
+          });
+          var off = i - (total - 1) / 2 + (isTsumoSlot ? 0.35 : 0);
+          tileMesh.position.set(
+            eb.x + eb.shiftX * handShift + off * eb.dx,
+            revealed ? TILE_D / 2 : TILE_H / 2,
+            eb.z + eb.shiftZ * handShift + off * eb.dz
+          );
+          tileMesh.rotation.order = 'YXZ';
+          tileMesh.rotation.y = eb.rotY;
+          // 透明牌モードで表が見えている時は少し手前へ傾けて対面・左右の牌を読みやすくする
+          tileMesh.rotation.x = revealed ? 0 : (showFace ? (Math.PI / 2 - 0.24) : -Math.PI / 2);
+          enemyGroup.add(tileMesh);
+        }
       }
 
       // 相手鳴き牌（ポン・チー・暗槓・明槓）— 誰から鳴いたかに応じて1枚だけ倒す（暗槓は両端裏向き）
@@ -1357,16 +1358,16 @@
     orbitPitch += (targetOrbitPitch - orbitPitch) * 0.16;
 
     if (cameraKick > 0.001 || Math.abs(orbitYaw) > 0.001 || Math.abs(orbitPitch) > 0.001) {
-      var baseDist = 13.02 - cameraKick * 0.6;
-      var elev = 0.83 - orbitPitch;
+      var baseDist = 10.89 - cameraKick * 0.55;
+      var elev = 0.77 - orbitPitch;
       var cx = Math.sin(orbitYaw) * baseDist * Math.cos(elev);
       var cz = Math.cos(orbitYaw) * baseDist * Math.cos(elev);
       var cy = Math.sin(elev) * baseDist;
       camera.position.set(cx, cy, cz);
-      camera.lookAt(0, 0, 0.35);
+      camera.lookAt(0, 0, 0.55);
     } else {
-      camera.position.set(0, 9.6, 8.8);
-      camera.lookAt(0, 0, 0.45);
+      camera.position.set(0, 7.6, 7.8);
+      camera.lookAt(0, 0, 0.55);
     }
 
     // 牌の放物線飛翔＆着卓バウンドアニメーション（雀魂・天鳳型）
@@ -1478,9 +1479,9 @@
       }
 
       scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(44, 16 / 9, 0.1, 100);
-      camera.position.set(0, 9.6, 8.8);
-      camera.lookAt(0, 0, 0.45);
+      camera = new THREE.PerspectiveCamera(48, 16 / 9, 0.1, 100);
+      camera.position.set(0, 7.6, 7.8);
+      camera.lookAt(0, 0, 0.55);
 
       var amb = new THREE.AmbientLight(0xf1f5f9, isLowPowerDevice ? 0.56 : 0.46);
       scene.add(amb);

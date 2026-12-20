@@ -1689,4 +1689,38 @@ body.firetv-mode .mode-nav {
   border: 1px solid rgba(148, 163, 184, 0.5) !important;
   color: #cbd5e1 !important;
 }
+
+/* --- SW v105: スクリーンショット指摘の4大レイアウト問題解消 --- */
+/* 1. 3D卓有効時は中央の浮いたHTMLプレート(.table-center-board)と右下の2D副露(#jibunMelds)を非表示にし3D卓へ統合 */
+body.has-3d-table #tab-game .table-center-board,
+body.has-3d-table #tab-game #jibunMelds {
+  display: none !important;
+}
+
+/* 2. 大画面/TVでプレイヤーカードの存在感と手牌サイズを引き上げる */
+@media (min-width: 900px) {
+  #tab-game .player-info-card.compact-avatar {
+    padding: 8px 14px !important;
+    gap: 10px !important;
+  }
+
+  #tab-game .player-info-card.compact-avatar .player-avatar {
+    width: 52px !important;
+    height: 52px !important;
+  }
+
+  #tab-game .player-info-card.compact-avatar .player-name {
+    font-size: 1.02rem !important;
+  }
+
+  #tab-game .player-info-card.compact-avatar .player-score {
+    font-size: 1.08rem !important;
+  }
+
+  #tab-game #jibunHandTiles .mj-tile,
+  #tab-game #jibunTsumoTile .mj-tile {
+    width: 58px !important;
+    height: 80px !important;
+  }
+}
 }

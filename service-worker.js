@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v104'; // 抜本ビジュアル刷新: 本格全自動卓3Dモデル(木目枠/金具/点棒トレイ/中央LED)・立体手牌トップキャップ・専用HUD＆エンブレムボタン
+const CACHE_NAME = 'mahjong-ai-v105'; // 4大レイアウト改善: 3D中央プレート統合/3D自分副露配置/ローアングル迫力カメラ/大画面HUD＆手牌拡大
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
