@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v114'; // JSファイルにも?v=114キャッシュバスターを付与して古いJS残りを防止
+const CACHE_NAME = 'mahjong-ai-v115'; // 赤ドラ和了牌(winTile)のカウント漏れ修正
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

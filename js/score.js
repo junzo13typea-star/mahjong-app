@@ -35,9 +35,12 @@
     const { hand, winTile, isTsumo, isDealer, melds = [], options = {} } = input;
     const isMenzen = melds.filter(m => m.type !== 'ankan').length === 0;
 
-    // 赤ドラの枚数カウント
+    // 赤ドラの枚数カウント (和了牌 winTile が赤ドラの場合も漏れなく加算)
     let redDoraCount = 0;
     hand.forEach(t => { if (t.endsWith('r')) redDoraCount++; });
+    if (hand.length + melds.length * 3 === 13 && winTile && winTile.endsWith('r')) {
+      redDoraCount++;
+    }
     melds.forEach(m => m.tiles.forEach(t => { if (t.endsWith('r')) redDoraCount++; }));
 
     // ノーマライズ手牌
