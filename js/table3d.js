@@ -988,10 +988,10 @@
       var stacksPerSide = 14;
       var totalStacks = stacksPerSide * 4;
       var cwSides = [
-        { x: 0, z: 4.55, dx: -0.49, dz: 0, rotY: Math.PI },
-        { x: -5.35, z: 0, dx: 0, dz: -0.49, rotY: Math.PI / 2 },
-        { x: 0, z: -4.48, dx: 0.49, dz: 0, rotY: 0 },
-        { x: 5.35, z: 0, dx: 0, dz: 0.49, rotY: -Math.PI / 2 }
+        { x: 0, z: 4.62, dx: -0.49, dz: 0, rotY: Math.PI },
+        { x: -5.50, z: 0, dx: 0, dz: -0.49, rotY: Math.PI / 2 },
+        { x: 0, z: -4.55, dx: 0.49, dz: 0, rotY: 0 },
+        { x: 5.50, z: 0, dx: 0, dz: 0.49, rotY: -Math.PI / 2 }
       ];
       var gateToCwSide = { 0: 0, 3: 1, 2: 2, 1: 3 };
       var startSide = gateToCwSide[state.gateSeat] || 0;
@@ -1064,12 +1064,12 @@
       if (latestRingMesh) latestRingMesh.visible = false;
       if (latestArrowMesh) latestArrowMesh.visible = false;
 
-    // 4人の河を「風車型」に配置して角の衝突を完全に解消（リーチ横向きでも非接触）
+    // 4人の河を余裕のある「風車型」に配置（斜め3Dカメラでも厚みによる重なりを完全防止）
     var kawaBases = [
-      { x: -1.25, z: 1.72, dx: 0.61, dz: 0, rx: 0, rz: 0.84, rotY: 0 },
-      { x: 2.66, z: 1.25, dx: 0, dz: -0.61, rx: 0.84, rz: 0, rotY: Math.PI / 2 },
-      { x: 1.25, z: -1.72, dx: -0.61, dz: 0, rx: 0, rz: -0.84, rotY: Math.PI },
-      { x: -2.66, z: -1.25, dx: 0, dz: 0.61, rx: -0.84, rz: 0, rotY: -Math.PI / 2 }
+      { x: -1.55, z: 1.85, dx: 0.61, dz: 0, rx: 0, rz: 0.83, rotY: 0 },
+      { x: 2.75, z: 1.25, dx: 0, dz: -0.61, rx: 0.83, rz: 0, rotY: Math.PI / 2 },
+      { x: 1.55, z: -1.85, dx: -0.61, dz: 0, rx: 0, rz: -0.83, rotY: Math.PI },
+      { x: -2.75, z: -1.25, dx: 0, dz: 0.61, rx: -0.83, rz: 0, rotY: -Math.PI / 2 }
     ];
     (state.players || []).forEach(function (p, pIdx) {
       var b = kawaBases[pIdx];
@@ -1127,15 +1127,15 @@
       lastEnemySignature = enemySig;
       clearGroup(enemyGroup);
     var enemyBases = {
-      1: { x: 6.25, z: 0, dx: 0, dz: -0.54, rotY: -Math.PI / 2, shiftX: 0, shiftZ: 1 },
-      2: { x: 0, z: -5.45, dx: -0.54, dz: 0, rotY: 0, shiftX: 1, shiftZ: 0 },
-      3: { x: -6.25, z: 0, dx: 0, dz: 0.54, rotY: Math.PI / 2, shiftX: 0, shiftZ: -1 }
+      1: { x: 6.35, z: 0, dx: 0, dz: -0.54, rotY: -Math.PI / 2, shiftX: 0, shiftZ: 1 },
+      2: { x: 0, z: -5.48, dx: -0.54, dz: 0, rotY: 0, shiftX: 1, shiftZ: 0 },
+      3: { x: -6.35, z: 0, dx: 0, dz: 0.54, rotY: Math.PI / 2, shiftX: 0, shiftZ: -1 }
     };
     var meldBases = {
       0: { x: 5.75, z: 5.05, ux: -1, uz: 0, rotY: 0 }, // 自分の副露を卓上の右下へ3D配置
-      1: { x: 6.55, z: -4.95, ux: 0, uz: 1, rotY: Math.PI / 2 },
-      2: { x: -3.65, z: -5.45, ux: -1, uz: 0, rotY: Math.PI }, // 対面副露はレン手牌左側へ逃がし、奥・左牌山と完全に分離
-      3: { x: -6.55, z: 4.95, ux: 0, uz: -1, rotY: -Math.PI / 2 }
+      1: { x: 6.65, z: -4.95, ux: 0, uz: 1, rotY: Math.PI / 2 },
+      2: { x: -3.65, z: -5.48, ux: -1, uz: 0, rotY: Math.PI }, // 対面副露はレン手牌左側へ逃がし、奥・左牌山と完全に分離
+      3: { x: -6.65, z: 4.95, ux: 0, uz: -1, rotY: -Math.PI / 2 }
     };
     (state.players || []).forEach(function (p, pIdx) {
       var eb = enemyBases[pIdx];

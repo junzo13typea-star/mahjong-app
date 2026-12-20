@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v116'; // 捨て牌コーナー衝突解消: 風車型河配置＋左右牌山・手牌・副露の外側オフセット
+const CACHE_NAME = 'mahjong-ai-v117'; // 捨て牌コーナー隙間拡大(0.49+)による3D厚み被り完全解消
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
