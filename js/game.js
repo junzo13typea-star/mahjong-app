@@ -4069,9 +4069,16 @@
     const imgEl = document.getElementById('cutinAvatarImg');
     const titleEl = document.getElementById('cutinTitle');
     const subEl = document.getElementById('cutinSub');
-    const avFile = avatarFileFor(opts.playerIdx);
+    const avBase = avatarFileFor(opts.playerIdx);
+    const faceKind = (opts.kind === 'mangan' || opts.kind === 'yakuman') ? 'agari' : 'riichi';
+    const avFace = avatarFaceFileFor(opts.playerIdx, faceKind);
+    const avFile = avFace || avBase;
     if (imgEl) {
       if (avFile) {
+        imgEl.onerror = function () {
+          if (avBase && imgEl.src !== avBase) imgEl.src = avBase;
+          else imgEl.style.display = 'none';
+        };
         imgEl.src = avFile;
         imgEl.style.display = 'block';
       } else {

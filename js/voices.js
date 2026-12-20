@@ -87,10 +87,18 @@
         ['ryoma_dealIn_1.wav', 'むむ…やりおるわい', null],
         ['ryoma_dealIn_2.wav', 'いてて…効いたぞい', null]
       ]
+    },
+    player: {
+      riichi: [['player_riichi_1.wav', 'リーチ！', null]],
+      pon: [['player_pon_1.wav', 'ポン！', null]],
+      chi: [['player_chi_1.wav', 'チー！', null]],
+      kan: [['player_kan_1.wav', 'カン！', null]],
+      agari: [['player_agari_1.wav', 'ツモ！／ロン！', null]],
+      dealIn: [['player_dealIn_1.wav', 'っ…！', null]]
     }
   };
 
-  var CHAR_KEY_FOR_LABEL = { 'レン': 'ren', '葵': 'aoi', '龍馬': 'ryoma' };
+  var CHAR_KEY_FOR_LABEL = { 'あなた': 'player', 'レン': 'ren', '葵': 'aoi', '龍馬': 'ryoma' };
   var VOICE_SCENES = ['riichi', 'pon', 'chi', 'kan', 'agari', 'dealIn'];
 
   // ---------- 純粋関数 (テストから抽出して検証する) ----------

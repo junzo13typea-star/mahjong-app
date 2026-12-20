@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v102'; // 有料級品質アップ(Day1-14): 3D疑似影/筆文字/2D手牌ベベル/カットイン/漆金箔UI/打牌音重厚化/スジ・壁AI強化
+const CACHE_NAME = 'mahjong-ai-v103'; // 残タスク完了: 4キャラ表情差分(リーチ/和了)追加・カットイン表情連動・voices.jsあなた対応
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -6,9 +6,17 @@ const ASSETS_TO_CACHE = [
   './css/game-redesign.css',
   './assets/bg-home-luxury.jpg',
   './assets/avatars/player.png',
+  './assets/avatars/player_riichi.png',
+  './assets/avatars/player_agari.png',
   './assets/avatars/aoi.png', // M11: CPUアバター画像
+  './assets/avatars/aoi_riichi.png',
+  './assets/avatars/aoi_agari.png',
   './assets/avatars/ren.png', // M11: CPUアバター画像
+  './assets/avatars/ren_riichi.png',
+  './assets/avatars/ren_agari.png',
   './assets/avatars/ryoma.png', // M11: CPUアバター画像
+  './assets/avatars/ryoma_riichi.png',
+  './assets/avatars/ryoma_agari.png',
   './js/tiles.js',
   './js/shanten.js',
   './js/score.js',
