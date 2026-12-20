@@ -1575,4 +1575,118 @@ body.firetv-mode .mode-nav {
   border: 1.5px solid rgba(251, 191, 36, 0.72) !important;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(253, 224, 71, 0.25) !important;
 }
+
+/* --- SW v104: 市販アプリ級ビジュアル刷新 (立体手牌・専用HUDカード・大型エンブレムボタン) --- */
+
+/* 1. 自分の手牌を「平面カード」から「上部背面キャップ＋厚みのある立体牌」へ刷新 */
+#tab-game #jibunHandTiles .mj-tile,
+#tab-game #jibunTsumoTile .mj-tile {
+  position: relative !important;
+  overflow: visible !important;
+  margin-top: 9px !important;
+  border-radius: 5px 5px 6px 6px !important;
+  border: 1px solid #d4c8af !important;
+  background: linear-gradient(170deg, #fbf8f1 0%, #f0e9d9 58%, #dfd5be 100%) !important;
+  box-shadow:
+    0 7px 0 #b3a488,
+    0 12px 18px rgba(0, 0, 0, 0.68),
+    inset 0 2px 0 rgba(255, 255, 255, 0.92) !important;
+}
+
+#tab-game #jibunHandTiles .mj-tile::before,
+#tab-game #jibunTsumoTile .mj-tile::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: -8px;
+  height: 9px;
+  background: linear-gradient(180deg, #ea8c15 0%, #b45309 100%);
+  border-radius: 5px 5px 0 0;
+  clip-path: polygon(6% 0%, 94% 0%, 100% 100%, 0% 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 237, 213, 0.55);
+  pointer-events: none;
+}
+
+#tab-game #jibunHandTiles .mj-tile.tile-clear,
+#tab-game #jibunTsumoTile .mj-tile.tile-clear {
+  border-color: rgba(56, 189, 248, 0.85) !important;
+  background: linear-gradient(170deg, rgba(240, 250, 255, 0.94) 0%, rgba(206, 236, 254, 0.82) 100%) !important;
+  box-shadow:
+    0 6px 0 rgba(56, 189, 248, 0.45),
+    0 11px 16px rgba(0, 0, 0, 0.55),
+    inset 0 2px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+#tab-game #jibunHandTiles .mj-tile.tile-clear::before,
+#tab-game #jibunTsumoTile .mj-tile.tile-clear::before {
+  background: linear-gradient(180deg, rgba(125, 211, 252, 0.9) 0%, rgba(2, 132, 199, 0.85) 100%);
+}
+
+/* 2. プレイヤー情報カードの専用HUD化 */
+#tab-game .player-info-card {
+  background: linear-gradient(145deg, rgba(10, 24, 20, 0.92) 0%, rgba(4, 12, 10, 0.96) 100%) !important;
+  border: 1.5px solid rgba(217, 119, 6, 0.65) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(253, 224, 71, 0.18) !important;
+  border-radius: 12px !important;
+}
+
+#tab-game .player-info-card .player-score {
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  color: #fde047 !important;
+  text-shadow: 0 1px 6px rgba(251, 191, 36, 0.35);
+}
+
+/* 3. アクションバーの市販ゲーム風大型エンブレムボタン */
+#tab-game #gameActionBar button {
+  position: relative;
+  font-family: "Yuji Mai", "Shippori Mincho", "Noto Sans JP", sans-serif !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.08em;
+  border-radius: 10px !important;
+  padding: 10px 22px !important;
+  font-size: 1.15rem !important;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.55), 0 6px 16px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+  transition: transform 0.12s ease, filter 0.12s ease !important;
+}
+
+#tab-game #gameActionBar button:hover,
+#tab-game #gameActionBar button:focus-visible {
+  transform: translateY(-2px) scale(1.04);
+  filter: brightness(1.12);
+}
+
+#tab-game #btnActionRon,
+#tab-game #btnActionTsumo {
+  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 65%, #7f1d1d 100%) !important;
+  border: 2px solid #fde047 !important;
+  color: #fef08a !important;
+  font-size: 1.3rem !important;
+  padding: 11px 28px !important;
+}
+
+#tab-game #btnActionRiichi {
+  background: linear-gradient(180deg, #f59e0b 0%, #d97706 65%, #92400e 100%) !important;
+  border: 2px solid #fef08a !important;
+  color: #ffffff !important;
+}
+
+#tab-game #btnActionPon,
+#tab-game #btnActionChi,
+#tab-game #btnActionKan {
+  background: linear-gradient(180deg, #059669 0%, #047857 65%, #064e3b 100%) !important;
+  border: 1.5px solid #6ee7b7 !important;
+  color: #ecfdf5 !important;
+}
+
+#tab-game #btnActionPass {
+  font-family: "Noto Sans JP", sans-serif !important;
+  font-size: 0.95rem !important;
+  padding: 9px 16px !important;
+  background: linear-gradient(180deg, rgba(51, 65, 85, 0.85) 0%, rgba(15, 23, 42, 0.92) 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.5) !important;
+  color: #cbd5e1 !important;
+}
 }

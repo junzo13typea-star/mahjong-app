@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v103'; // 残タスク完了: 4キャラ表情差分(リーチ/和了)追加・カットイン表情連動・voices.jsあなた対応
+const CACHE_NAME = 'mahjong-ai-v104'; // 抜本ビジュアル刷新: 本格全自動卓3Dモデル(木目枠/金具/点棒トレイ/中央LED)・立体手牌トップキャップ・専用HUD＆エンブレムボタン
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

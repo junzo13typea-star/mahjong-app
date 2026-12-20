@@ -4637,6 +4637,9 @@
     if (window.Mahjong3D && typeof window.Mahjong3D.syncState === 'function') {
       window.Mahjong3D.syncState({
         playerCount: game.playerCount,
+        currentTurn: game.currentTurn,
+        roundLabel: getCurrentRoundLabel(),
+        honba: game.honba || 0,
         wallCount: game.wall ? game.wall.length : 0,
         gateSeat: typeof game.gateOffset === 'number' ? game.gateOffset : 0,
         diceSum: game.diceSum || 7,

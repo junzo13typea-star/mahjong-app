@@ -47,6 +47,9 @@
   var lastKawaSignature = '';
   var lastEnemySignature = '';
   var lastSticksSignature = '';
+  var lastCenterSignature = '';
+  var centerConsoleCanvas = null;
+  var centerConsoleTex = null;
   var lastRenderMs = 0;
   var needsRender = true;
   var isLowPowerDevice = (typeof navigator !== 'undefined') && /AFT|Silk|Android|iPhone|iPad|Mobile|JanseiAI-FireTV/i.test(navigator.userAgent || '');
@@ -91,30 +94,147 @@
     }
   }
 
-  // ---------- 高精細フェルト＆牌テクスチャ ----------
+  // ---------- 高精細フェルト＆木目＆中央LEDテクスチャ ----------
   function createFeltTexture() {
     var c = document.createElement('canvas');
     c.width = 512; c.height = 512;
     var ctx = c.getContext('2d');
-    var grad = ctx.createRadialGradient(256, 256, 20, 256, 256, 360);
-    grad.addColorStop(0, '#075c43');
-    grad.addColorStop(0.65, '#043d2d');
-    grad.addColorStop(1, '#022219');
+    var grad = ctx.createRadialGradient(256, 256, 24, 256, 256, 370);
+    grad.addColorStop(0, '#0a6b4e');
+    grad.addColorStop(0.55, '#054935');
+    grad.addColorStop(1, '#02261b');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 512, 512);
 
-    ctx.fillStyle = 'rgba(255,255,255,0.03)';
-    for (var y = 0; y < 512; y += 4) {
-      for (var x = (y % 8 === 0 ? 0 : 2); x < 512; x += 4) {
-        ctx.fillRect(x, y, 2, 2);
-      }
+    // リアルな起毛フェルト織目ノイズ
+    for (var i = 0; i < 6500; i++) {
+      var nx = (i * 73) % 512;
+      var ny = (i * 137 + Math.floor(i / 512) * 19) % 512;
+      ctx.fillStyle = (i % 2 === 0) ? 'rgba(255,255,255,0.028)' : 'rgba(0,0,0,0.045)';
+      ctx.fillRect(nx, ny, 2, 1);
     }
+
+    // 河エリアの薄い白ガイドライン（全自動卓の定位置感）
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
     ctx.lineWidth = 2;
-    ctx.strokeRect(128, 128, 256, 256);
+    ctx.strokeRect(124, 124, 264, 264);
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.12)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(118, 118, 276, 276);
+
     var tex = new THREE.CanvasTexture(c);
     tex.anisotropy = 4;
     return tex;
+  }
+
+  function createWoodTexture() {
+    var c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    var ctx = c.getContext('2d');
+    var g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, '#4a250d');
+    g.addColorStop(0.5, '#381a08');
+    g.addColorStop(1, '#2a1204');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+
+    // マホガニー木目ストライプ
+    for (var y = 0; y < 256; y += 3) {
+      ctx.strokeStyle = (y % 6 === 0) ? 'rgba(20, 8, 2, 0.28)' : 'rgba(130, 75, 32, 0.14)';
+      ctx.lineWidth = 1 + (y % 2);
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.bezierCurveTo(85, y + Math.sin(y * 0.1) * 3, 170, y - Math.cos(y * 0.1) * 3, 256, y);
+      ctx.stroke();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 1);
+    return tex;
+  }
+
+  function updateCenterConsoleTexture(state) {
+    if (!centerConsoleCanvas) {
+      centerConsoleCanvas = document.createElement('canvas');
+      centerConsoleCanvas.width = 512;
+      centerConsoleCanvas.height = 512;
+      centerConsoleTex = new THREE.CanvasTexture(centerConsoleCanvas);
+      centerConsoleTex.anisotropy = 4;
+    }
+    var ctx = centerConsoleCanvas.getContext('2d');
+    var W = 512, H = 512;
+
+    // 漆黒デジタルパネル背景
+    ctx.fillStyle = '#0a0f14';
+    ctx.fillRect(0, 0, W, H);
+
+    // 外枠の金縁ライン
+    ctx.strokeStyle = '#d97706';
+    ctx.lineWidth = 10;
+    ctx.strokeRect(8, 8, W - 16, H - 16);
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(22, 22, W - 44, H - 44);
+
+    // 中央のサイコロボックス窓（ダークガラス調）
+    ctx.fillStyle = '#05080b';
+    roundRectPath(ctx, 166, 166, 180, 180, 18);
+    ctx.fill();
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // 中央の局・本場表示
+    var rLabel = (state && state.roundLabel) ? state.roundLabel : '東1局';
+    var honba = (state && state.honba) ? state.honba : 0;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = '900 44px "Noto Sans JP", sans-serif';
+    ctx.fillText(rLabel, 256, 232);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '700 24px "Noto Sans JP", sans-serif';
+    ctx.fillText(honba + '本場 / 残' + ((state && state.wallCount) || 0), 256, 286);
+
+    // 4席の向きに合わせたLED風 風＋点数表示 (0:下, 1:右, 2:上, 3:左)
+    var players = (state && state.players) || [];
+    var turn = (state && typeof state.currentTurn === 'number') ? state.currentTurn : -1;
+    var windChars = { '1z': '東', '2z': '南', '3z': '西', '4z': '北' };
+    var seatRot = [0, -Math.PI / 2, Math.PI, Math.PI / 2];
+
+    for (var s = 0; s < 4; s++) {
+      var p = players[s];
+      if (!p) continue;
+      ctx.save();
+      ctx.translate(256, 256);
+      ctx.rotate(seatRot[s]);
+
+      var isActive = (s === turn);
+      // 席の手前側LEDバー
+      ctx.fillStyle = isActive ? '#fbbf24' : 'rgba(148, 163, 184, 0.25)';
+      ctx.fillRect(-110, 148, 220, isActive ? 7 : 3);
+
+      // 風バッジ（東/南/西/北）
+      var wChar = windChars[p.seatWind] || '東';
+      ctx.fillStyle = (p.seatWind === '1z') ? '#dc2626' : '#1e293b';
+      roundRectPath(ctx, -125, 168, 44, 44, 8);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 28px "Noto Sans JP", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(wChar, -103, 191);
+
+      // デジタル点数表示
+      ctx.fillStyle = isActive ? '#fde047' : '#4ade80';
+      ctx.font = '900 40px "Courier New", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(String(p.score != null ? p.score : 25000), 122, 192);
+      ctx.restore();
+    }
+
+    centerConsoleTex.needsUpdate = true;
+    return centerConsoleTex;
   }
 
   function roundRectPath(ctx, x, y, w, h, r) {
@@ -689,13 +809,16 @@
     felt.rotation.x = -Math.PI / 2;
     tableGroup.add(felt);
 
-    // マホガニー木枠（16:9画面の左右端まで広がるサイズ）
-    var woodMat = makeMat({ color: 0x3b1f09, roughness: 0.38, metalness: 0.12 });
+    // マホガニー木目枠＋金属コーナーガード＋点棒入れトレイ（本物の全自動卓ビジュアル）
+    var woodMat = makeMat({ map: createWoodTexture(), roughness: 0.34, metalness: 0.14 });
+    var brassMat = makeMat({ color: 0xd97706, roughness: 0.28, metalness: 0.68 });
+    var trayMat = makeMat({ color: 0x111827, roughness: 0.6, metalness: 0.2 });
+
     var frameBars = [
-      [0, 0.22, -7.15, 17.7, 0.44, 0.55],
-      [0, 0.22, 7.15, 17.7, 0.44, 0.55],
-      [-8.55, 0.22, 0, 0.55, 0.44, 13.8],
-      [8.55, 0.22, 0, 0.55, 0.44, 13.8]
+      [0, 0.22, -7.15, 17.7, 0.44, 0.62],
+      [0, 0.22, 7.15, 17.7, 0.44, 0.62],
+      [-8.55, 0.22, 0, 0.62, 0.44, 13.8],
+      [8.55, 0.22, 0, 0.62, 0.44, 13.8]
     ];
     frameBars.forEach(function (b) {
       var m = new THREE.Mesh(new THREE.BoxGeometry(b[3], b[4], b[5]), woodMat);
@@ -703,14 +826,40 @@
       tableGroup.add(m);
     });
 
-    // 中央控えめ台座
-    var centerBase = new THREE.Mesh(
-      new THREE.BoxGeometry(2.2, 0.04, 2.2),
-      makeMat({ color: 0x064e3b, roughness: 0.7, metalness: 0.1 })
+    // 四隅の真鍮コーナーガード
+    [[-8.55, -7.15], [8.55, -7.15], [-8.55, 7.15], [8.55, 7.15]].forEach(function (c) {
+      var corner = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.47, 0.76), brassMat);
+      corner.position.set(c[0], 0.23, c[1]);
+      tableGroup.add(corner);
+    });
+
+    // 4辺の点棒入れ凹みトレイ
+    [
+      [0, 0.45, 7.12, 3.6, 0.04, 0.24],
+      [0, 0.45, -7.12, 3.6, 0.04, 0.24],
+      [8.52, 0.45, 0, 0.24, 0.04, 3.6],
+      [-8.52, 0.45, 0, 0.24, 0.04, 3.6]
+    ].forEach(function (tr) {
+      var tray = new THREE.Mesh(new THREE.BoxGeometry(tr[3], tr[4], tr[5]), trayMat);
+      tray.position.set(tr[0], tr[1], tr[2]);
+      tableGroup.add(tray);
+    });
+
+    // 中央の全自動卓デジタル点数＆サイコロコンソール
+    var consoleBase = new THREE.Mesh(
+      new THREE.BoxGeometry(2.38, 0.06, 2.38),
+      makeMat({ color: 0x0f172a, roughness: 0.3, metalness: 0.45 })
     );
-    centerBase.position.set(0, 0.02, 0);
-    centerBase.receiveShadow = true;
-    tableGroup.add(centerBase);
+    consoleBase.position.set(0, 0.03, 0);
+    tableGroup.add(consoleBase);
+
+    var consoleFace = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.24, 2.24),
+      new THREE.MeshBasicMaterial({ map: updateCenterConsoleTexture(null) })
+    );
+    consoleFace.rotation.x = -Math.PI / 2;
+    consoleFace.position.set(0, 0.064, 0);
+    tableGroup.add(consoleFace);
 
     scene.add(tableGroup);
 
@@ -775,6 +924,18 @@
     lastSyncedState = state;
     needsRender = true;
     var isClearMode = !!state.clearMode;
+
+    var centerSig = [
+      state.currentTurn,
+      state.roundLabel || '',
+      state.honba || 0,
+      state.wallCount || 0,
+      (state.players || []).map(function (p) { return (p.seatWind || '') + ':' + (p.score || 0); }).join(',')
+    ].join('|');
+    if (centerSig !== lastCenterSignature) {
+      lastCenterSignature = centerSig;
+      updateCenterConsoleTexture(state);
+    }
 
     if (turnGlowMesh) {
       var turnIdx = typeof state.currentTurn === 'number' ? state.currentTurn : -1;
