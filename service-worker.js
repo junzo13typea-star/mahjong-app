@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v115'; // 赤ドラ和了牌(winTile)のカウント漏れ修正
+const CACHE_NAME = 'mahjong-ai-v116'; // 捨て牌コーナー衝突解消: 風車型河配置＋左右牌山・手牌・副露の外側オフセット
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
