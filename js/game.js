@@ -2196,10 +2196,10 @@
       }
     }
 
-    // カン判定 (暗槓・加槓)。リーチ後は暗槓のみ可
-    const kanOptions = getKanOptions(player, fullHand);
-    const kanAvailable = kanOptions.length > 0 &&
-      (!player.isRiichi || kanOptions.some(o => o.kind === 'ankan'));
+    // カン判定 (暗槓・加槓)。リーチ後は待ちが変わらない暗槓のみ可
+    const kanOptions = getKanOptions(player, fullHand)
+      .filter(o => !player.isRiichi || isRiichiAnkanValid(player, o.tile, fullHand));
+    const kanAvailable = kanOptions.length > 0;
     if (kanAvailable) {
       DOM.btnActionKan.style.display = 'inline-block';
       hasActions = true;
@@ -2238,7 +2238,7 @@
     if (player.isRiichi && !hasActions) {
       game.turnTimer = setTimeout(() => {
         handleDiscardTile(0, drawnTile, true);
-      }, tempoDelay(350));
+      }, tempoDelay(200));
     }
   }
 
@@ -2279,6 +2279,54 @@
       }
     });
     return options;
+  }
+
+  // リーチ中の暗槓が待ち牌を変えないかを判定する (待ちが変わる暗槓は不可)
+  function isRiichiAnkanValid(player, tileRaw, fullHand) {
+    if (!player || !player.isRiichi) return true;
+    if (!window.analyzeWaits || !window.calculateShanten) return false;
+    const handAfter = fullHand.filter(t => normTileCode(t) !== tileRaw);
+    const meldsAfter = player.melds.length + 1;
+    if (window.calculateShanten(handAfter, meldsAfter) !== 0) return false;
+    const wBefore = (window.analyzeWaits(player.hand, player.melds.length)?.waits || []).map(w => w.tile).sort().join(',');
+    const wAfter = (window.analyzeWaits(handAfter, meldsAfter)?.waits || []).map(w => w.tile).sort().join(',');
+    return wBefore.length > 0 && wBefore === wAfter;
+  }
+
+  // 暗槓・加槓時に hand と handClear を同期更新する共通ヘルパー
+  function applyKanToHandWithClear(player, opt, fullHand) {
+    const baseClear = Array.isArray(player.handClear) ? player.handClear : player.hand.map(() => true);
+    const tsumoClear = (player.tsumoClear !== undefined) ? player.tsumoClear : true;
+    const fullClear = fullHand.length > player.hand.length
+      ? [...baseClear, tsumoClear]
+      : [...baseClear];
+
+    if (opt.kind === 'ankan') {
+      const kanTiles = [];
+      const nextHand = [];
+      const nextClear = [];
+      fullHand.forEach((t, i) => {
+        if (normTileCode(t) === opt.tile) {
+          kanTiles.push(t);
+        } else {
+          nextHand.push(t);
+          nextClear.push(fullClear[i] !== undefined ? fullClear[i] : true);
+        }
+      });
+      player.hand = nextHand;
+      player.handClear = nextClear;
+      return { kanTiles };
+    }
+
+    const idx = fullHand.findIndex(t => normTileCode(t) === opt.tile);
+    const added = fullHand[idx];
+    const nextHand = [...fullHand];
+    const nextClear = [...fullClear];
+    nextHand.splice(idx, 1);
+    nextClear.splice(idx, 1);
+    player.hand = nextHand;
+    player.handClear = nextClear;
+    return { added };
   }
 
   // 槓ドラ表示牌を追加する (表・裏とも次の表示牌へ)
@@ -2366,13 +2414,12 @@
     const player = game.players[0];
     const fullHand = [...player.hand, player.tsumoTile].filter(t => t !== null && t !== undefined);
     const options = getKanOptions(player, fullHand)
-      .filter(o => !player.isRiichi || o.kind === 'ankan');
+      .filter(o => !player.isRiichi || isRiichiAnkanValid(player, o.tile, fullHand));
     if (options.length === 0) return;
     const opt = options.find(o => o.kind === 'ankan') || options[0];
 
     if (opt.kind === 'ankan') {
-      const kanTiles = fullHand.filter(t => normTileCode(t) === opt.tile);
-      player.hand = fullHand.filter(t => normTileCode(t) !== opt.tile);
+      const { kanTiles } = applyKanToHandWithClear(player, opt, fullHand);
       player.melds.push({ type: 'ankan', tiles: kanTiles });
       if (window.MahjongKifu) window.MahjongKifu.event({ t: 'ankan', p: 0, tile: opt.tile });
       showGameToast('暗槓（アンカン）！', 'blue');
@@ -2381,11 +2428,7 @@
     } else {
       // 加槓: ポンの刻子に手牌 (またはツモ牌) の1枚を加える
       const meld = player.melds.find(m => m.type === 'pon' && normTileCode(m.tiles[0]) === opt.tile);
-      const idx = fullHand.findIndex(t => normTileCode(t) === opt.tile);
-      const added = fullHand[idx];
-      const remain = [...fullHand];
-      remain.splice(idx, 1);
-      player.hand = remain;
+      const { added } = applyKanToHandWithClear(player, opt, fullHand);
       meld.type = 'kan';
       meld.tiles = [...meld.tiles, added];
       if (window.MahjongKifu) window.MahjongKifu.event({ t: 'kakan', p: 0, tile: opt.tile });
@@ -2535,7 +2578,10 @@
         const rest = fullNow.filter((_, i) => i !== zi);
         const sAfter = window.calculateShanten(rest, cpu.melds.length);
         if (sAfter <= sBefore) {
+          const baseClear = Array.isArray(cpu.handClear) ? cpu.handClear : cpu.hand.map(() => true);
+          const fullClear = [...baseClear, (cpu.tsumoClear !== undefined ? cpu.tsumoClear : true)];
           cpu.hand = rest;
+          cpu.handClear = fullClear.filter((_, i) => i !== zi);
           cpu.kitaCount = (cpu.kitaCount || 0) + 1;
           if (window.MahjongKifu) window.MahjongKifu.event({ t: 'kita', p: playerIdx });
           const rinshan = drawRinshanTile();
@@ -3655,9 +3701,10 @@
     const sAfter = cpuShanten(handAfter, cpu.melds.length + 1);
     if (sAfter > sBefore) return false;
     const isYakuhaiSet = ['5z', '6z', '7z', game.roundWind, cpu.seatWind].includes(raw);
-    // v35/M1: 攻撃型は役牌・ドラでなくても明槓する (嶺上・ドラ増で押す)。
-    if (persona.callKanRelaxed) return true;
-    return isYakuhaiSet || !cpu.isMenzen || countDora([tile, tile, tile, tile], game.doraIndicators) > 0;
+    const hasDora = countDora([tile, tile, tile, tile], game.doraIndicators) > 0;
+    // v101: 攻撃型でも手牌がバラバラ (2向聴以上) かつ役牌・ドラ無しでの無謀な明槓は控える
+    if (persona.callKanRelaxed && (sBefore <= 1 || !cpu.isMenzen || isYakuhaiSet || hasDora)) return true;
+    return isYakuhaiSet || !cpu.isMenzen || hasDora;
   }
 
   function executeCpuCall(playerIdx, type, tile, chiChoice) {
@@ -3732,13 +3779,13 @@
       cpu.lastDrawWasRinshan = true;
       game.lastDrawnTile = rinshan;
       if (window.MahjongKifu) window.MahjongKifu.event({ t: 'draw', p: playerIdx, tile: rinshan, rinshan: true });
-      game.turnTimer = setTimeout(() => cpuExecuteTurn(playerIdx, rinshan), tempoDelay(450));
+      game.turnTimer = setTimeout(() => cpuExecuteTurn(playerIdx, rinshan), tempoDelay(240));
       saveGameCheckpoint('turn');
       return;
     }
 
     // ポン・チー後はそのCPUが打牌する
-    game.turnTimer = setTimeout(() => cpuDiscardAfterCall(playerIdx), tempoDelay(450));
+    game.turnTimer = setTimeout(() => cpuDiscardAfterCall(playerIdx), tempoDelay(240));
     saveGameCheckpoint('cpuDiscard');
   }
 
@@ -3765,15 +3812,14 @@
     const meldsAfter = cpu.melds.length + (opt.kind === 'ankan' ? 1 : 0);
     const sAfterKan = cpuShanten(handAfterKan, meldsAfter);
     const kanOk = cpu.isRiichi
-      ? (opt.kind === 'ankan' && sAfterKan === 0)
+      ? (opt.kind === 'ankan' && isRiichiAnkanValid(cpu, opt.tile, fullHand))
       : (sAfterKan <= shantenNow);
     if (!kanOk) return false;
 
     cpu.ippatsu = false;
     cpu.ippatsuDeclarationPending = false;
     if (opt.kind === 'ankan') {
-      const kanTiles = fullHand.filter(t => normTileCode(t) === opt.tile);
-      cpu.hand = fullHand.filter(t => normTileCode(t) !== opt.tile);
+      const { kanTiles } = applyKanToHandWithClear(cpu, opt, fullHand);
       cpu.melds.push({ type: 'ankan', tiles: kanTiles });
       if (window.MahjongKifu) window.MahjongKifu.event({ t: 'ankan', p: playerIdx, tile: opt.tile });
       showGameToast(`${cpu.name} 暗槓（アンカン）！`, 'blue');
@@ -3783,11 +3829,7 @@
     } else {
       const meld = cpu.melds.find(m => m.type === 'pon' && normTileCode(m.tiles[0]) === opt.tile);
       if (!meld) return false;
-      const idx = fullHand.findIndex(t => normTileCode(t) === opt.tile);
-      const added = fullHand[idx];
-      const remain = [...fullHand];
-      remain.splice(idx, 1);
-      cpu.hand = remain;
+      const { added } = applyKanToHandWithClear(cpu, opt, fullHand);
       meld.type = 'kan';
       meld.tiles = [...meld.tiles, added];
       if (window.MahjongKifu) window.MahjongKifu.event({ t: 'kakan', p: playerIdx, tile: opt.tile });

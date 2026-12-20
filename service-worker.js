@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v100'; // 市販品質グラフィック・アニメーション強化: ホーム背景/自キャラアバター/3Dターン発光/打牌表向き飛翔/ツモ演出
+const CACHE_NAME = 'mahjong-ai-v101'; // CPU対局アクション修正: handClear同期漏れ・リーチ後暗槓の待ち変化チェック・明槓思考＆鳴きテンポ改善
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
