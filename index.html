@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <script>
-    /* SW v122: REGZA等4Kテレビブラウザの大画面スケーリング。
+    /* SW v123: REGZA等4Kテレビブラウザの大画面スケーリング＋軽量モード。
        CSS幅1600px以上では実効幅1280px相当になるようzoomを掛け、
        980px上限のレイアウトが画面左上に小さく表示されるのを防ぐ。
        v118では横幅は合ったが、REGZAブラウザがzoom下で100dvhを
@@ -75,6 +75,18 @@
     html.tv-scaled #tab-game .mahjong-table-mat {
       max-height: var(--tv-app-height) !important;
     }
+    /* v123: テレビ軽量モード。zoom3では実描画が4K級になり、
+       backdrop-filterのぼかしや常時アニメーションがテレビの
+       GPU/CPUを圧迫して対局中に固まるため、tv-scaledでは切る */
+    html.tv-scaled *, html.tv-scaled *::before, html.tv-scaled *::after {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    html.tv-scaled .home-screen *,
+    html.tv-scaled #tab-game .mahjong-table-mat {
+      animation: none !important;
+      transition: none !important;
+    }
   </style>
   <title>雀聖AI - 麻雀点数計算・待ち牌ナビ・OCRカメラ認識</title>
   <meta name="description" content="麻雀の点数計算、待ち牌・残り枚数・シャンテン数判定、スマホカメラによる手牌OCR認識をワンストップで実現する本格麻雀ツール">
@@ -93,8 +105,8 @@
   <meta name="twitter:image" content="https://mahjong.kichiworks.com/og-image.png">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=122">
-  <link rel="stylesheet" href="css/game-redesign.css?v=122">
+  <link rel="stylesheet" href="style.css?v=123">
+  <link rel="stylesheet" href="css/game-redesign.css?v=123">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -1321,20 +1333,60 @@
 
   <!-- スクリプト群 -->
   <script src="js/tiles.js?v=89"></script>
-  <script src="js/shanten.js?v=122"></script>
-  <script src="js/score.js?v=122"></script>
-  <script src="js/ocr.js?v=122"></script>
-  <script src="js/sfx.js?v=122"></script>
-  <script src="js/bgm.js?v=122"></script>
-  <script src="js/voices.js?v=122"></script>
-  <script src="js/audio-fallback.js?v=122"></script>
-  <script src="js/kifu.js?v=122"></script>
+  <script src="js/shanten.js?v=123"></script>
+  <script src="js/score.js?v=123"></script>
+  <script src="js/ocr.js?v=123"></script>
+  <script src="js/sfx.js?v=123"></script>
+  <script src="js/bgm.js?v=123"></script>
+  <script src="js/voices.js?v=123"></script>
+  <script src="js/audio-fallback.js?v=123"></script>
+  <script src="js/kifu.js?v=123"></script>
   <script src="js/vendor/three.min.js"></script>
-  <script src="js/table3d.js?v=122"></script>
-  <script src="js/game.js?v=122"></script>
-  <script src="js/app.js?v=122"></script>
-  <script src="js/tv-remote.js?v=122"></script>
-  <script src="js/sw-update.js?v=122"></script>
+  <script>
+    /* SW v123: テレビ軽量モード（描画負荷の削減）。
+       REGZA等は table3d.js の低性能デバイス判定（Fire TV/モバイルUA）に
+       入らないため、アンチエイリアスON・pixelRatio最大1.5で描画され、
+       zoom3の4K合成と重なって対局中に固まる。tv-scaled のときだけ
+       WebGLRenderer の生成条件を軽量化し、描画バッファを
+       実効1280px幅に対して0.75倍（960px級）に抑える。
+       スマホ・PC・Fire TV（1600px未満）は一切変更しない。 */
+    (function () {
+      if (!document.documentElement.classList.contains('tv-scaled')) return;
+      if (window.THREE && THREE.WebGLRenderer) {
+        var OrigRenderer = THREE.WebGLRenderer;
+        THREE.WebGLRenderer = function (params) {
+          params = params || {};
+          params.antialias = false;
+          params.powerPreference = 'low-power';
+          var renderer = new OrigRenderer(params);
+          var origSetPixelRatio = renderer.setPixelRatio.bind(renderer);
+          renderer.setPixelRatio = function (ratio) {
+            origSetPixelRatio(Math.min(ratio || 1, 0.75));
+          };
+          return renderer;
+        };
+        THREE.WebGLRenderer.prototype = OrigRenderer.prototype;
+      }
+      /* 描画ループを約30fpsに間引く（テレビでは60fps描画が過負荷） */
+      var origRaf = window.requestAnimationFrame.bind(window);
+      var lastCbMs = 0;
+      window.requestAnimationFrame = function (cb) {
+        return origRaf(function (now) {
+          if (now - lastCbMs < 33) {
+            window.requestAnimationFrame(cb);
+            return;
+          }
+          lastCbMs = now;
+          cb(now);
+        });
+      };
+    })();
+  </script>
+  <script src="js/table3d.js?v=123"></script>
+  <script src="js/game.js?v=123"></script>
+  <script src="js/app.js?v=123"></script>
+  <script src="js/tv-remote.js?v=123"></script>
+  <script src="js/sw-update.js?v=123"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -1472,11 +1524,30 @@
       function start() {
         process(document.body);
         if (window.MutationObserver) {
+          /* v123: 対局中はDOM更新が頻発するため、絵文字を含む更新だけを
+             拾い、250msごとにまとめて処理する（テレビのCPU負荷対策） */
+          var pendingRoots = [];
+          var flushTimer = null;
+          function queueProcess(root) {
+            if (!root) return;
+            var text = root.textContent || '';
+            RE.lastIndex = 0;
+            if (!RE.test(text)) { RE.lastIndex = 0; return; }
+            RE.lastIndex = 0;
+            if (pendingRoots.indexOf(root) === -1) pendingRoots.push(root);
+            if (flushTimer) return;
+            flushTimer = setTimeout(function () {
+              flushTimer = null;
+              var roots = pendingRoots;
+              pendingRoots = [];
+              roots.forEach(process);
+            }, 250);
+          }
           var mo = new MutationObserver(function (records) {
             records.forEach(function (r) {
-              if (r.type === 'characterData') process(r.target.parentNode);
+              if (r.type === 'characterData') queueProcess(r.target.parentNode);
               r.addedNodes && r.addedNodes.forEach(function (n) {
-                process(n.nodeType === 1 ? n : n.parentNode);
+                queueProcess(n.nodeType === 1 ? n : n.parentNode);
               });
             });
           });
