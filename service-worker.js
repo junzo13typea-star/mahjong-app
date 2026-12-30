@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v118'; // 捨て牌コーナー隙間拡大(0.49+)による3D厚み被り完全解消
+const CACHE_NAME = 'mahjong-ai-v119'; // 捨て牌コーナー隙間拡大(0.49+)による3D厚み被り完全解消
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
