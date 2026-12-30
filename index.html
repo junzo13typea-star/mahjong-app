@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <script>
-    /* SW v123: REGZA等4Kテレビブラウザの大画面スケーリング＋軽量モード。
+    /* SW v124: REGZA等4Kテレビブラウザの大画面スケーリング＋軽量モード＋リモコン実用化。
        CSS幅1600px以上では実効幅1280px相当になるようzoomを掛け、
        980px上限のレイアウトが画面左上に小さく表示されるのを防ぐ。
        v118では横幅は合ったが、REGZAブラウザがzoom下で100dvhを
@@ -87,6 +87,27 @@
       animation: none !important;
       transition: none !important;
     }
+    /* v124: テレビ実用化。対局画面の影と遷移も切り、4K合成コストを下げる */
+    html.tv-scaled #tab-game *,
+    html.tv-scaled .home-screen * {
+      box-shadow: none !important;
+      text-shadow: none !important;
+    }
+    html.tv-scaled #tab-game * {
+      transition: none !important;
+    }
+    /* v124: リモコンフォーカスを一目で分かる表示に（金枠＋拡大） */
+    html.tv-scaled .tv-focused {
+      outline: 4px solid #fbbf24 !important;
+      outline-offset: 2px !important;
+      position: relative;
+      z-index: 60 !important;
+    }
+    html.tv-scaled .mj-tile.tv-focused {
+      transform: translateY(-14px) scale(1.18) !important;
+      outline: 4px solid #fbbf24 !important;
+      z-index: 61 !important;
+    }
   </style>
   <title>雀聖AI - 麻雀点数計算・待ち牌ナビ・OCRカメラ認識</title>
   <meta name="description" content="麻雀の点数計算、待ち牌・残り枚数・シャンテン数判定、スマホカメラによる手牌OCR認識をワンストップで実現する本格麻雀ツール">
@@ -105,8 +126,8 @@
   <meta name="twitter:image" content="https://mahjong.kichiworks.com/og-image.png">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=123">
-  <link rel="stylesheet" href="css/game-redesign.css?v=123">
+  <link rel="stylesheet" href="style.css?v=124">
+  <link rel="stylesheet" href="css/game-redesign.css?v=124">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -1333,14 +1354,14 @@
 
   <!-- スクリプト群 -->
   <script src="js/tiles.js?v=89"></script>
-  <script src="js/shanten.js?v=123"></script>
-  <script src="js/score.js?v=123"></script>
-  <script src="js/ocr.js?v=123"></script>
-  <script src="js/sfx.js?v=123"></script>
-  <script src="js/bgm.js?v=123"></script>
-  <script src="js/voices.js?v=123"></script>
-  <script src="js/audio-fallback.js?v=123"></script>
-  <script src="js/kifu.js?v=123"></script>
+  <script src="js/shanten.js?v=124"></script>
+  <script src="js/score.js?v=124"></script>
+  <script src="js/ocr.js?v=124"></script>
+  <script src="js/sfx.js?v=124"></script>
+  <script src="js/bgm.js?v=124"></script>
+  <script src="js/voices.js?v=124"></script>
+  <script src="js/audio-fallback.js?v=124"></script>
+  <script src="js/kifu.js?v=124"></script>
   <script src="js/vendor/three.min.js"></script>
   <script>
     /* SW v123: テレビ軽量モード（描画負荷の削減）。
@@ -1348,7 +1369,7 @@
        入らないため、アンチエイリアスON・pixelRatio最大1.5で描画され、
        zoom3の4K合成と重なって対局中に固まる。tv-scaled のときだけ
        WebGLRenderer の生成条件を軽量化し、描画バッファを
-       実効1280px幅に対して0.75倍（960px級）に抑える。
+       実効1280px幅に対して0.5倍（640px級）に抑える。v124でさらに削減。
        スマホ・PC・Fire TV（1600px未満）は一切変更しない。 */
     (function () {
       if (!document.documentElement.classList.contains('tv-scaled')) return;
@@ -1361,7 +1382,7 @@
           var renderer = new OrigRenderer(params);
           var origSetPixelRatio = renderer.setPixelRatio.bind(renderer);
           renderer.setPixelRatio = function (ratio) {
-            origSetPixelRatio(Math.min(ratio || 1, 0.75));
+            origSetPixelRatio(Math.min(ratio || 1, 0.5));
           };
           return renderer;
         };
@@ -1382,11 +1403,35 @@
       };
     })();
   </script>
-  <script src="js/table3d.js?v=123"></script>
-  <script src="js/game.js?v=123"></script>
-  <script src="js/app.js?v=123"></script>
-  <script src="js/tv-remote.js?v=123"></script>
-  <script src="js/sw-update.js?v=123"></script>
+  <script src="js/table3d.js?v=124"></script>
+  <script src="js/game.js?v=124"></script>
+  <script src="js/app.js?v=124"></script>
+  <script src="js/tv-remote.js?v=124"></script>
+  <script>
+    /* SW v124: テレビ表示では初回だけ2Dフラットを既定にする（速度優先）。
+       3Dに戻したい場合は対局画面の「3D立体視」ボタンで切り替え可能で、
+       その選択は次回以降も維持される（初回適用フラグで一度だけ実行）。 */
+    (function () {
+      if (!document.documentElement.classList.contains('tv-scaled')) return;
+      try {
+        if (localStorage.getItem('tv2dDefaultApplied')) return;
+      } catch (e) { return; }
+      var tries = 0;
+      var timer = setInterval(function () {
+        tries++;
+        var btn = document.getElementById('btnToggle3D');
+        if (btn && btn.classList.contains('active')) {
+          btn.click();
+          try { localStorage.setItem('tv2dDefaultApplied', '1'); } catch (e) {}
+          clearInterval(timer);
+        } else if (btn || tries > 20) {
+          try { localStorage.setItem('tv2dDefaultApplied', '1'); } catch (e) {}
+          clearInterval(timer);
+        }
+      }, 500);
+    })();
+  </script>
+  <script src="js/sw-update.js?v=124"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
