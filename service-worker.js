@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahjong-ai-v121'; // 捨て牌コーナー隙間拡大(0.49+)による3D厚み被り完全解消
+const CACHE_NAME = 'mahjong-ai-v122'; // 捨て牌コーナー隙間拡大(0.49+)による3D厚み被り完全解消
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -24,6 +24,16 @@ const ASSETS_TO_CACHE = [
   './js/sfx.js',
   './js/bgm.js',
   './js/voices.js', // M10: ボイス再生基盤 (音声ファイル自体はキャッシュ対象外。置かれてから実行時キャッシュで拾う)
+  './js/audio-fallback.js', // v122: HTMLAudioフォールバック
+  './assets/audio/sfx-discard.wav',
+  './assets/audio/sfx-select.wav',
+  './assets/audio/sfx-click.wav',
+  './assets/audio/sfx-riichi.wav',
+  './assets/audio/sfx-call.wav',
+  './assets/audio/sfx-agari.wav',
+  './assets/audio/sfx-agari-yakuman.wav',
+  './assets/audio/bgm-normal.mp3',
+  './assets/audio/bgm-tense.mp3',
   './js/kifu.js',
   './js/vendor/three.min.js',
   './js/table3d.js',
@@ -62,7 +72,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   event.respondWith(
-    fetch(request).then((response) => {
+    // v122: HTTPキャッシュの古いJS/HTMLを掴まないよう再検証させる
+    fetch(request, { cache: 'no-cache' }).then((response) => {
       const isSameOrigin = new URL(request.url).origin === self.location.origin;
       if (response && response.status === 200 && isSameOrigin) {
         const copy = response.clone();

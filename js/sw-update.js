@@ -25,8 +25,14 @@
       reloading = true;
       window.location.reload();
     });
-    navigator.serviceWorker.register('./service-worker.js').then((reg) => {
+    navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'none' }).then((reg) => {
       if (reg.update) reg.update().catch(() => {});
+      // v122: テレビブラウザ等で古いキャッシュが残らないよう、
+      // 表示復帰時と30分ごとに更新確認を拾い直す
+      const checkUpdate = () => { if (reg.update) reg.update().catch(() => {}); };
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+      window.addEventListener('focus', checkUpdate);
+      setInterval(checkUpdate, 30 * 60 * 1000);
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
         if (!nw) return;

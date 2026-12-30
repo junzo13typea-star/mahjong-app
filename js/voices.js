@@ -245,9 +245,12 @@
         });
       }
     } catch (e) { /* リスナを張れなくても致命的ではない */ }
-    // GainNode 経由で鳴らす (AudioContext がある場合のみ)
+    // GainNode 経由で鳴らす (AudioContext が running の場合のみ)。
+    // v122: REGZA等では context が suspended のまま出力されないことがあり、
+    // MediaElementSource に繋ぐと <audio> 本来の出力まで奪われて無音になる。
+    // running でなければ素の <audio> 再生に落とす。
     var c = ensureContext();
-    if (c && typeof c.createMediaElementSource === 'function' &&
+    if (c && c.state === 'running' && typeof c.createMediaElementSource === 'function' &&
         typeof c.createGain === 'function') {
       try {
         var src = c.createMediaElementSource(audio);
@@ -337,6 +340,7 @@
       var file = entry[0];
       if (unavailable[file]) return false;
       if (!unlocked) unlock();
+      ensureContext(); // suspended なら resume を試みる
       var gain = gainFromLufs(entry[2]);
       var el = getVoiceElement(file, gain);
       if (!el || !el.audio) return false;
